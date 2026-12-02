@@ -37,6 +37,8 @@ cohort merely to mark bootstrap complete. Refresh the registry, live
 workflow/source binding and policy compatibility before selection. This
 observation is not an authoritative version pin or a release decision.
 
+The exact new-consumer onboarding is tracked in [Central #515](https://github.com/agent-teams-ai/.github/issues/515). The 0.6.2 recommended cohort workflow blob differs from current Central main; the newer 0.7.0 cohort matches the current workflow but is not eligible for this repository. See the existing generation-2 compatibility issue [#477](https://github.com/agent-teams-ai/.github/issues/477). No install or central admission is claimed.
+
 Follow the existing owner route:
 1. Classify/register the exact repository ID as a pending Docs consumer
    through Central's existing admission workflow. Select an eligible current
