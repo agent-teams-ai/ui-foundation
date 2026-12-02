@@ -1,0 +1,32 @@
+# UI Foundation research and qualification
+
+Status: planned. The independent owner boundary is accepted; no UI framework,
+renderer, package design or implementation is selected.
+
+| Priority | Research | Required output |
+| --- | --- | --- |
+| P0 | Existing headless and accessible widgets; e.g. React Aria, Radix, Zag, other appropriate renderer libraries | Current primary-source comparison of licenses, maintenance, a11y, native/DOM coupling, composability, bundle and portability; choose reuse rather than a framework rewrite |
+| P0 | Neutral headless interaction and tokens | Decide what is genuinely portable, public contract/implementation and optional renderer boundaries; compare existing design-token formats and theme/locale extension |
+| P0 | First independent fixture capability | Select one useful interaction (e.g. dialog/form or menu with focus and validation), test keyboard/touch, state transitions, errors and lifecycle; independently wire a generic application and a separate admin-like host with no Agent Teams code |
+| P1 | Compatible Web/Desktop/Mobile profiles | Compare shared browser components and native presentation using common headless contracts/tokens; record actual platform support, renderer constraints and bundle costs, not a universal rendering claim |
+| P1 | Composable feature UI | Evaluate explicit UI slots/semantic contributions and customizable host-owned presentation using existing LMU/Get Modular research; test lazy loading, unmount/cleanup, compatibility and isolation only for selected scope |
+| P1 | Delivery | Design exact package/export and optional peer closure, packed install in independent consumers, release/versioning and accessibility/visual regression routes; reuse Engineering Foundation checks |
+
+For each substantive option give complexity (10 hardest), expected reliability
+and confidence /10, estimated scoped handwritten production LOC and clear
+assumptions. Retain rejected options, two critique rounds and primary-source
+evidence in [Engineering Research](https://github.com/agent-teams-ai/engineering-research).
+Do not invent package versions or claim a comparison has executed.
+
+Start foundation-first, without waiting for a product UI. Test the same packed
+neutral artifacts in independently wired consumers; at least one must have
+no Management/Agent Teams dependency. Verify no accidental product or renderer
+imports in neutral exports. Exercise qualified actual renderer profiles,
+including accessibility and localization. Later Management and Frontend
+adoption supplies its own integration and E2E evidence. Product feature UI
+and unrelated backend capabilities are outside scope.
+
+See [BOOTSTRAP](../../BOOTSTRAP.md) before package/tooling adoption; use
+[Management's client research](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md#client-settings-and-distribution-boundary)
+and [LMU presentation research](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/headless-plugins-and-ui.md)
+rather than duplicate them.

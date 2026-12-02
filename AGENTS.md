@@ -1,0 +1,27 @@
+# Agent navigation
+
+Read [README](README.md), [architecture](docs/architecture/vision.md),
+[research plan](docs/research/ui-foundation-plan.md) and
+[BOOTSTRAP](BOOTSTRAP.md). Follow the
+[organization Engineering Quality Standard](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md)
+and [ecosystem vision](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md).
+
+- UI Foundation is product-neutral. No dependency on Agent Teams Frontend,
+  Management, Identity, Platform, Orchestrator or Runtime; no product resource
+  models, permissions, backend SDK or credentials in neutral packages.
+- Reuse qualified established UI/accessibility mechanisms. No universal
+  renderer, homemade framework, global app store or duplicate module engine.
+- Separate neutral headless contracts/behavior, tokens and actual
+  renderer-specific artifacts where independent use justifies it. Do not
+  impose a DOM/React Native dependency on a headless artifact.
+- Respect accessibility, localization, input/focus, theming, lifecycle and
+  renderer compatibility. A hidden button never enforces backend authority.
+- Use published contracts and narrow composition boundaries. Preserve
+  Get Modular, Extension Foundation and LMU ownership; arbitrary custom
+  third-party UI requires qualified isolation owned by the host.
+- Compare alternatives with complexity, reliability, confidence /10 and
+  scoped handwritten LOC; critique twice before dependent implementation.
+  Qualify the same packed neutral artifacts with independent consumers,
+  including an application with no Agent Teams or Management code.
+- Follow BOOTSTRAP before production source or Docs adoption. No placeholder
+  packages, guessed version pins or invented qualification evidence.
