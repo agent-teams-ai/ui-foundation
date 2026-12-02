@@ -1,0 +1,39 @@
+schemaVersion: 3
+projectId: "agent-teams-ai/ui-foundation"
+catalog:
+  metadataSchemaPath: .docs-protocol/metadata.schema.json
+  ownerCatalog: {path: .docs-protocol/owners.yaml, contract: foundation.owner-map/v1}
+  collections:
+    - {kind: markdown-tree, root: docs}
+  excludedPrefixes: []
+authoring:
+  mode: create-only
+  ownerSets:
+    schemaVersion: 1
+    sets:
+      documentation: ["ui/maintainers"]
+  artifactTypes:
+    - type: index
+      initialStatus: active
+      identity: {kind: explicit, format: qualified, grammar: {prefixSegments: [docs], minSuffixSegments: 1, maxSuffixSegments: 1}}
+      placement: {kind: qualified-leaf-index, root: docs, requiredBasename: README.md}
+      template: {kind: fenced-markdown-body, path: .docs-protocol/templates/index.md}
+      heading: {kind: title}
+      reachability: {kind: manual-fixed-index, indexPath: docs/README.md}
+      ownerSetId: documentation
+    - type: architecture
+      initialStatus: proposed
+      identity: {kind: explicit, format: qualified, grammar: {prefixSegments: [architecture], minSuffixSegments: 1, maxSuffixSegments: 8}}
+      placement: {kind: collection, directory: docs/architecture, filename: slug}
+      template: {kind: fenced-markdown-body, path: .docs-protocol/templates/architecture.md}
+      heading: {kind: title}
+      reachability: {kind: manual-fixed-index, indexPath: docs/architecture/README.md}
+      ownerSetId: documentation
+    - type: study
+      initialStatus: proposed
+      identity: {kind: explicit, format: qualified, grammar: {prefixSegments: [research], minSuffixSegments: 1, maxSuffixSegments: 8}}
+      placement: {kind: collection, directory: docs/research, filename: slug}
+      template: {kind: fenced-markdown-body, path: .docs-protocol/templates/study.md}
+      heading: {kind: title}
+      reachability: {kind: manual-fixed-index, indexPath: docs/research/README.md}
+      ownerSetId: documentation

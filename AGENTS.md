@@ -25,3 +25,7 @@ and [ecosystem vision](https://github.com/agent-teams-ai/.github/blob/main/docs/
   including an application with no Agent Teams or Management code.
 - Follow BOOTSTRAP before production source or Docs adoption. No placeholder
   packages, guessed version pins or invented qualification evidence.
+
+<!-- agent-teams-docs:route/v1 begin -->
+Use [.agents/skills/docs-authoring/SKILL.md](.agents/skills/docs-authoring/SKILL.md) for documentation.
+<!-- agent-teams-docs:route/v1 end -->

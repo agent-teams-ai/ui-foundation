@@ -1,0 +1,74 @@
+name: Documentation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, docs/portable-docs-pilot-20261202]
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Portable Docs Protocol
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@008330803749db0355799c700092d9a85fd074e9
+        with:
+          run_install: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install exact documentation tooling
+        run: pnpm install --frozen-lockfile --ignore-scripts --engine-strict --config.registry=https://registry.npmjs.org/ --config.@agent-teams:registry=https://registry.npmjs.org/
+      - name: Check the actual documentation catalog
+        run: |
+          pnpm check
+          pnpm docs:info -- --json
+          pnpm docs:find -- --text "UI Foundation" --json
+          pnpm docs:context -- --max-documents 5 --json
+      - name: Preview a new document without mutation
+        run: pnpm docs:new -- --type study --id research.portable-qualification-fixture --title "Portable qualification fixture" --owner ui/maintainers --summary "Disposable authoring preview." --dry-run --json
+      - name: Qualify isolated authoring and invalid-document rejection
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture=$(mktemp -d)
+          trap 'rm -rf "$fixture"' EXIT
+          cp -R docs .docs-protocol .agents AGENTS.md docs.config.yaml "$fixture/"
+          create=(pnpm exec docs-protocol new --consumer "$fixture" --profile docs.config.yaml
+            --type study --id research.portable-qualification-fixture
+            --title "Portable qualification fixture" --owner ui/maintainers
+            --summary "Disposable authoring fixture.")
+
+          "${create[@]}" --dry-run --json > "$fixture/preview.json"
+          jq -e '.outcome == "success" and .result.writeState == "preview"' "$fixture/preview.json"
+          document=$(jq -er '.result.documentPath' "$fixture/preview.json")
+          test "$document" = docs/research/portable-qualification-fixture.md
+          test ! -e "$fixture/$document"
+          digest=$(jq -er '.result.planDigest' "$fixture/preview.json")
+
+          "${create[@]}" --apply --expect "$digest" --json > "$fixture/applied.json"
+          jq -e '.outcome == "success" and .result.writeState == "applied" and .result.reachability.state == "manual-required"' "$fixture/applied.json"
+          index=$(jq -er '.result.reachability.indexPath' "$fixture/applied.json")
+          test "$index" = docs/research/README.md
+          link=$(jq -er '.result.reachability.markdownLink' "$fixture/applied.json")
+          printf '\n- %s\n' "$link" >> "$fixture/$index"
+          pnpm exec docs-protocol check --consumer "$fixture" --profile docs.config.yaml --json > "$fixture/valid.json"
+          jq -e '.outcome == "success" and .result.catalogStatus == "complete" and .result.valid' "$fixture/valid.json"
+          pnpm exec docs-protocol find --consumer "$fixture" --profile docs.config.yaml --text "Portable qualification fixture" --json > "$fixture/found.json"
+          jq -e '.result.documents | any(.id == "research.portable-qualification-fixture")' "$fixture/found.json"
+
+          sed -i 's/^owner: ui\/maintainers$/owner: unknown\/maintainers/' "$fixture/$document"
+          if pnpm exec docs-protocol check --consumer "$fixture" --profile docs.config.yaml --json > "$fixture/rejected.json"; then
+            cat "$fixture/rejected.json"
+            echo "Invalid document was accepted" >&2
+            exit 1
+          fi
+          jq -e '.outcome == "violation" and (.diagnostics | any(.ruleId == "document.catalog.metadata-invalid"))' "$fixture/rejected.json"
