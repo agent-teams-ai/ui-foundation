@@ -3,6 +3,8 @@ name: Portable Docs qualification pilot
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [docs/portable-docs-pilot-20261202]
 
 permissions:
   contents: read
