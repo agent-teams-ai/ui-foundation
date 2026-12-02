@@ -1,0 +1,24 @@
+{
+  "name": "@agent-teams/ui-foundation",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Documentation-only portable Docs Protocol pilot; no production package.",
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.22.3 <25 || >=26.12.1 <27"
+  },
+  "scripts": {
+    "docs:init": "agent-teams-docs init",
+    "docs:info": "agent-teams-docs info",
+    "docs:find": "agent-teams-docs find",
+    "docs:context": "agent-teams-docs context",
+    "docs:new": "agent-teams-docs new",
+    "docs:protocol:check": "agent-teams-docs check",
+    "docs:check": "pnpm docs:protocol:check",
+    "check": "pnpm docs:check"
+  },
+  "devDependencies": {
+    "@agent-teams/docs-protocol": "0.7.1"
+  }
+}

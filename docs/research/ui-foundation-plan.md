@@ -1,3 +1,11 @@
+---
+id: research.ui-foundation-plan
+type: study
+status: proposed
+owner: "ui/maintainers"
+summary: Research and qualify independent UI mechanisms before selecting production packages.
+---
+
 # UI Foundation research and qualification
 
 Status: planned. The independent owner boundary is accepted; no UI framework,

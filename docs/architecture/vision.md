@@ -1,3 +1,11 @@
+---
+id: architecture.vision
+type: architecture
+status: active
+owner: "ui/maintainers"
+summary: Own the neutral UI foundation and its consumer boundaries.
+---
+
 # UI Foundation architecture and ownership
 
 Owner-selected product-neutral repository boundary, 2026-12-02. Concrete

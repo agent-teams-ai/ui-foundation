@@ -94,3 +94,7 @@ Separate public independently consumed contracts from implementations at the
 actual public boundary. Build/pack/install, conformance, native renderer or
 client-target evidence as appropriate, complete quality checks, owner identity
 and required CI are separate evidence from documentation initialization.
+
+## Portable 0.7.1 qualification pilot (proposed)
+
+This branch evaluates the exact published candidate, native lock and actual repository catalog. It does not claim general portable qualification, a managed Cohort, production admission or required-check exemption. The provisional lock-generation workflow must be replaced by the ordinary frozen-lock check before merge. Record the genuine executed evidence; do not treat a draft as adopted.
