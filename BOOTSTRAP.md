@@ -62,6 +62,26 @@ If policy promotion or the current trusted source is not ready, retain this
 documentation-only state and route the dependency to Central/Engineering
 Foundation instead of introducing a second Docs engine or bypass.
 
+## Portable-first Docs direction — owner-delegated simplification (2026-12-02)
+
+Use the existing [portable Docs Protocol community workflow](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/reference/open-source-docs-protocol.md)
+for independent authoring preparation. [Engineering Research](https://github.com/agent-teams-ai/engineering-research)
+already uses portable tooling with ordinary repository checks while managed
+classification remains pending. The portable package and managed adapter are
+separate under [ADR-0043](https://github.com/agent-teams-ai/engineering-foundation/blob/main/docs/decisions/0043-new-only-portable-documentation-package-boundary.md).
+
+The [simplified onboarding and version-admission plan](https://github.com/agent-teams-ai/.github/issues/515#issuecomment-7353696008)
+prefers exact artifact-qualified portable tooling and independently executed
+local profiles/checks. It does not require a managed cohort to prepare ordinary
+portable authoring. The existing community guide qualifies 0.6.2; 0.7.1 is a
+candidate whose exact portable artifact and runtime must be qualified before
+use. No floating versions, guessed lockfiles or copied managed receipts.
+
+Existing managed admission and required checks remain authoritative until a
+reviewed successor is accepted. Portable use does not claim managed or
+production admission. Actual native install, configuration, qualification
+and enforcement are still pending at this checkpoint.
+
 ## First production admission
 
 Select a real bounded first capability, its public contract and independent
