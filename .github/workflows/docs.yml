@@ -1,17 +1,17 @@
-name: Portable Docs qualification pilot
+name: Documentation
 
 on:
   pull_request:
     branches: [main]
   push:
-    branches: [docs/portable-docs-pilot-20261202]
+    branches: [main, docs/portable-docs-pilot-20261202]
 
 permissions:
   contents: read
 
 jobs:
   docs:
-    name: Portable Docs Protocol candidate
+    name: Portable Docs Protocol
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -25,17 +25,8 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
-      - name: Generate exact native lock for the reviewed candidate
-        run: |
-          node --version
-          pnpm --version
-          npm view @agent-teams/docs-protocol@0.7.1 version dist.integrity --json --registry=https://registry.npmjs.org/ --@agent-teams:registry=https://registry.npmjs.org/
-          pnpm install --ignore-scripts --no-frozen-lockfile --config.registry=https://registry.npmjs.org/ --config.@agent-teams:registry=https://registry.npmjs.org/
-          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("node_modules/@agent-teams/docs-protocol/package.json","utf8")); if (p.version!=="0.7.1") process.exit(1); console.log(p.version)'
-          echo 'PORTABLE_LOCK_BEGIN'
-          cat pnpm-lock.yaml
-          echo 'PORTABLE_LOCK_END'
-          sha256sum pnpm-lock.yaml
+      - name: Install exact documentation tooling
+        run: pnpm install --frozen-lockfile --ignore-scripts --config.registry=https://registry.npmjs.org/ --config.@agent-teams:registry=https://registry.npmjs.org/
       - name: Check the actual documentation catalog
         run: |
           pnpm check

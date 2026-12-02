@@ -7,10 +7,17 @@ description: Create and maintain UI Foundation documentation using the portable 
 
 Protocol declaration: agent-teams.docs-protocol/v1.
 
-Read the local `docs.config.yaml` and data-only authority before changing docs.
-Use `pnpm docs:info` and select the registered index, architecture or study type.
-Search before creating a competing source with `pnpm docs:find -- --text QUERY`.
-Preview new-document creation with `pnpm docs:new -- --type TYPE --id ID --title "TITLE" --owner ui/maintainers --summary "SUMMARY" --dry-run`.
-Review the actual plan, then use the identical arguments with `--apply --expect sha256:PLAN_DIGEST_FROM_PREVIEW`.
-Follow the returned manual index link; never overwrite an existing document or hand-edit mutation receipts. Use `pnpm docs:context` and `pnpm docs:protocol:check`.
-Existing accepted architectural ownership, semantic checks and managed admission remain separate.
+Read `docs.config.yaml` and the local authority files before changing documentation.
+Read `pnpm docs:info` and choose the registered architecture, study, or index type. Product decisions remain in their owning repositories.
+
+1. Discover existing material with `docs-protocol find --consumer . --profile docs.config.yaml --text QUERY`.
+2. Preview creation with `docs-protocol new --consumer . --profile docs.config.yaml --type TYPE --id ID --title "TITLE" --owner OWNER_ID --summary "SUMMARY" --dry-run`.
+3. Apply the reviewed Plan with `docs-protocol new --consumer . --profile docs.config.yaml --type TYPE --id ID --title "TITLE" --owner OWNER_ID --summary "SUMMARY" --apply --expect sha256:PLAN_DIGEST_FROM_DRY_RUN`. Use the exact digest returned by the new-document preview.
+4. If the result is `manual-required`, add its exact `markdownLink` to its exact `indexPath` before verification.
+5. Refresh bounded agent context with `docs-protocol context --consumer . --profile docs.config.yaml`.
+6. Verify authorities and documents with `docs-protocol check --consumer . --profile docs.config.yaml`.
+
+Start from the matching template in `.docs-protocol/templates` and replace every placeholder.
+Keep metadata valid against `.docs-protocol/metadata.schema.json` and select a declared owner.
+Create files only and never overwrite an existing document for a new-document request.
+Do not assume a package manager, hosting provider, or repository forge.

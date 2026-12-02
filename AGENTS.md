@@ -27,5 +27,5 @@ and [ecosystem vision](https://github.com/agent-teams-ai/.github/blob/main/docs/
   packages, guessed version pins or invented qualification evidence.
 
 <!-- agent-teams-docs:route/v1 begin -->
-Use [.agents/skills/docs-authoring/SKILL.md](.agents/skills/docs-authoring/SKILL.md) for portable documentation authoring after the actual candidate check passes.
+Use [.agents/skills/docs-authoring/SKILL.md](.agents/skills/docs-authoring/SKILL.md) for documentation.
 <!-- agent-teams-docs:route/v1 end -->
