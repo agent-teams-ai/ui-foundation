@@ -17,7 +17,7 @@ renderer, package design or implementation is selected.
 | P0 | Neutral headless interaction and tokens | Decide what is genuinely portable, public contract/implementation and optional renderer boundaries; compare existing design-token formats and theme/locale extension |
 | P0 | First independent fixture capability | Select one useful interaction (e.g. dialog/form or menu with focus and validation), test keyboard/touch, state transitions, errors and lifecycle; independently wire a generic application and a separate admin-like host with no Agent Teams code |
 | P1 | Compatible Web/Desktop/Mobile profiles | Compare shared browser components and native presentation using common headless contracts/tokens; record actual platform support, renderer constraints and bundle costs, not a universal rendering claim |
-| P1 | Composable feature UI | Evaluate explicit UI slots/semantic contributions and customizable host-owned presentation using existing LMU/Get Modular research; test lazy loading, unmount/cleanup, compatibility and isolation only for selected scope |
+| P1 | Composable feature UI | Evaluate explicit UI slots/semantic contributions and customizable host-owned presentation using existing LMU/Get Modular research; test lazy loading, repeated mount/unmount, focus, overlay/portal disposal, compatibility and isolation only for the selected renderer and scope |
 | P1 | Delivery | Design exact package/export and optional peer closure, packed install in independent consumers, release/versioning and accessibility/visual regression routes; reuse Engineering Foundation checks |
 
 For each substantive option give complexity (10 hardest), expected reliability
@@ -33,6 +33,17 @@ imports in neutral exports. Exercise qualified actual renderer profiles,
 including accessibility and localization. Later Management and Frontend
 adoption supplies its own integration and E2E evidence. Product feature UI
 and unrelated backend capabilities are outside scope.
+
+Where a consumer selects a live contribution profile, qualify its neutral
+interaction behavior in an actual supported renderer: retained or explicitly
+reset focus, owned overlay and portal disposal, subscription/resource cleanup,
+and a usable host control after contribution removal. The product Host retains
+admission, grants, command/data custody and recovery policy. This is additional
+evidence for the selected profile; it does not require every primitive to expose
+a plugin lifecycle. The proposed independent Select/Combobox experiment in
+[UI Foundation PR #3](https://github.com/agent-teams-ai/ui-foundation/pull/3)
+remains a bounded interaction candidate, not proof of an arbitrary plugin
+renderer.
 
 See [BOOTSTRAP](../../BOOTSTRAP.md) before package/tooling adoption; use
 [Management's client research](https://github.com/agent-teams-ai/agent-teams-management/blob/main/docs/research/management-reuse-plan.md#client-settings-and-distribution-boundary)
