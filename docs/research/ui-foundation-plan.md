@@ -53,7 +53,7 @@ rather than duplicate them.
 
 ## Shared headless candidate evidence — 2026-12-04
 
-Frontend PR #3 now includes the source-pinned advisory comparison of [Zag, Ark UI, React Aria Components, Radix Primitives and Headless UI](https://github.com/agent-teams-ai/agent-teams-frontend/pull/5). Reuse that source inventory rather than maintaining a second competitor table here.
+Frontend PR #5 now consolidates the source-pinned advisory comparison of [Zag, Ark UI, React Aria Components, Radix Primitives and Headless UI](https://github.com/agent-teams-ai/agent-teams-frontend/pull/5). Reuse that source inventory rather than maintaining a second competitor table here.
 
 UI Foundation's decision remains narrower and independent: identify which interaction semantics are genuinely framework-neutral, then qualify one accessible interaction in two independently wired Hosts. Zag's cross-framework state machines are a candidate for the bounded behavior spike; Ark and the React-specific libraries are possible renderer adapters only. No dependency is selected or adopted by this link.
 
