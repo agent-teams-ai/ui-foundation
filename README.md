@@ -40,6 +40,7 @@ desktop shell or native runtime.
 - [Central ecosystem map](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md)
 
 **Status:** owner-selected repository boundary (2026-12-02), documentation
-initialization only. No renderer, dependency graph, package/API, license,
-production bootstrap, adoption or supported runtime profile is yet selected
-or qualified. Use the foundation-first research and admission sequence.
+and a private [two-Host Combobox research experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment).
+No production renderer, dependency graph, package/API, license, production
+bootstrap, adoption or supported runtime profile is yet selected or qualified.
+Use the foundation-first research and admission sequence.

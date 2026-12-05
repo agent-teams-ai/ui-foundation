@@ -1,0 +1,19 @@
+{
+  "name": "@ui-foundation-research/combobox-web-fixture",
+  "version": "0.0.0-experiment.1",
+  "private": true,
+  "description": "Private same-release Web adapter fixture; not an admitted UI Foundation public package.",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@zag-js/combobox": "1.49.0",
+    "@zag-js/vanilla": "1.49.0"
+  }
+}
