@@ -26,6 +26,8 @@ assumptions. Retain rejected options, two critique rounds and primary-source
 evidence in [Engineering Research](https://github.com/agent-teams-ai/engineering-research).
 Do not invent package versions or claim a comparison has executed.
 
+Follow the organization [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md) when a real embeddable package is selected. The current repository remains documentation/research only; do not claim an SDK profile until a packed library and independent consumers exist.
+
 Start foundation-first, without waiting for a product UI. Test the same packed
 neutral artifacts in independently wired consumers; at least one must have
 no Management/Agent Teams dependency. Verify no accidental product or renderer
