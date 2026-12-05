@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { expect } from "@playwright/test";
-import type { Browser, Page } from "@playwright/test";
+import type { Browser, Locator, Page } from "@playwright/test";
 
 export interface BrowserWitness {
   readonly name: string;
@@ -10,16 +10,33 @@ export interface BrowserWitness {
 
 const hosts = [
   {
-    name: "catalogue", label: "Produce", identity: "catalogue-product", second: "Kiwi",
+    name: "catalogue", label: "Produce", identity: "catalogue-product", first: "Apple", second: "Kiwi",
     result: "Produce: kiwi", untouched: "No produce selected",
     recovery: "Catalogue recovery", recovered: "Catalogue remains usable",
   },
   {
     name: "administration", label: "Department", identity: "administration-department",
-    second: "Operations", result: "Department: operations", untouched: "No department selected",
+    first: "Finance", second: "Operations", result: "Department: operations", untouched: "No department selected",
     recovery: "Administration recovery", recovered: "Administration remains usable",
   },
 ] as const;
+
+async function highlighted(page: Page, input: Locator, label: string): Promise<void> {
+  const optionId = await page.getByRole("option", { name: label, exact: true }).getAttribute("id");
+  assert.ok(optionId, "Expected option has an accessible target");
+  await expect(input).toHaveAttribute("aria-activedescendant", optionId);
+}
+
+async function openWithKeyboard(page: Page, label: string, first: string): Promise<Locator> {
+  const input = page.getByRole("combobox", { name: label, exact: true });
+  await input.focus();
+  await input.press("ArrowDown");
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  // Zag publishes its opening highlight on an animation frame. Observe that
+  // state before the next user action; elapsed sleeps cannot establish it.
+  await highlighted(page, input, first);
+  return input;
+}
 
 export async function qualifyBrowser(browser: Browser, baseUrl: string): Promise<BrowserWitness[]> {
   const witnesses: BrowserWitness[] = [];
@@ -40,20 +57,14 @@ export async function qualifyBrowser(browser: Browser, baseUrl: string): Promise
 
   for (const host of hosts) {
     await scenario(host.name, "keyboard-selection-and-aria", async (page) => {
-      const input = page.getByRole("combobox", { name: host.label, exact: true });
-      await input.focus();
-      await input.press("ArrowDown");
-      await expect(input).toHaveAttribute("aria-expanded", "true");
+      const input = await openWithKeyboard(page, host.label, host.first);
       const controls = await input.getAttribute("aria-controls");
       assert.ok(controls, "Open input names the controlled listbox");
       const listbox = page.getByRole("listbox", { name: host.label, exact: true });
       await expect(listbox).toBeVisible();
       await expect(listbox).toHaveAttribute("id", controls);
       await input.press("ArrowDown");
-      const second = page.getByRole("option", { name: host.second, exact: true });
-      const optionId = await second.getAttribute("id");
-      assert.ok(optionId, "Highlighted option has an accessible target");
-      await expect(input).toHaveAttribute("aria-activedescendant", optionId);
+      await highlighted(page, input, host.second);
       await input.press("Enter");
       await expect(page.locator("#selection")).toHaveText(host.result);
       await expect(page.locator("#selection")).toHaveAttribute("data-events", "1");
@@ -63,10 +74,9 @@ export async function qualifyBrowser(browser: Browser, baseUrl: string): Promise
     });
 
     await scenario(host.name, "escape-does-not-commit", async (page) => {
-      const input = page.getByRole("combobox", { name: host.label, exact: true });
-      await input.focus();
+      const input = await openWithKeyboard(page, host.label, host.first);
       await input.press("ArrowDown");
-      await input.press("ArrowDown");
+      await highlighted(page, input, host.second);
       await input.press("Escape");
       await expect(input).toHaveAttribute("aria-expanded", "false");
       await expect(input).toBeFocused();
@@ -91,8 +101,7 @@ export async function qualifyBrowser(browser: Browser, baseUrl: string): Promise
       const detached = await input.elementHandle();
       assert.ok(detached);
       for (let cycle = 0; cycle < 12; cycle += 1) {
-        await input.focus();
-        await input.press("ArrowDown");
+        await openWithKeyboard(page, host.label, host.first);
         await expect(page.getByRole("listbox", { name: host.label, exact: true })).toBeVisible();
         await page.getByRole("button", { name: "Remove picker", exact: true }).click();
         await expect(input).toHaveCount(0);
@@ -108,9 +117,9 @@ export async function qualifyBrowser(browser: Browser, baseUrl: string): Promise
         }
       });
       await expect(page.locator("#selection")).toHaveAttribute("data-events", "0");
-      await input.focus();
+      await openWithKeyboard(page, host.label, host.first);
       await input.press("ArrowDown");
-      await input.press("ArrowDown");
+      await highlighted(page, input, host.second);
       await input.press("Enter");
       await expect(page.locator("#selection")).toHaveText(host.result);
       await expect(page.locator("#selection")).toHaveAttribute("data-events", "1");
@@ -122,24 +131,22 @@ export async function qualifyBrowser(browser: Browser, baseUrl: string): Promise
   }
 
   await scenario("catalogue", "disabled-option-and-instance-isolation", async (page) => {
-    const produce = page.getByRole("combobox", { name: "Produce", exact: true });
-    await produce.focus();
-    await produce.press("ArrowDown");
+    const produce = await openWithKeyboard(page, "Produce", "Apple");
     const disabled = page.getByRole("option", { name: "Unavailable", exact: true });
     await expect(disabled).toHaveAttribute("aria-disabled", "true");
     const disabledId = await disabled.getAttribute("id");
     assert.ok(disabledId);
     await produce.press("ArrowDown");
+    await highlighted(page, produce, "Kiwi");
     await produce.press("ArrowDown");
-    await expect(produce).toHaveAttribute("aria-activedescendant", await page.getByRole("option", { name: "Pear", exact: true }).getAttribute("id") ?? "missing");
+    await highlighted(page, produce, "Pear");
     await produce.press("ArrowDown");
     await expect(produce).not.toHaveAttribute("aria-activedescendant", disabledId);
     await produce.press("Escape");
     await expect(page.locator("#selection")).toHaveText("No produce selected");
-    const drink = page.getByRole("combobox", { name: "Drink", exact: true });
-    await drink.focus();
+    const drink = await openWithKeyboard(page, "Drink", "Water");
     await drink.press("ArrowDown");
-    await drink.press("ArrowDown");
+    await highlighted(page, drink, "Tea");
     await drink.press("Enter");
     await expect(page.locator("#drink-selection")).toHaveText("Drink: tea");
     await expect(page.locator("#selection")).toHaveAttribute("data-events", "0");
@@ -155,10 +162,9 @@ export async function qualifyBrowser(browser: Browser, baseUrl: string): Promise
     await page.getByRole("button", { name: "Load departments", exact: true }).click();
     await expect(page.locator("#load-status")).toHaveText("2 departments loaded");
     await expect(page.locator('[data-fixture="administration-department"]')).toHaveAttribute("dir", "rtl");
-    const input = page.getByRole("combobox", { name: "Department", exact: true });
-    await input.focus();
+    const input = await openWithKeyboard(page, "Department", "Design");
     await input.press("ArrowDown");
-    await input.press("ArrowDown");
+    await highlighted(page, input, "Research");
     await input.press("Enter");
     await expect(page.locator("#selection")).toHaveText("Department: research");
   });

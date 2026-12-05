@@ -154,6 +154,17 @@ not a checked-in success receipt. CI prints the same record in its job log.
 No product E2E, arbitrary plugin isolation, manual screen-reader, native, SSR,
 other-browser, complete localization or visual/theme claim follows from it.
 
+The [first hosted run](https://github.com/agent-teams-ai/ui-foundation/actions/runs/47546336497)
+passed the initial keyboard, Escape and empty-filter cases, then exposed a
+lifecycle-test sequencing error: after remount it sent another ArrowDown before
+Zag's opening highlight had been published and selected Apple rather than Kiwi.
+The [source-pinned machine](https://github.com/chakra-ui/zag/blob/d722f29f78431da0c2c564904ab852aaf1d0f03b/packages/machines/combobox/src/combobox.machine.ts)
+schedules that initial highlight on a frame. Tests now assert each expected
+active-descendant before the next action, retaining the expected item, callback
+count and full scenario inventory; they do not add sleeps or retries. Rapid key
+bursts before the first rendered highlight remain unqualified counterevidence,
+not a repaired production behavior or a reason to erase the failed run.
+
 From `experiments/combobox-web`, with the repository's supported Node and exact
 pnpm:
 
