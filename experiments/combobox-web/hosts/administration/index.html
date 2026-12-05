@@ -16,13 +16,15 @@
   </head>
   <body>
     <h1>Department administration</h1>
+    <div role="group" aria-label="Administration controls">
+      <button id="load">Load departments</button>
+      <button id="remove">Remove picker</button>
+      <button id="mount">Restore picker</button>
+      <button id="recovery">Administration recovery</button>
+    </div>
     <div id="department-picker"></div>
     <output id="selection" data-events="0">No department selected</output>
     <p id="load-status" role="status">Departments ready</p>
-    <button id="load">Load departments</button>
-    <button id="remove">Remove picker</button>
-    <button id="mount">Restore picker</button>
-    <button id="recovery">Administration recovery</button>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

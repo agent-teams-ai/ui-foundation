@@ -16,6 +16,11 @@
   </head>
   <body>
     <h1>Produce catalogue</h1>
+    <div role="group" aria-label="Catalogue controls">
+      <button id="remove">Remove picker</button>
+      <button id="mount">Restore picker</button>
+      <button id="recovery">Catalogue recovery</button>
+    </div>
     <form>
       <div id="product-picker"></div>
       <div id="drink-picker"></div>
@@ -23,9 +28,6 @@
     </form>
     <output id="selection" data-events="0">No produce selected</output>
     <output id="drink-selection">No drink selected</output>
-    <button id="remove">Remove picker</button>
-    <button id="mount">Restore picker</button>
-    <button id="recovery">Catalogue recovery</button>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

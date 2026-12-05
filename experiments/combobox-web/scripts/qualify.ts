@@ -72,6 +72,11 @@ try {
     }
     await pnpm(["install", "--frozen-lockfile", "--ignore-scripts", "--engine-strict", "--config.registry=https://registry.npmjs.org/"], consumer);
     assert.equal(await hash(), archiveSha256, "Every installation must consume the unchanged archive");
+    for (const path of ["package.json", "dist/index.js", "dist/index.d.ts"]) {
+      const installed = join(consumer, "node_modules/@ui-foundation-research/combobox-web-fixture", path);
+      assert.equal(await readFile(installed, "utf8"), await run("tar", ["-xOf", artifact, `package/${path}`], root),
+        `${host}: the installed bytes must match the actual candidate archive, including when a package-manager store is reused`);
+    }
     await writeFile(join(consumer, "tsconfig.json"), JSON.stringify({
       compilerOptions: {
         target: "ES2023", module: "NodeNext", moduleResolution: "NodeNext", lib: ["ES2023", "DOM", "DOM.Iterable"],

@@ -139,7 +139,7 @@ strict compiler or browser suite.
 
 | Boundary | Observable acceptance |
 | --- | --- |
-| Same artifact, separate consumers | Build and pack once; identical archive SHA-256; two frozen native installs in fresh roots; strict compilation of public imports and actual bundles without checkout fallback |
+| Same artifact, separate consumers | Build and pack once; identical archive SHA-256 and installed package bytes; two frozen native installs in fresh roots; strict compilation of public imports and actual bundles without checkout fallback |
 | Keyboard and accessible relationships, each Host | Named combobox/listbox, matching controls and active-descendant IDs, ArrowDown selection, one callback, closed popup and retained input focus |
 | Escape and empty filter, each Host | Escape does not commit; empty result status is visible to the accessibility tree and Enter cannot select a nonexistent item |
 | Removal and remount, each Host | Twelve cycles remove the owned portal, return focus to Host recovery, avoid callbacks from a detached old input and permit one fresh selection; recovery still works |
@@ -164,6 +164,10 @@ active-descendant before the next action, retaining the expected item, callback
 count and full scenario inventory; they do not add sleeps or retries. Rapid key
 bursts before the first rendered highlight remain unqualified counterevidence,
 not a repaired production behavior or a reason to erase the failed run.
+The [second hosted run](https://github.com/agent-teams-ai/ui-foundation/actions/runs/47546806891)
+passed seven scenarios and found that the administration popup covered the
+Host's remove button. Both Hosts now place their own controls before the picker;
+the tests keep ordinary pointer clicks and the same focus/recovery assertions.
 
 From `experiments/combobox-web`, with the repository's supported Node and exact
 pnpm:
@@ -189,6 +193,8 @@ boundary/plan, toolchain, workflow and selector inputs select the suite; unknown
 paths, incomplete history and the initial absence of a reviewed selector select
 the complete suite. Only mapped unrelated documentation changes can omit it.
 The always-evaluated result fails for missing classification or a selected
-failed/cancelled/skipped job. Deterministic selector cases cover these decisions;
+failed/cancelled/skipped job. Deterministic selector cases and a disposable Git
+history exercise these decisions through the actual PR/push CLI, including an
+earlier implementation change followed by a docs-only latest commit;
 the initial PR uses the full bootstrap route, not self-authorized omission.
 No existing required check or protection setting is removed or changed.
