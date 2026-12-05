@@ -28,6 +28,8 @@ assumptions. Retain rejected options, two critique rounds and primary-source
 evidence in [Engineering Research](https://github.com/agent-teams-ai/engineering-research).
 Do not invent package versions or claim a comparison has executed.
 
+Follow the organization [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md) when a production embeddable package is selected. The current private Combobox experiment supplies bounded same-artifact evidence in independent Web Hosts; its private same-release fixture does not select a public SDK contract, production package or supported renderer profile.
+
 Start foundation-first, without waiting for a product UI. Test the same packed
 neutral artifacts in independently wired consumers; at least one must have
 no Management/Agent Teams dependency. Verify no accidental product or renderer

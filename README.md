@@ -31,6 +31,10 @@ desktop shell or native runtime.
   and [Live Module Updates](https://github.com/agent-teams-ai/live-module-updates):
   extension admission and update mechanisms in their qualified scopes.
 
+## SDK engineering
+
+The future portable UI library will follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), selecting the embedded profile and the renderer-specific evidence that applies to its actual boundary. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence; no production SDK package or supported runtime profile is released or qualified.
+
 ## Start here
 
 - [Architecture and ownership](docs/architecture/vision.md)
