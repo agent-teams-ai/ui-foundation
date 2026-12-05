@@ -1,0 +1,109 @@
+name: Combobox experiment
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  selection:
+    name: Classify experiment inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      selected: ${{ steps.classify.outputs.selected }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Qualify selector cases
+        run: node --test .github/scripts/select-combobox.test.ts
+      - name: Classify with the trusted base
+        id: classify
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          TESTED: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          selector=.github/scripts/select-combobox.ts
+          if [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BASE:$selector" 2>/dev/null; then
+            git show "$BASE:$selector" > "$RUNNER_TEMP/select-combobox.ts"
+            node "$RUNNER_TEMP/select-combobox.ts" select
+          else
+            echo "selected=true" >> "$GITHUB_OUTPUT"
+            echo "No reviewed base selector is available: run the complete experiment. event=$EVENT_NAME base=$BASE head=$HEAD tested=$TESTED"
+          fi
+
+  experiment:
+    name: Packed Combobox in two Hosts
+    needs: selection
+    if: needs.selection.outputs.selected == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: experiments/combobox-web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          run_install: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install the exact experiment toolchain
+        run: pnpm install --frozen-lockfile --ignore-scripts --engine-strict --config.registry=https://registry.npmjs.org/
+      - name: Install Playwright's pinned Chromium and system dependencies
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Pack once, install independently and run the complete browser inventory
+        run: pnpm check
+
+  result:
+    name: Combobox experiment result
+    if: always()
+    needs: [selection, experiment]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Require the selected result
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CLASSIFICATION: ${{ needs.selection.result }}
+          SELECTED: ${{ needs.selection.outputs.selected }}
+          EXPERIMENT_RESULT: ${{ needs.experiment.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          selector=.github/scripts/select-combobox.ts
+          if [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BASE:$selector" 2>/dev/null; then
+            git show "$BASE:$selector" > "$RUNNER_TEMP/select-combobox.ts"
+            export TRUSTED_SELECTOR="$RUNNER_TEMP/select-combobox.ts"
+            node --input-type=module -e 'const { requireResult } = await import(process.env.TRUSTED_SELECTOR); requireResult(process.env.CLASSIFICATION, process.env.SELECTED, process.env.EXPERIMENT_RESULT);'
+          else
+            test "$CLASSIFICATION" = success
+            test "$SELECTED" = true
+            test "$EXPERIMENT_RESULT" = success
+          fi

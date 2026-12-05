@@ -33,7 +33,7 @@ desktop shell or native runtime.
 
 ## SDK engineering
 
-The future portable UI library will follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), selecting only the embedded profile and renderer-specific evidence that actually applies. No SDK package or runtime profile is currently released or qualified.
+The future portable UI library will follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), selecting the embedded profile and the renderer-specific evidence that applies to its actual boundary. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence; no production SDK package or supported runtime profile is released or qualified.
 
 ## Start here
 
@@ -44,6 +44,7 @@ The future portable UI library will follow the [Universal SDK engineering standa
 - [Central ecosystem map](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md)
 
 **Status:** owner-selected repository boundary (2026-12-02), documentation
-initialization only. No renderer, dependency graph, package/API, license,
-production bootstrap, adoption or supported runtime profile is yet selected
-or qualified. Use the foundation-first research and admission sequence.
+and a private [two-Host Combobox research experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment).
+No production renderer, dependency graph, package/API, license, production
+bootstrap, adoption or supported runtime profile is yet selected or qualified.
+Use the foundation-first research and admission sequence.
