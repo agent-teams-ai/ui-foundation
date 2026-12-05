@@ -1,0 +1,22 @@
+{
+  "name": "ui-foundation-combobox-experiment",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.28.10",
+  "engines": {
+    "node": ">=24.22.3 <25 || >=26.12.1 <27"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "build": "tsc --project fixture/tsconfig.json",
+    "check": "pnpm typecheck && pnpm build && node scripts/qualify.ts",
+    "refresh:consumer-locks": "pnpm typecheck && pnpm build && node scripts/qualify.ts --refresh-consumer-locks"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

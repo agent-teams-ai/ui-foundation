@@ -1,8 +1,11 @@
 # Repository bootstrap and documentation
 
-UI Foundation currently contains architecture and research documents. The
-portable Docs Protocol setup below supports their authoring and validation;
-production UI packages have a separate admission route.
+UI Foundation contains architecture and research documents and a private
+[Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment).
+The portable Docs Protocol setup below supports documentation authoring and
+validation; production UI packages have a separate admission route. The
+experiment's private same-release fixture is not a production package or an
+accepted public contract and does not establish production admission.
 
 ## Documentation: portable mode
 

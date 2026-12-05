@@ -2,7 +2,7 @@
   "name": "@agent-teams/ui-foundation",
   "version": "0.0.0",
   "private": true,
-  "description": "Documentation-only portable Docs Protocol pilot; no production package.",
+  "description": "Documentation and private UI research; no production package.",
   "type": "module",
   "packageManager": "pnpm@11.28.10",
   "engines": {
