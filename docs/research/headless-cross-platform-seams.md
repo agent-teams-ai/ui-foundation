@@ -93,3 +93,9 @@ Optional native research separately reuses **tokens/semantic outcomes** in a Rea
 **Do not accept** a production UI Foundation dependency or public package based only on this paper. Require exact-source license and peer/engine check, selected Web and native profile contracts, real pack/install, independently specified observable behavior, negative permission/lifecycle controls, FMS v1.1 and Engineering Foundation native CI. Separate portable Docs Protocol checks from these production gates per [BOOTSTRAP](../../BOOTSTRAP.md).
 
 If Zag+Ark shows worse agent-generated correction count, unresolved overlay or accessibility defects than Base UI or React Aria under the **same** requirements/versions, choose the measured Web alternative. If a native-first product uses `@expo/ui`, do not contort the Web architecture to emulate native. When two genuinely different UI consumers exist, promote only the shared contracts/controls they actually need; do not precreate a universal UI package family.
+
+## Paradev implementation reference (2026-12-02; advisory)
+
+[Central source-pinned research dossier](https://github.com/agent-teams-ai/engineering-research/blob/bac02d07ee3bce3a0b4b2efd318ce0510c9597e7/docs/competitors/competitor-watchlist.md#paradev-targeted-source-audit-2026-12-02) (PD-11, PD-14/15). Study shared UI packages and separate renderer/application composition as practical cross-platform references. Compare neutral headless behavior, tokens, accessibility, Web and native adapter boundaries; shared packages do not prove cross-renderer semantic parity, extension trust or independently qualified SDK artifacts. Do not adopt product UI or dependencies on the Paradev or Agent Teams backends.
+
+Reference only: inspected source and documented claims, no executed competitor benchmark or adoption. Reconcile current owner evidence, existing contracts and counterexamples before considering a change; no new implementation is authorized by this link.
