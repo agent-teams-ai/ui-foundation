@@ -1,0 +1,16 @@
+✓ Lockfile passes supply-chain policies (verified 2m ago)
+../..                                    | Progress: resolved 1, reused 0, downloaded 0, added 0
+../..                                    | Progress: resolved 787, reused 1, downloaded 0, added 0
+../..                                    | Progress: resolved 1022, reused 1, downloaded 0, added 0, done
+
+dependencies:
++ ui-form-dialog-experiment file:adapter.tgz
+
+../..                                    |   +1 +
+Done in 2.1s using pnpm v11.28.10
+$ tsc --noEmit
+app/qualification.tsx(17,8): error TS2375: Type '{ label: string; value: string; onChange: Dispatch<SetStateAction<string>>; error: string | undefined; }' is not assignable to type 'TextFieldProps' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'error' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+[ELIFECYCLE] Command failed with exit code 2.

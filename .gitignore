@@ -1,3 +1,6 @@
 node_modules/
 experiments/combobox-web/fixture/dist/
 experiments/combobox-web/.qualification/
+experiments/theme-contract/dist/
+.agent-teams-local/
+**/.foundation-retired-evidence-/

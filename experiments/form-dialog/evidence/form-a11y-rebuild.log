@@ -1,0 +1,25 @@
+$ tsc --noEmit
+$ vite build
+[33mYou or a plugin you are using have set `optimizeDeps.esbuildOptions` but this option is now deprecated. Vite now uses Rolldown to optimize the dependencies. Please use `optimizeDeps.rolldownOptions` instead.[39m
+[36mvite v8.4.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 532 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.22 kB │ gzip:   0.18 kB
+dist/assets/index-C4cauLOC.js  394.16 kB │ gzip: 132.17 kB
+
+[32m✓ built in 417ms[39m
+$ tsc --noEmit
+Starting Metro Bundler
+
+Web Bundled 380ms index.ts (659 modules)
+
+› web bundles (1):
+_expo/static/js/web/index-8b51752922d3ede8745a61bf805343e6.js (1.3MB)
+
+› Files (2):
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: dist

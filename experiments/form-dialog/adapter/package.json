@@ -1,0 +1,39 @@
+{
+  "name": "ui-form-dialog-experiment",
+  "version": "0.0.3",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme/toTamaguiTheme.d.ts",
+      "import": "./dist/theme/toTamaguiTheme.js"
+    }
+  },
+  "peerDependencies": {
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "tamagui": "3.3.3"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@react-native/metro-config": "0.88.2",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "tamagui": "3.3.3",
+    "typescript": "7.1.2",
+    "react-dom": "19.3.0",
+    "react-native-web": "0.21.4"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:experiment": "tsc -p tsconfig.json --skipLibCheck"
+  }
+}

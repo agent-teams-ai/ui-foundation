@@ -1,0 +1,13 @@
+$ tsc -p tsconfig.json --noEmit
+node_modules/.pnpm/@tamagui+get-font-sized@3.3.3_react-dom@19.3.0_react@19.3.0__react-native-web@0.21.4_re_6d1b504743f246655711725bcfe62dc9/node_modules/@tamagui/get-font-sized/types/index.d.ts(9,43): error TS2307: Cannot find module '@tamagui/web/types/types' or its corresponding type declarations.
+node_modules/.pnpm/@tamagui+react-native-types@3.3.3_react@19.3.0/node_modules/@tamagui/react-native-types/src/generated-legacy.d.ts(4145,24): error TS2304: Cannot find name 'setImmediate'.
+node_modules/.pnpm/@tamagui+react-native-types@3.3.3_react@19.3.0/node_modules/@tamagui/react-native-types/src/generated-legacy.d.ts(4146,26): error TS2304: Cannot find name 'clearImmediate'.
+node_modules/.pnpm/@tamagui+react-native-types@3.3.3_react@19.3.0/node_modules/@tamagui/react-native-types/src/generated.d.ts(976,37): error TS2304: Cannot find name 'View'.
+node_modules/.pnpm/@tamagui+react-native-types@3.3.3_react@19.3.0/node_modules/@tamagui/react-native-types/src/generated.d.ts(979,15): error TS2304: Cannot find name 'ImagePropsType'.
+node_modules/.pnpm/@tamagui+react-native-types@3.3.3_react@19.3.0/node_modules/@tamagui/react-native-types/src/generated.d.ts(985,15): error TS2304: Cannot find name 'ImagePropsType'.
+node_modules/.pnpm/@tamagui+react-native-types@3.3.3_react@19.3.0/node_modules/@tamagui/react-native-types/src/generated.d.ts(2256,59): error TS2304: Cannot find name 'View'.
+node_modules/.pnpm/@tamagui+react-native-types@3.3.3_react@19.3.0/node_modules/@tamagui/react-native-types/src/generated.d.ts(2940,7): error TS2416: Property 'textContent' in type 'ReactNativeDocument' is not assignable to the same property in base type 'ReadOnlyNode'.
+  Type 'null' is not assignable to type 'string'.
+node_modules/.pnpm/@tamagui+shapes@3.3.3_react-dom@19.3.0_react@19.3.0__react-native-web@0.21.4_react-dom@_871cf92389b7674216edd4c521c8aaf6/node_modules/@tamagui/shapes/types/getShapeSize.d.ts(1,43): error TS2307: Cannot find module '@tamagui/web/types/types' or its corresponding type declarations.
+node_modules/.pnpm/tamagui@3.3.3_@babel+core@7.29.21_supports-color@8.1.1__@react-native+babel-preset@0.88_8f217e3edd6d5159e805d084b60ae219/node_modules/tamagui/types/components/Select.d.ts(65,32): error TS2307: Cannot find module '@tamagui/focus-scope/types/types' or its corresponding type declarations.
+[ELIFECYCLE] Command failed with exit code 2.

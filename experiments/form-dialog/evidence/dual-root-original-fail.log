@@ -1,0 +1,25 @@
+{"phase":"environment","hasFocus":true,"engine":"159.0.8154.112"}
+{"phase":"theme-and-focus","rootABefore":"rgb(16, 27, 41)","rootAAfter":"rgb(244, 248, 252)","rootB":"rgb(244, 248, 252)","portalBefore":{"content":"rgb(255, 255, 255)","field":"rgb(255, 255, 255)","text":"rgb(0, 0, 0)"},"portalAfter":{"content":"rgb(255, 255, 255)","field":"rgb(255, 255, 255)","text":"rgb(0, 0, 0)"}}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: portal styles should respond to theme change
+    at file://<work>/runner/dual-root-browser.ts:52:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: {
+    content: 'rgb(255, 255, 255)',
+    field: 'rgb(255, 255, 255)',
+    text: 'rgb(0, 0, 0)'
+  },
+  expected: {
+    content: 'rgb(255, 255, 255)',
+    field: 'rgb(255, 255, 255)',
+    text: 'rgb(0, 0, 0)'
+  },
+  operator: 'notDeepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.15.1
