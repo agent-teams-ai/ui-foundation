@@ -15,14 +15,14 @@ Changes since 0.0.3: the web dialog no longer cuts off the focus outline of cont
 | both | Chromium, Firefox, WebKit, strict `style-src` | validation, IME guard, keyboard submit, rejected save, single operation, focus return, axe, theme switch, 20 open/close cycles, RTL, zoom, low windows | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/web-matrix.log), macOS, headless) |
 | both | same | close request by Escape, backdrop and Cancel during a save; the button keeps its name, progress is a separate status | 0.0.4 / 0.0.1 | PASS, same log |
 | both | same | paste; long German and French labels at 1280 and 320 px | 0.0.4 / 0.0.1 | PASS, same log |
-| both | same | focus, hover, pressed and disabled in both themes: text contrast, 3:1 focus outline that is not cut off | 0.0.4 / 0.0.1 | PASS, same log and [images](evidence/0.0.4/states.png) |
+| both | same | both themes: text contrast with focus, hover and pressed controls; 3:1 focus outline that is not cut off; disabled controls are dimmed (their text contrast is not measured, WCAG exempts it) | 0.0.4 / 0.0.1 | PASS, same log and [images](evidence/0.0.4/states.png) |
 | compact-editor | same | two roots, portals, unmount during a save | 0.0.4 / 0.0.1 | PASS, same log |
 | compact-editor | Node, production server build | theme and components rendered without a DOM; two requests with different themes | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/package-checks.log)) |
 | compact-editor | Electron 45.8.2, macOS, `app:` scheme, strict header | dialog flow | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/electron-macos.log)) |
 | touch-review | Metro, iOS and Android Hermes export | imports resolve and bundle; nothing is run | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/package-checks.log)) |
 | touch-review | Android 16 (API 36) emulator, Expo Go | safe area, 48dp targets, keyboard, rejected save, double tap, Back | 0.0.3 / 0.0.0 | PASS ([log](evidence/0.0.3/android-emulator.log)); **not repeated** since |
 | touch-review | iOS 26.3 simulator, Expo Go | validation, theme switch, keyboard submit, rejected save, double tap, cancel | 0.0.3 / 0.0.0 | PASS ([log](evidence/0.0.3/ios-simulator.log)); **not repeated** since |
-| compact-editor upgraded, touch-review unchanged | Chromium | 0.0.3 to 0.0.4 and back | both | PASS ([log](evidence/0.0.4/upgrade-rollback.log)) |
+| compact-editor upgraded, touch-review unchanged | Chromium | upgrade and rollback of the adapter | 0.0.3 → 0.0.4 → 0.0.3 / 0.0.1 throughout; touch-review 0.0.3 / 0.0.1 | PASS ([log](evidence/0.0.4/upgrade-rollback.log)) |
 
 The touch screen changed after the native runs: the Save button keeps its label, and a status line above the buttons shows progress. [android-native.ts](tests/android-native.ts) has a new last step, Back during a save, that has never been run. Both need an emulator run before they count as native evidence.
 
@@ -65,7 +65,8 @@ import { toTamaguiTheme } from "ui-form-dialog-experiment/theme";
 
 const brand = createTheme({ surface: "#f4f8fc", panel: "#ffffff", text: "#142538", muted: "#52677d", accent: "#0754a5", onAccent: "#ffffff", border: "#cbd9e7", focus: "#0754a5", danger: "#ae2537" });
 // One local override; an unreadable result leaves the brand as it was.
-const custom = createTheme(brand, { focus: "#7a3e00" });
+// The check covers text pairs only, not `border` (the button fill) or `focus`: look at those as rendered.
+const custom = createTheme(brand, { muted: "#40566b" });
 const theme = contrastFailures(custom).length === 0 ? custom : brand;
 const config = createTamagui(createV6Config({ themes: { product: toTamaguiTheme(theme) } }));
 
@@ -100,7 +101,7 @@ Host duty for a strict `style-src`: pass `disableInjectCSS` to `TamaguiProvider`
 
 [package-checks.ts](tests/package-checks.ts) scans both archives for unexpected files, imports of undeclared packages or of files outside the archive, external links, machine paths, email addresses and secrets; it loads the theme entries in a directory that contains only the two archives, with no React; and it asserts that each consumer has one copy of React, React Native, Tamagui and the package that owns the provider context, and that the adapter resolves the same files as its host. [Output](evidence/0.0.4/package-checks.log).
 
-In a separate copy, compact-editor went from 0.0.3 to 0.0.4 while touch-review kept 0.0.3 and an unchanged lock. Restoring the old archive and lock with a frozen offline install gave the same bundle as before the upgrade. The dialog and pending-save probes passed at every step. On 0.0.3 the state probe reports the cut-off outline in compact-editor; after the upgrade compact-editor passes, and the probe stops at touch-review, which is still on 0.0.3. To roll back, restore the previous archive and lock; no source change is needed.
+In a separate copy, compact-editor went from 0.0.3 to 0.0.4 while touch-review kept 0.0.3 and an unchanged lock; both used theme 0.0.1 throughout. The 0.0.3 baseline and the upgrade were installed with `pnpm install --no-frozen-lockfile --ignore-scripts`, which wrote the lock for each archive. Restoring the old archive and lock with `pnpm install --offline --frozen-lockfile --ignore-scripts` gave the same bundle as before the upgrade. The dialog and pending-save probes passed at every step. On 0.0.3 the state probe reports the cut-off outline in compact-editor; after the upgrade compact-editor passes, and the probe stops at touch-review, which is still on 0.0.3. To roll back, restore the previous archive and lock; no source change is needed.
 
 ### Reproduce
 

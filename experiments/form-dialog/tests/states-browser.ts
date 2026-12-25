@@ -78,6 +78,7 @@ try {
       await page.waitForFunction(() => document.querySelector('[role="dialog"] [aria-busy="true"]') !== null);
       const disabled = await look(cancel);
       assert.ok(disabled.opacity <= 0.5, 'disabled is dimmed');
+      // axe skips disabled controls, which WCAG exempts; this covers the rest of the dialog, such as the status text.
       await assertReadable(page, 'disabled');
       await capture('disabled');
       await dialog.getByText('Save failed. Try again.').waitFor();

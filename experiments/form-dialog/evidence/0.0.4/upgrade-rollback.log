@@ -1,3 +1,6 @@
+# Theme 0.0.1 in both consumers at every step. Exit codes of the installs were not recorded.
+# before, upgraded: pnpm install --no-frozen-lockfile --ignore-scripts
+# rolled-back (compact): pnpm install --offline --frozen-lockfile --ignore-scripts, with the lock from "before"
 {"step":"before","consumer":"compact","adapter":"0.0.3","lock":"2e2ae935a68cb620","bundle":"d16cc258e9736eee"}
 {"step":"before","consumer":"touch","adapter":"0.0.3","lock":"d6902e2336071b43","bundle":"133ef0387f6b1732"}
 [before browser] {"consumer":"Compact editor","engine":"chromium","version":"161.0.8219.4","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
