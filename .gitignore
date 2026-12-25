@@ -1,8 +1,7 @@
 node_modules/
 experiments/combobox-web/fixture/dist/
 experiments/combobox-web/.qualification/
-experiments/theme-contract/dist/
-.agent-teams-local/
-**/.foundation-retired-evidence-/
 packages/*/dist/
 packages/*/*.tgz
+.agent-teams-local/
+**/.foundation-retired-evidence-/

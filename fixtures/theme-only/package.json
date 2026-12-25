@@ -1,0 +1,7 @@
+{
+  "name": "theme-only-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Product that takes only the theme package. The package's test:packed script installs the archive here.",
+  "type": "module"
+}

@@ -1,0 +1,32 @@
+# Theme 0.0.1 in both consumers at every step. Exit codes of the installs were not recorded.
+# before, upgraded: pnpm install --no-frozen-lockfile --ignore-scripts
+# rolled-back (compact): pnpm install --offline --frozen-lockfile --ignore-scripts, with the lock from "before"
+{"step":"before","consumer":"compact","adapter":"0.0.3","lock":"2e2ae935a68cb620","bundle":"d16cc258e9736eee"}
+{"step":"before","consumer":"touch","adapter":"0.0.3","lock":"d6902e2336071b43","bundle":"133ef0387f6b1732"}
+[before browser] {"consumer":"Compact editor","engine":"chromium","version":"161.0.8219.4","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[before browser] {"consumer":"Touch review","engine":"chromium","version":"161.0.8219.4","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[before pending-browser] {"engine":"chromium","consumer":"Compact editor","outcome":"saved","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[before pending-browser] {"engine":"chromium","consumer":"Compact editor","outcome":"reject","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[before pending-browser] {"engine":"chromium","consumer":"Touch review","outcome":"saved","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[before pending-browser] {"engine":"chromium","consumer":"Touch review","outcome":"reject","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[before states-browser] AssertionError [ERR_ASSERTION]: Compact editor: field focus outline is cut off
+{"step":"upgraded","consumer":"compact","adapter":"0.0.4","lock":"bdb262c44f615ca4","bundle":"c3c308f6994af86b"}
+{"step":"upgraded","consumer":"touch","adapter":"0.0.3","lock":"d6902e2336071b43","bundle":"133ef0387f6b1732"}
+[upgraded browser] {"consumer":"Compact editor","engine":"chromium","version":"161.0.8219.4","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[upgraded browser] {"consumer":"Touch review","engine":"chromium","version":"161.0.8219.4","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[upgraded pending-browser] {"engine":"chromium","consumer":"Compact editor","outcome":"saved","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[upgraded pending-browser] {"engine":"chromium","consumer":"Compact editor","outcome":"reject","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[upgraded pending-browser] {"engine":"chromium","consumer":"Touch review","outcome":"saved","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[upgraded pending-browser] {"engine":"chromium","consumer":"Touch review","outcome":"reject","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[upgraded states-browser] {"engine":"chromium","consumer":"Compact editor","theme":"initial","focusRing":{"field":8.24,"cancel":8.24,"save":8.24},"hover":"PASS","pressed":"PASS","disabled":"PASS","textContrast":"PASS"}
+[upgraded states-browser] {"engine":"chromium","consumer":"Compact editor","theme":"switched","focusRing":{"field":7.45,"cancel":7.45,"save":7.45},"hover":"PASS","pressed":"PASS","disabled":"PASS","textContrast":"PASS"}
+[upgraded states-browser] AssertionError [ERR_ASSERTION]: Touch review: field focus outline is cut off
+{"step":"rolled-back","consumer":"compact","adapter":"0.0.3","lock":"2e2ae935a68cb620","bundle":"d16cc258e9736eee"}
+{"step":"rolled-back","consumer":"touch","adapter":"0.0.3","lock":"d6902e2336071b43","bundle":"133ef0387f6b1732"}
+[rolled-back browser] {"consumer":"Compact editor","engine":"chromium","version":"161.0.8219.4","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[rolled-back browser] {"consumer":"Touch review","engine":"chromium","version":"161.0.8219.4","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[rolled-back pending-browser] {"engine":"chromium","consumer":"Compact editor","outcome":"saved","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[rolled-back pending-browser] {"engine":"chromium","consumer":"Compact editor","outcome":"reject","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[rolled-back pending-browser] {"engine":"chromium","consumer":"Touch review","outcome":"saved","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[rolled-back pending-browser] {"engine":"chromium","consumer":"Touch review","outcome":"reject","accessibleName":"PASS","progressAnnounced":"PASS","closeIgnoredWhilePending":"PASS","singleOperation":"PASS"}
+[rolled-back states-browser] AssertionError [ERR_ASSERTION]: Compact editor: field focus outline is cut off

@@ -8,9 +8,9 @@ summary: Own the neutral UI foundation and its consumer boundaries.
 
 # UI Foundation architecture and ownership
 
-Owner-selected product-neutral repository boundary, 2026-12-02. Concrete
-renderers, packages, API, state mechanisms, design system, licensing and
-deployment compatibility remain research.
+Owner-selected product-neutral repository boundary, 2026-12-02. The renderer,
+packages, license and version line were selected on 2026-12-25, see
+[decisions](../decisions/README.md) and the [UI packages plan](ui-packages-plan.md).
 
 ## Layers and allowed dependencies
 
@@ -66,7 +66,7 @@ See [the owner-selected frontend split](https://github.com/agent-teams-ai/agent-
 
 ## Qualification boundary
 
-[Research plan](../research/ui-foundation-plan.md) owns the open choices.
+The [UI packages plan](ui-packages-plan.md) lists the stages and open risks.
 Prove actual packed artifact exports, dependencies, independent consumers,
 keyboard/touch/focus/accessibility, localization, responsive behavior,
 theme override and lifecycle in claimed renderers. Product integration

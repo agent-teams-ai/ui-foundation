@@ -1,0 +1,195 @@
+---
+id: architecture.ui-packages-plan
+type: architecture
+status: active
+owner: ui/maintainers
+summary: Describe the public API, product duties, stages and open risks of the shared UI packages.
+---
+
+# UI packages plan
+
+## Scope and status
+
+One UI library for web, desktop (Electron) and mobile (Expo) in all products.
+The first UI release, `0.1.0`, has the theme, `TextField`, `Dialog` and `Button`.
+Other components, screens, navigation, business validation, storage and theme
+roles other than colors are out of scope.
+
+The decisions are in [ADR-0001](../decisions/0001-tamagui-as-the-single-ui-base.md),
+[ADR-0002](../decisions/0002-ui-packages-layers-and-plugin-boundary.md) and
+[ADR-0003](../decisions/0003-local-admission-for-0-x-packages.md).
+
+**Done:** stage 1 and the part of stage 0 that belongs to this repository.
+`ui-tamagui` does not exist yet, so its API below is a plan.
+
+**Left of stage 0, in other repositories:**
+
+- Agent Teams Frontend: `docs/research/cross-platform-headless-architecture.md`
+  still prefers React DOM with Zag or Ark for web and desktop.
+- Organization Renovate preset: add two groups, `ui-theme` with `ui-tamagui`, and
+  Expo, React, React Native and Tamagui within the tested line. Otherwise React
+  Native 0.89 arrives as a separate update and breaks the installation.
+- Frontend template: `expo` 58.1.4 to 58.1.5 and `expo-router` 58.1.1 to 58.1.2,
+  with its CI passing.
+
+## API of `ui-theme`
+
+See the [package README](../../packages/theme/README.md).
+
+## API of `ui-tamagui`
+
+Appearance is changed in this order: the theme, then `size` and `tone`, then
+composition through `children`, `icon` and `actions`, then a wrapper in the
+product. For layout and plain text a product uses Tamagui directly. The library
+does not wrap every primitive.
+
+Optional props are declared as `?: T | undefined`. Internal files are closed
+through `exports`.
+
+| Component | Props |
+| --- | --- |
+| `TextField` | `label`, `value`, `onChange`, `hint`, `error`, `placeholder`, `disabled`, `readOnly`, `onSubmit`, `size`, `testID`, `ref.focus()` |
+| `Button` | `label`, `onPress`, `icon`, `iconOnly`, `tone`, `size`, `pending`, `disabled`, `testID` |
+| `Dialog` | `open`, `onOpenChange`, `trigger` (optional), `title`, `description`, `children`, `actions` |
+
+- **Size:** `sm`, `md` (default) or `lg`. The package sets the height, `lg` is at
+  least 48. The host config cannot change it.
+- **`TextField`:** a product sets `readOnly` while saving, because `disabled`
+  loses focus. `onSubmit` ignores Enter that confirms IME input or is held down.
+- **`Button`:** `primary` uses `accent` and `onAccent`; `neutral` uses `border` as
+  the fill and `text`; `danger` uses `panel` with `danger` text and outline. Hover
+  and press use only checked pairs. `pending` keeps focus and the name, sets
+  `aria-busy` and ignores presses. `label` is always required and stays the
+  accessible name with `iconOnly`. `ref` and ARIA attributes are passed through.
+- **`Dialog`:** the product accepts or refuses closing in `onOpenChange`, which
+  also receives Escape, a press outside and Android Back. Without `trigger`, focus
+  returns to where it was.
+
+| Entry | Purpose |
+| --- | --- |
+| `/config` | `createUiConfig({ themes, fonts? })` builds the Tamagui config and applies `toTamaguiTheme` to each theme. Product colors are added next to the shared roles and passed through unchanged |
+| `/theme` | `toTamaguiTheme(theme)` for special cases, without UI code |
+| `/styles` | `installThemeStyles(readCss)` installs theme CSS under a strict content policy. On a server and in native it does nothing and returns `false` |
+
+**Platform files:** the web build does not import `react-native`. Variants are
+selected by `exports` conditions: `react-native` for native, `default` for web.
+A published package cannot rely on `.native.js` suffixes: Metro does not apply
+them to an `exports` entry or to internal imports that end in `.js`.
+
+## `electron-shell`
+
+- Its only peer is `electron`, within the tested major version, now 45.
+- `connectSrc` accepts exact `https` and `wss` origins only. `unsafe-inline` and
+  `unsafe-eval` cannot be enabled. Browser permissions are refused by default, and
+  a product lists the needed ones from a short closed list.
+- IPC, user permissions, keys, menus, application updates and signing stay in the
+  product.
+- **Why it is in this repository:** the shell and `installThemeStyles` depend on
+  one content policy and are checked by one fixture, and the license, CI and
+  release setup are needed here anyway. It is a separate package, so UI consumers
+  get no desktop dependency. The alternatives are worse: Engineering Foundation
+  must not be used at runtime, Application Primitives is a private trial
+  repository without releases, and the others own plugins, updates or composition.
+
+## Product duties
+
+1. One copy of React and of Tamagui.
+2. Build the config with `createUiConfig`. Without `toTamaguiTheme` the components
+   do not find their colors, and TypeScript does not report it.
+3. With a strict content policy: `installThemeStyles`, `disableInjectCSS` and the
+   hash of an empty `<style>` in `style-src`.
+4. Call `checkContrast` after all color overrides.
+5. In Electron, use `electron-shell` instead of a copy of the protocol and policy.
+6. Update by version and lock file. If the pnpm minimum release age delays a fresh
+   version, add that exact version to `minimumReleaseAgeExclude`.
+
+## Stages
+
+| Stage | Done when |
+| --- | --- |
+| 0. Decisions | Documents agree with the decisions |
+| Parallel: `electron-shell` | Paths outside `root` (also through symbolic links and encoded paths), foreign origins, `unsafe-inline`, `unsafe-eval` and wildcards in `connectSrc` are refused; window security cannot be weakened through options; the template's desktop check passes and it has no copy; a project created from the template builds and starts |
+| 1. `ui-theme` | An incomplete theme, an unknown key, a wrong color and each bad contrast pair are rejected; the four template themes keep their values; `fixtures/theme-only` works from the archive without React |
+| 2. `ui-tamagui` | One archive passes the [matrix](#stage-2-matrix) in the `compact` and `touch` fixtures |
+| Parallel: dense screen | There are numbers and a conclusion for each element, see [below](#dense-screen-measurement) |
+| 3. Automatic checks | The [checks](#stage-3-checks) and the web matrix run on each pull request |
+| 4. Template on archives | The template installs the archives and its own role list, contrast check, color conversion, `SubmitInput` and `themeStyles` are deleted; its themes are compared again with the current token files; its CI passes, including focus after Enter; a project created from it builds |
+| 5. Release `0.1.0` | The packages install from npm in a clean project, and the template's CI passes on the published version |
+| 6. Cleanup | `experiments/form-dialog` and the dense screen stand are deleted, with the conclusions of the stand kept in the documentation. `experiments/combobox-web` stays as history with its workflow |
+
+`experiments/theme-contract` was planned for deletion in stage 6. It was deleted in
+stage 1, because its code moved to `packages/theme`. The check of template themes
+there compared a live checkout; `packages/theme` compares a saved copy, so stage 4
+repeats the comparison with the current files.
+
+### Stage 2 matrix
+
+- **Web** (Chromium, Firefox, WebKit): validation, IME, focus kept inside the
+  dialog and returned after it, axe, RTL, zoom of 200% and 400%, no violations of
+  a strict content policy.
+- **Focus:** stays in the field with `readOnly` and on the button with `pending`.
+- **Size:** `sm`, `md` and `lg` keep their height when the host config changes
+  spacing, and `lg` is at least 48.
+- **Button:** `iconOnly` keeps the accessible name.
+- **Dialog:** works with the shared button as `trigger` and without `trigger`.
+- **Config:** both fixtures use `createUiConfig`, their own fonts are applied, and
+  theme names and extra colors are visible in the product's types.
+- **Electron:** the same scenario, with a separate check of the initial focus.
+- **iOS and Android** (simulators): keyboard, Back, double press.
+- **Bundling:** Vite without React Native Web takes the web variant, Metro takes
+  native for iOS and Android, and Expo web takes web.
+
+### Dense screen measurement
+
+A disposable stand in `experiments/`, in Electron, on Tamagui alone: a list of
+thousands of rows with frequent updates, a tree, resizable panels, and an embedded
+DOM editor or terminal. The allowed input and scroll delay is written down before
+the run, and the same actions are measured on a plain DOM version. The stand does
+not delay `0.1.0`, but it is required before Agent Teams Frontend moves. An
+element over the limit gets a DOM web part inside this library, not a second
+library.
+
+### Stage 3 checks
+
+- **Archive:** file list, closed internal imports, all entries.
+- **Types:** a separate consumer of the packed packages, as in
+  [ADR-0001](../decisions/0001-tamagui-as-the-single-ui-base.md). It checks every
+  entry and compiles the documentation examples. Full declaration checking misses
+  an `any` in a public type, so wrong prop values that must not compile are
+  required for each component. Tamagui does not report a misspelled token such as
+  `$surfce`, so token names in the library are typed through `ThemeRole`.
+- **Screenshots:** one screen with all components, two brands in light and dark,
+  four images. Chromium in CI only, on one image, with references made there. The
+  same screen is the local showcase, so Storybook is not needed.
+- **Trial archives:** CI keeps the packed packages of each pull request. A product
+  installs them in its branch, without `npm link` and without trial versions in npm.
+- Electron and simulators run before a release if dependencies, `Dialog` or
+  platform code changed.
+
+## Release rules
+
+- The UI packages are published after the template has moved to the archives, so
+  API problems are found before a version becomes permanent. A version number
+  cannot be used again.
+- The archive checked in CI is the one released, byte for byte.
+- One release workflow, based on the central npm workflow, serves all packages. It
+  accepts only `X.Y.Z` versions. The Electron shell uses it first, so the release
+  path is proven before the UI.
+- That workflow needs an existing package. For the first version of each package
+  the owner publishes the archive built and checked in CI and sets up trusted
+  publishing, then a manual run confirms the version. Later releases are automatic.
+- While versions are `0.x`, a breaking change is a minor release with a changelog
+  and a migration guide. Automatic code changes are written only for large
+  mechanical replacements.
+- Documentation ships inside the package: `README` with a quick start, `docs/` with
+  props and one example per component, and `CHANGELOG`. Template instructions link
+  to the documentation of the installed version.
+- To roll back, a product restores the previous version in its lock file.
+
+## Open risks
+
+- Tamagui releases often. Updates go through the full matrix.
+- The strict content policy setup depends on Tamagui internals and is checked in CI.
+- Dense desktop screens may be too slow. The measurement above decides.
+- Not checked: physical devices, screen readers, a real IME, Android 10 and older,
+  a packaged and signed Electron application.

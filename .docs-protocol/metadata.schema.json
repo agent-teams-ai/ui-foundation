@@ -19,12 +19,14 @@
       "enum": [
         "index",
         "architecture",
-        "study"
+        "study",
+        "adr"
       ]
     },
     "status": {
       "enum": [
         "proposed",
+        "accepted",
         "active",
         "deprecated",
         "superseded"

@@ -22,15 +22,17 @@ desktop shell or native runtime.
 
 Start with [shared themes and product UI](docs/architecture/shared-themes-and-product-ui.md)
 to decide whether a change belongs in a product, a shared contract or a
-renderer adapter. The [private theme experiment](experiments/theme-contract/README.md)
-installs one packed artifact into two separate consumers. Each supplies its
-own brand and local component styles. The proposed API remains experimental.
+renderer adapter.
 
 ## Packages
 
+- [`@agent-teams/ui-theme`](packages/theme/README.md): color roles, validation,
+  contrast check and DTCG conversion in plain TypeScript. Not published yet.
 - [`@agent-teams/electron-shell`](packages/electron-shell/README.md): serves a
   packaged web app in Electron with a strict content policy and a locked-down
   window. It has no UI dependencies and its own version. Not published yet.
+
+The [UI packages plan](docs/architecture/ui-packages-plan.md) describes the rest.
 
 ## Related owners
 
@@ -47,18 +49,16 @@ own brand and local component styles. The proposed API remains experimental.
 
 ## SDK engineering
 
-The future portable UI library will follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), selecting the embedded profile and the renderer-specific evidence that applies to its actual boundary. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence. No UI package is released or qualified. The Electron shell keeps its own [adoption record](packages/electron-shell/README.md#adoption-record).
+The packages follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), embedded profile. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence; no production SDK package or supported runtime profile is released or qualified. The Electron shell keeps its own [adoption record](packages/electron-shell/README.md#adoption-record).
 
 ## Start here
 
 - [Architecture and ownership](docs/architecture/vision.md)
-- [Research and qualification plan](docs/research/ui-foundation-plan.md)
+- [Decisions](docs/decisions/README.md) and [UI packages plan](docs/architecture/ui-packages-plan.md)
 - [Repository bootstrap and Docs Protocol](BOOTSTRAP.md)
 - [Agent instructions](AGENTS.md)
 - [Central ecosystem map](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md)
 
-**Status:** owner-selected repository boundary (2026-12-02), documentation
-and a private [two-Host Combobox research experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment).
-The Electron shell is the first package. No production renderer, UI package/API
-or supported UI runtime profile is yet released or qualified.
-Use the foundation-first research and admission sequence.
+**Status:** Tamagui, the packages and the Apache-2.0 license are selected
+(2026-12-25). The theme and Electron shell packages are ready for review. No
+package is published yet, and there is no component package.

@@ -1,7 +1,7 @@
 ---
 id: architecture.shared-themes
 type: architecture
-status: proposed
+status: active
 owner: ui/maintainers
 summary: Model semantic theme roles, product ownership and independent consumption.
 ---
@@ -12,9 +12,10 @@ summary: Model semantic theme roles, product ownership and independent consumpti
 
 Use this repository as the shared, product-neutral owner. Each application
 can consume only the parts it needs, choose a brand and ship on its own
-schedule. The [ownership boundary](vision.md) is established. The concrete
-package layout and API here remain proposals. The [research plan](../research/ui-foundation-plan.md)
-continues to own renderer qualification and the separate Combobox study.
+schedule. The [ownership boundary](vision.md) and the
+[packages](../decisions/0002-ui-packages-layers-and-plugin-boundary.md) are
+established. The [UI packages plan](ui-packages-plan.md) owns the component API
+and the stages.
 
 ## Where to put a change
 
@@ -34,24 +35,22 @@ locally. A reusable button has no product identifier, permission lookup or
 dependency on a feature store. A product can take just the theme contract
 and render entirely different controls.
 
-### Proposed source layout
+### Source layout
 
-Create a package after its boundary, consumers and release process are
-qualified under [Bootstrap](../../BOOTSTRAP.md). These paths describe
-responsibilities. Registry names remain open.
+A package is admitted under [Bootstrap](../../BOOTSTRAP.md).
 
-| Area | Source when extracted | Permitted dependencies |
+| Area | Source | Permitted dependencies |
 | --- | --- | --- |
 | Semantic inputs and types | `packages/theme/src/` | Plain data and validation usable without React or a DOM |
 | Optional rendering | `packages/ui-tamagui/src/components/Button/` | Theme, selected peers, qualified primitives |
-| Private behavior tests | `fixtures/controls/Button/` | User actions, state observations, per-Host assertions |
+| Independent consumers | `fixtures/theme-only/`, later `fixtures/compact/` and `fixtures/touch/` | The packed archive, own brand and scenario |
 | Product outside this repository | `design/tokens/`, `ui/theme/`, `features/<feature>/ui/components/<Name>/` | Chosen releases and its own application ports |
 
 Keep one directory per component. Start with `Button.tsx` and a colocated
-test. Add `.web.tsx` and `.native.tsx` behind a common entry for a real
-behavioral difference. Metro resolves these suffixes itself; a Vite Host must
-list `.web.tsx` before `.tsx` in `resolve.extensions`, or it silently bundles
-the base file. Group components by release and dependency needs.
+test. Split web and native files only for a real behavioral difference, and
+select them with `exports` conditions: `react-native` for native, `default` for
+web. File suffixes do not work in a published package: Metro does not apply them
+to an `exports` entry or to internal imports that end in `.js`. Group components by release and dependency needs.
 Avoid a package per widget or a barrel that pulls a DOM renderer into Metro.
 Keep React and provider identity under the consuming Host. Check a single
 compatible React instance and the actual JS graph with each selected bundler.
@@ -68,8 +67,9 @@ preserves keyboard, focus and assistive behavior.
 
 1. A product owns primitive values and brand assets. Map those to semantic
    roles in its DTCG source. Generate values with Style Dictionary in one
-   place in the product build. The initial format accepts only opaque sRGB
-   colors rendered as six-digit hex. Review wider color support separately.
+   place in the product build. Convert the resolved colors with `themeFromDtcg`
+   from `@agent-teams/ui-theme/dtcg` instead of a local function. It accepts only
+   opaque sRGB colors and returns six-digit hex. Review wider color support separately.
 2. Resolve appearance (`light`, `dark` or the current system preference)
    independently of brand. Contrast, reduced motion and density are separate
    inputs. A system preference selects a concrete mode at the Host. Avoid a
@@ -80,7 +80,7 @@ preserves keyboard, focus and assistive behavior.
    `border`, `focus` and `danger` serve distinct purposes. A scoped override
    can replace known roles. A product-only role such as `diffAdded` belongs
    in a separate local object. Keep the shared map unchanged.
-4. Check final values **after** all overrides. For a build-time override,
+4. Check final values with `checkContrast` **after** all overrides. For a build-time override,
    materialize it before the product contrast check. For dynamic themes,
    select validated maps or validate resolved pairs at the point of entry.
    Setting `text` to `surface` can pass shape validation with contrast 1:1.
@@ -95,6 +95,10 @@ preserves keyboard, focus and assistive behavior.
 
 ## Extraction and compatibility
 
+The estimates below preceded the packages. The middle option became `ui-theme`.
+The shared controls in `ui-tamagui` take a theme and contain no brand, so they
+are not the third option.
+
 | Option for the first color slice | Confidence /10 | Expected reliability /10 | Complexity /10 | Estimated production + test lines |
 | --- | ---: | ---: | ---: | ---: |
 | Keep independent shapes | 8 | 6 | 1 | 20–60 + 30–80 per product |
@@ -105,9 +109,8 @@ These estimates exclude generation, packaging, native tests and production
 admission. Higher complexity means more work. The first critique is that
 independent shapes can drift and admit invalid roles. The second is that
 a shared renderer would force both products to coordinate dependencies and
-still leave brand and accessibility decisions with their Hosts. Start with
-the middle option. Extract a renderer after observing the same control
-in two consumers with compatible interaction requirements.
+still leave brand and accessibility decisions with their Hosts. New shared
+controls follow the [rule for shared code](../decisions/0002-ui-packages-layers-and-plugin-boundary.md#decision).
 
 - Install a single packed artifact in independent consumers, including one
   with no product dependencies. Check supported public imports, packed types
@@ -130,9 +133,8 @@ in two consumers with compatible interaction requirements.
 
 ## Evidence to keep separate
 
-The [private theme experiment](../../experiments/theme-contract/README.md)
-checks a packed value contract, two installations and independent styling.
-It cannot establish that any renderer is ready. For each claimed component,
+The [theme package](../../packages/theme/README.md) checks a packed value
+contract in a consumer without React. It cannot establish that any renderer is ready. For each claimed component,
 check real keyboard and touch use, accessible naming, focus return, RTL,
 text scaling, motion, repeated mounts, provider propagation through portals
 and cleanup. Check browser hydration, desktop CSP and native builds in their

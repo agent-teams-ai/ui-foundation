@@ -4,3 +4,4 @@ dist/
 adapter.tgz
 theme.tgz
 **/public/tamagui.css
+dist-server/

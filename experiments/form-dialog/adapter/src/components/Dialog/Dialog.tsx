@@ -10,6 +10,8 @@ const NATIVE_GUTTER = 64;
 const LOW_WINDOW = 360;
 const LOW_GUTTER = 8;
 const MIN_PANEL_HEIGHT = 120;
+// The web scroller clips its content, so a focus outline at its edge needs this much room. Native draws none.
+const OUTLINE_ROOM = isWeb ? 4 : 0;
 
 function nativeMaxHeight(available: number): number {
   const gutter = available < LOW_WINDOW ? LOW_GUTTER : NATIVE_GUTTER;
@@ -38,7 +40,7 @@ export function Dialog({ open, onOpenChange, trigger, title, description, childr
     <Primitive.FocusScope loop trapped focusOnIdle={false}>
       <Primitive.Portal><Primitive.Overlay backgroundColor="rgba(0, 0, 0, 0.5)" /><Primitive.Content backgroundColor="$panel" color="$text" {...placement}>
         {/* Short viewports and large text scale must still reach every action. */}
-        <ScrollView flexGrow={0} flexShrink={1} keyboardShouldPersistTaps="handled"><YStack gap={12}>
+        <ScrollView flexGrow={0} flexShrink={1} margin={-OUTLINE_ROOM} keyboardShouldPersistTaps="handled"><YStack gap={12} padding={OUTLINE_ROOM}>
           <Primitive.Title color="$text">{title}</Primitive.Title><Primitive.Description color="$muted">{description}</Primitive.Description>
           {children}{actions}
         </YStack></ScrollView>
