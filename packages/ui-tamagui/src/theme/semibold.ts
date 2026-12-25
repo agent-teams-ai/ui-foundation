@@ -1,6 +1,9 @@
 import { getConfig, getVariableValue } from "tamagui";
 
-/** The system font, as Tamagui calls it, and the families that every Android has. */
+/**
+ * The system font, as Tamagui calls it, and the families that every Android has. Not here: families such as
+ * `sans-serif-medium`, whose name already chooses a weight.
+ */
 const systemFamilies: ReadonlySet<unknown> = new Set([
   "System",
   "sans-serif",

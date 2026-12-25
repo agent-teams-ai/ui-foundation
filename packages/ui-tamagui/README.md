@@ -198,8 +198,8 @@ in the product.
    the keyboard does not cover the error.
 7. In native, the dialog is part of the root view of the application. On iOS a
    screen with native modal presentation covers it, so give that screen its own place:
-   `<PortalProvider>…<PortalHost name="root" /></PortalProvider>` from `tamagui`
-   around its content. An open dialog also stays above a screen that is opened over
+   `<PortalProvider shouldAddRootHost={false}>…<PortalHost name="root" /></PortalProvider>`
+   from `tamagui` around its content. An open dialog also stays above a screen that is opened over
    it, for example by a deep link, so close it when the route changes.
 
 Bundlers choose the platform by the `react-native` condition of `exports`. Metro
