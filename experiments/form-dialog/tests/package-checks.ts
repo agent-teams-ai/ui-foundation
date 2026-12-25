@@ -14,7 +14,7 @@ const report = (check: string, result: Record<string, unknown>) => console.log(J
 const forbidden: Record<string, RegExp> = {
   'external link': /\b(?:https?|wss?|ftp|git|ssh):\/\//iu,
   'local or workspace reference': /\b(?:workspace|link|portal|file):|sourceMappingURL/u,
-  'machine path': /\/(?:Users|home|private|tmp|var)\/|[A-Za-z]:\\\\/u,
+  'machine path': /\/(?:Users|home|private|tmp|var)\/|\b[A-Za-z]:\\{1,2}\w/u,
   'email address': /[\w.+-]+@[\w-]+\.[a-z]{2,}/iu,
   secret: /-----BEGIN|\b(?:gh[pousr]_|npm_|AKIA)[A-Za-z0-9]{16,}|\b(?:github_pat_|sk-|xox[abpr]-)[\w-]{16,}|(?:api[_-]?key|password|secret|token)["']?\s*[:=]\s*["'][^"']+/iu,
 };
@@ -22,6 +22,7 @@ function problems(text: string): string[] {
   return Object.entries(forbidden).filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
 }
 // The scan itself must notice what it looks for.
+assert.deepEqual(problems('C:\\work\\project'), ['machine path']);
 for (const [name, sample] of Object.entries({
   'external link': 'import "https://cdn.example/x.js"', 'local or workspace reference': '"a": "workspace:*"', 'machine path': '/Users/someone/project',
   'email address': 'someone@example.com', secret: `const apiKey = "${'x'.repeat(12)}"`,
@@ -40,7 +41,7 @@ function scan(archive: string, target: string): Manifest {
     const text = readFileSync(join(target, file), 'utf8');
     assert.deepEqual(problems(text), [], file);
     if (file.endsWith('.md') || file.endsWith('.json')) continue;
-    for (const [, specifier] of text.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/gu)) {
+    for (const [, specifier] of text.matchAll(/(?:from|import|require)\s*\(?\s*["']([^"']+)["']/gu)) {
       if (specifier!.startsWith('.')) assert.ok(files.includes(posix.join(posix.dirname(file), specifier!)), `${file} imports ${specifier} from outside the archive`);
       else assert.ok(declared.some(name => specifier === name || specifier!.startsWith(`${name}/`)), `${file} imports undeclared ${specifier}`);
     }
@@ -80,7 +81,7 @@ try {
     if (theme.color !== '#123456') throw new Error('theme');`);
   assert.equal(theme.status, 0, theme.stderr);
   const components = load(`await import('ui-form-dialog-experiment')`);
-  assert.match(components.stderr, /ERR_MODULE_NOT_FOUND/u, 'the component entry is the one that needs a renderer');
+  assert.match(components.stderr, /Cannot find package 'react'/u, 'the component entry is the one that needs a renderer');
   report('theme entries without a renderer', { dependenciesInstalled: 0 });
 } finally { rmSync(directory, { recursive: true, force: true }); }
 installed.forEach(singleInstances);

@@ -33,9 +33,9 @@ export async function openPage(browser: Browser, port: number, path: string, opt
   return {
     page,
     finish: async () => {
-      if (errors.length > 0) throw new Error(`page errors: ${errors.join('; ')}`);
       await assertNoViolations();
       await context.close();
+      if (errors.length > 0) throw new Error(`page errors: ${errors.join('; ')}`);
     },
   };
 }

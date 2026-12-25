@@ -2123,8 +2123,8 @@ packages:
     hasBin: true
 
   theme-contract-experiment@file:theme.tgz:
-    resolution: {integrity: sha512-NYzg+IJEsByO94lBzoF+GaNXF45hX3yRVdke/Zpz1/zwZm1dbppmHocwWxkl/ffC7iSiKk9v+yPwF5bmwiZHeQ==, tarball: file:theme.tgz}
-    version: 0.0.1
+    resolution: {integrity: sha512-aSLiiG/7IfvV1uRdjdizq4ay2Z0gHXm06zJeZW63m15NK6EqM+g56T59CMC2KykW0oSsLp+NooujiTeSckV/0Q==, tarball: file:theme.tgz}
+    version: 0.0.2
 
   throat@5.0.0:
     resolution: {integrity: sha512-fcwX4mndzpLQKBS1DVYhGAcYaYt7vsHNIvQV+WXMvnow5cgjPphq5CaayLaGsjRdSCKZFNGt7/GYAuXaNOiYCA==}

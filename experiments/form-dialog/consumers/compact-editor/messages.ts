@@ -27,4 +27,6 @@ export const messages = {
     saving: "Projektbezeichnung wird gespeichert…",
   },
 } as const;
+/** What went wrong; the text is looked up when it is shown, so it follows the locale. */
+export type ErrorKey = "required" | "rejected";
 export type Locale = keyof typeof messages;

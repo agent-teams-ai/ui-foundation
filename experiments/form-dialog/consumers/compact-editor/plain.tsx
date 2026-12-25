@@ -13,6 +13,7 @@ function Plain() {
   const [attempts, setAttempts] = useState(0);
   function save() {
     if (!draft.trim()) { setError(text.required); return; }
+    setError("");
     setAttempts(count => count + 1);
   }
   return <TamaguiProvider config={config} disableInjectCSS defaultTheme="fixtureDark" isSubtreeRoot><YStack role="main" padding={12} gap={12} backgroundColor="$surface">

@@ -12,7 +12,7 @@ function luminance(color: string): number {
 }
 function ratio(a: string, b: string): number {
   const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y) as [number, number];
-  return Number(((high + 0.05) / (low + 0.05)).toFixed(2));
+  return (high + 0.05) / (low + 0.05);
 }
 const look = (locator: Locator) => locator.evaluate(element => {
   const { backgroundColor, outlineColor, outlineStyle, outlineWidth, opacity, borderRadius } = getComputedStyle(element);
@@ -36,7 +36,7 @@ const browser = await launch();
 const styles: Record<string, unknown>[] = [];
 try {
   for (const consumer of consumers) {
-    const { page, finish } = await openPage(browser, consumer.port, '/?saveDelay=1500');
+    const { page, finish } = await openPage(browser, consumer.port, '/?saveDelay=6000');
     const { dialog, field, cancel, save } = await openDialog(page, consumer.en);
     for (const theme of ['initial', 'switched'] as const) {
       const capture = async (state: string) => {
@@ -54,8 +54,9 @@ try {
         const focused = await look(control);
         assert.ok(focused.outline >= 2, `${name} shows a focus outline`);
         assert.equal(focused.clipped, false, `${consumer.name}: ${name} focus outline is cut off`);
-        focusRing[name] = ratio(focused.outlineColor, panel);
-        assert.ok(focusRing[name] >= NON_TEXT_RATIO, `${name} focus outline ${focusRing[name]}`);
+        const contrast = ratio(focused.outlineColor, panel);
+        assert.ok(contrast >= NON_TEXT_RATIO, `${name} focus outline ${contrast}`);
+        focusRing[name] = Number(contrast.toFixed(2));
       }
       await assertReadable(page, 'focus');
       await capture('focus');

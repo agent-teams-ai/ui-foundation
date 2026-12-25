@@ -4,27 +4,29 @@ This is a bounded experiment, not a release or a wallet. The theme contract and 
 
 ## Current candidate 0.0.4
 
-Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [adapter archive](fixtures/adapter-0.0.4.tgz), SHA-256 `a475de1ac24928b4a8101d2fba9d1bd730fcb8988f2154003beaf468aaad1b41`, and the same [theme archive](fixtures/theme-0.0.1.tgz), SHA-256 `f74c9c18734836aacef3b4b1a780d4aac20b35a56febf6aeb094e8fdf72bc71a`, packed from the current [theme source](../theme-contract/). `fixtures/theme.tgz` is the older 0.0.0 build that the recorded locks refer to.
+Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [adapter archive](fixtures/adapter-0.0.4.tgz), SHA-256 `a475de1ac24928b4a8101d2fba9d1bd730fcb8988f2154003beaf468aaad1b41`, and the same [theme archive](fixtures/theme-0.0.2.tgz), SHA-256 `dddb3164cca65cfae7947c864aea661f94a017877dc450f37a9ba50a9fc2e94c`, packed from the current [theme source](../theme-contract/). `fixtures/theme.tgz` is the older 0.0.0 build; only the historical locks under `variants/` refer to it.
 
-Changes since 0.0.3: the web dialog no longer cuts off the focus outline of controls at its left, right and bottom edges. The public API is the same, and the native tree gets no new spacing.
+Changes since 0.0.3: the web dialog no longer cuts off the focus outline of controls at its left, right and bottom edges. The public API is the same, and the native tree gets no new spacing. The room is 4 px, for Tamagui's 2 px outline and up to 2 px of offset; a consumer that draws a wider outline has to keep it inside its own control.
 
 ### Consumer × host × scenario × version
 
 | Consumer | Host | Scenario | Adapter / theme | Result |
 | --- | --- | --- | --- | --- |
-| both | Chromium, Firefox, WebKit, strict `style-src` | validation, IME guard, keyboard submit, rejected save, single operation, focus return, axe, theme switch, 20 open/close cycles, RTL, zoom, low windows | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/web-matrix.log), macOS, headless) |
-| both | same | close request by Escape, backdrop and Cancel during a save; the button keeps its name, progress is a separate status | 0.0.4 / 0.0.1 | PASS, same log |
-| both | same | paste; long German and French labels at 1280 and 320 px | 0.0.4 / 0.0.1 | PASS, same log |
-| both | same | both themes: text contrast with focus, hover and pressed controls; 3:1 focus outline that is not cut off; disabled controls are dimmed (their text contrast is not measured, WCAG exempts it) | 0.0.4 / 0.0.1 | PASS, same log and [images](evidence/0.0.4/states.png) |
-| compact-editor | same | two roots, portals, unmount during a save | 0.0.4 / 0.0.1 | PASS, same log |
-| compact-editor | Node, production server build | theme and components rendered without a DOM; two requests with different themes | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/package-checks.log)) |
-| compact-editor | Electron 45.8.2, macOS, `app:` scheme, strict header | dialog flow | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/electron-macos.log)) |
-| touch-review | Metro, iOS and Android Hermes export | imports resolve and bundle; nothing is run | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/package-checks.log)) |
+| both | Chromium, Firefox, WebKit, strict `style-src` | validation, IME guard, keyboard submit, rejected save, single operation, focus return, axe, theme switch, 20 open/close cycles, RTL, zoom, low windows | 0.0.4 / 0.0.2 | PASS ([log](evidence/0.0.4/web-matrix.log), macOS, headless) |
+| both | same | close request by Escape, backdrop and Cancel during a save; the button keeps its name, progress is a separate status | 0.0.4 / 0.0.2 | PASS, same log |
+| both | same | paste; long German and French labels at 1280 and 320 px | 0.0.4 / 0.0.2 | PASS, same log |
+| both | same | both themes: text contrast with focus, hover and pressed controls; 3:1 focus outline that is not cut off; disabled controls are dimmed (their text contrast is not measured, WCAG exempts it) | 0.0.4 / 0.0.2 | PASS, same log and [images](evidence/0.0.4/states.png) |
+| compact-editor | same | two roots, portals, unmount during a save | 0.0.4 / 0.0.2 | PASS, same log |
+| compact-editor | Node, production server build | theme and components rendered without a DOM; two requests with different themes | 0.0.4 / 0.0.2 | PASS ([log](evidence/0.0.4/package-checks.log)) |
+| compact-editor | Electron 45.8.2, macOS, `app:` scheme, strict header | dialog flow | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/electron-macos.log)); not repeated with theme 0.0.2 |
+| touch-review | Metro, iOS and Android Hermes export | imports resolve and bundle; nothing is run | 0.0.4 / 0.0.2 | PASS ([log](evidence/0.0.4/package-checks.log)) |
 | touch-review | Android 16 (API 36) emulator, Expo Go | safe area, 48dp targets, keyboard, rejected save, double tap, Back | 0.0.3 / 0.0.0 | PASS ([log](evidence/0.0.3/android-emulator.log)); **not repeated** since |
 | touch-review | iOS 26.3 simulator, Expo Go | validation, theme switch, keyboard submit, rejected save, double tap, cancel | 0.0.3 / 0.0.0 | PASS ([log](evidence/0.0.3/ios-simulator.log)); **not repeated** since |
 | compact-editor upgraded, touch-review unchanged | Chromium | upgrade and rollback of the adapter | 0.0.3 → 0.0.4 → 0.0.3 / 0.0.1 throughout; touch-review 0.0.3 / 0.0.1 | PASS ([log](evidence/0.0.4/upgrade-rollback.log)) |
 
-The touch screen changed after the native runs: the Save button keeps its label, and a status line above the buttons shows progress. [android-native.ts](tests/android-native.ts) has a new last step, Back during a save, that has never been run. Both need an emulator run before they count as native evidence.
+Theme 0.0.2 differs from [0.0.1](fixtures/theme-0.0.1.tgz) in one point: `contrastFailures` throws on a malformed color instead of returning no failures.
+
+The touch screen changed after the native runs: the Save button keeps its label, and a status line above the buttons shows progress. [android-native.ts](tests/android-native.ts) has a new last step, Back during a save, that has never been run. Rerun the Android flow on an emulator and the iOS flow on a simulator before these changes count as native evidence.
 
 Not covered: a real IME (the guard is tested with synthetic events), hydration and streaming of the server output, SSR with a per-request nonce, nested dialogs, landscape and other low native windows, Android 10 and older (React Native sends no keyboard events there under `adjustResize` or `adjustNothing`, so the panel would not move above the keyboard), physical devices, VoiceOver, TalkBack, NVDA, high contrast and forced colors, packaged Electron, Electron on Windows and Linux, native release builds.
 
@@ -36,6 +38,7 @@ Not covered: a real IME (the guard is tested with synthetic events), hydration a
 | Adapter's own strict check with `skipLibCheck: false` | FAIL: 80 diagnostics, none in this package's source (Tamagui 3.3.3, and React Native globals against DOM). The build still needs the skip. A separate consumer of the public declarations passes without it |
 | Strict `style-src` without the host setup below | The page is unstyled or the modal stops receiving clicks |
 | Vite development SSR (`ssrLoadModule`) of the components | FAIL: React Native Web's CommonJS dependencies are not evaluated. The production server build works |
+| Every focused control disabled at once, as during a save, then a press on the last disabled one | One Tab can land on the opener behind the dialog before the next Tab returns inside. The adapter does not prevent it yet; the consumers ignore the opener while a save runs |
 | A theme without all nine roles | Rejected by the theme contract. The adapter's `/theme` helper only checks types |
 
 ### What the adapter removes
@@ -58,7 +61,7 @@ Each missing behavior can be added to the plain form by hand; the adapter saves 
 ```tsx
 import { useRef, useState } from "react";
 import { createV6Config } from "@tamagui/config/v6";
-import { Button, TamaguiProvider, createTamagui } from "tamagui";
+import { Button, TamaguiProvider, Text, YStack, createTamagui } from "tamagui";
 import { contrastFailures, createTheme } from "theme-contract-experiment";
 import { Dialog, TextField } from "ui-form-dialog-experiment";
 import { toTamaguiTheme } from "ui-form-dialog-experiment/theme";
@@ -79,14 +82,18 @@ export function Rename({ save }: { save: (name: string) => Promise<boolean> }) {
   async function submit() {
     if (busy.current) return;
     busy.current = true; setPending(true);
-    const saved = await save(name).catch(() => false);
+    let saved = false;
+    try { saved = await save(name); } catch { /* reported below like a refusal */ }
     busy.current = false; setPending(false);
     if (saved) setOpen(false);
     else setError("Save failed. Try again."); // the dialog and the text stay
   }
   return <TamaguiProvider config={config} defaultTheme="product">
     <Dialog open={open} onOpenChange={next => { if (!busy.current) setOpen(next); }} trigger={<Button>Rename</Button>} title="Rename" description="Shown to everyone in the project."
-      actions={<Button aria-busy={pending} disabled={pending} onPress={() => { void submit(); }}>Save</Button>}>
+      actions={<YStack gap={8}>
+        <Text role="status" aria-live="polite" color="$muted">{pending ? "Saving..." : ""}</Text>
+        <Button aria-busy={pending} disabled={pending} onPress={() => { void submit(); }}>Save</Button>
+      </YStack>}>
       <TextField label="Name" value={name} onChange={text => { setName(text); setError(""); }} onSubmit={() => { void submit(); }} disabled={pending} {...(error ? { error } : {})} />
     </Dialog>
   </TamaguiProvider>;
@@ -115,7 +122,7 @@ For the declaration check, copy [declaration-consumer.ts.txt](evidence/0.0.3/dec
 
 ## History
 
-The commands in this part are records. `consumers/` has since moved on and no longer builds against the 0.0.0 to 0.0.2 archives; the older consumer sources are not kept here, so those runs cannot be repeated from this repository alone.
+The commands in this part are records. Every statement here that strict CSP fails or is unestablished is about 0.0.0 to 0.0.2, served without the empty-style hash; the current candidate passes under the header described above. `consumers/` has since moved on and no longer builds against the 0.0.0 to 0.0.2 archives; the older consumer sources are not kept here, so those runs cannot be repeated from this repository alone.
 
 ## Evidence and limits
 

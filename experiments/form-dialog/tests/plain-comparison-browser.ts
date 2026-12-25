@@ -10,15 +10,22 @@ async function observe(page: Page, dialog: Locator) {
   const save = dialog.getByRole('button', { name: labels.save, exact: true });
   const attempts = async () => Number(await page.getByTestId('attempts').innerText());
   // With the wheel, as a person would: a script can also scroll a box that hides its overflow.
-  const reachable = async (locator: Locator, wheel: number) => {
+  const reachable = async (locator: Locator) => {
     await page.mouse.move(viewport.width / 2, viewport.height / 2);
-    await page.mouse.wheel(0, wheel);
-    await page.waitForTimeout(300);
-    return locator.evaluate(element => { const { top, bottom } = element.getBoundingClientRect(); return top >= -0.5 && bottom <= innerHeight + 0.5; });
+    await page.mouse.wheel(0, -2000);
+    for (let step = 0; step < 15; step++) {
+      await page.waitForTimeout(100);
+      if (await locator.evaluate(element => { const { top, bottom } = element.getBoundingClientRect(); return top >= -0.5 && bottom <= innerHeight + 0.5; })) return true;
+      await page.mouse.wheel(0, 40);
+    }
+    return false;
   };
+  const cancel = dialog.getByRole('button', { name: labels.cancel, exact: true });
+  const reached: boolean[] = [];
+  for (const control of [dialog.getByRole('heading'), field, cancel, save]) reached.push(await reachable(control));
   const result: Record<string, boolean> = {
     fieldHasAccessibleName: await dialog.getByRole('textbox', { name: labels.field, exact: true }).count() === 1,
-    lowWindowReachesEveryAction: await reachable(save, 2000) && await reachable(dialog.getByRole('heading'), -2000),
+    lowWindowReachesEveryAction: reached.every(Boolean),
     panelUsesProductColor: await dialog.evaluate(element => getComputedStyle(element).backgroundColor) === 'rgb(24, 40, 58)',
   };
   await field.fill('');

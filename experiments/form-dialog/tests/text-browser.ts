@@ -3,17 +3,16 @@ import assert from 'node:assert/strict';
 import type { Locator } from 'playwright';
 import { consumers, launch, openDialog, openPage, report } from './support.ts';
 
-/** Text is neither cut by its own box nor outside the window. */
+/** The rendered text, not only its box, stays inside the control and the window. */
 const fits = (locator: Locator) => locator.evaluate(element => {
   element.scrollIntoView({ block: 'nearest' });
-  const rect = element.getBoundingClientRect();
-  const boxes = [element, ...element.querySelectorAll('*')];
-  return rect.left >= -0.5 && rect.right <= innerWidth + 0.5 && rect.top >= -0.5 && rect.bottom <= innerHeight + 0.5
-    && boxes.every(box => {
-      const { textOverflow, overflowX } = getComputedStyle(box);
-      return textOverflow !== 'ellipsis' && (overflowX === 'visible' || box.scrollWidth <= box.clientWidth + 1)
-        && box.getBoundingClientRect().right <= rect.right + 0.5;
-    });
+  const box = element.getBoundingClientRect();
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const inWindow = (rect: DOMRect) => rect.left >= -0.5 && rect.right <= innerWidth + 0.5 && rect.top >= -0.5 && rect.bottom <= innerHeight + 0.5;
+  const inBox = (rect: DOMRect) => rect.left >= box.left - 0.5 && rect.right <= box.right + 0.5;
+  const notCut = [element, ...element.querySelectorAll('*')].every(part => getComputedStyle(part).textOverflow !== 'ellipsis' && (part.clientWidth === 0 || part.scrollWidth <= part.clientWidth + 1));
+  return inWindow(box) && [...range.getClientRects()].every(rect => inWindow(rect) && inBox(rect)) && notCut;
 });
 const browser = await launch();
 try {
@@ -38,6 +37,7 @@ try {
     for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 568 }]) {
       const { page, finish } = await openPage(browser, consumer.port, '/?locale=long', { viewport });
       const labels = consumer.long;
+      assert.notEqual(await page.locator('html').getAttribute('lang'), 'en', 'the document names the language it shows');
       const { dialog, field, cancel, save } = await openDialog(page, labels);
       await field.fill('');
       await save.click();
