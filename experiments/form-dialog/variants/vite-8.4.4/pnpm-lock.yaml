@@ -46,8 +46,8 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
       vite:
-        specifier: 8.4.4
-        version: 8.4.4(@types/node@26.6.12)(terser@5.51.4)
+        specifier: 8.4.5
+        version: 8.4.5(@types/node@26.6.12)(terser@5.51.4)
 
 packages:
 
@@ -2191,8 +2191,8 @@ packages:
     resolution: {integrity: sha512-pMZTvIkT1d+TFGvDOqodOclx0QWkkgi6Tdoa8gC8ffGAAqz9pzPTZWAybbsHHoED/ztMtkv/VoYTYyShUn81hA==}
     engines: {node: '>= 0.4.0'}
 
-  vite@8.4.4:
-    resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
+  vite@8.4.5:
+    resolution: {integrity: sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -5403,14 +5403,14 @@ snapshots:
       '@babel/types': 7.29.20
       flow-enums-runtime: 0.0.6
       invariant: 2.2.4
-      metro-symbolicate: 0.87.4(supports-color@8.1.1)
+      metro-symbolicate: 0.87.4
       nullthrows: 1.1.1
       ob1: 0.87.4
       source-map: 0.5.7
     transitivePeerDependencies:
       - supports-color
 
-  metro-symbolicate@0.87.4(supports-color@8.1.1):
+  metro-symbolicate@0.87.4:
     dependencies:
       flow-enums-runtime: 0.0.6
       invariant: 2.2.4
@@ -5418,8 +5418,6 @@ snapshots:
       nullthrows: 1.1.1
       source-map: 0.5.7
       vlq: 1.0.1
-    transitivePeerDependencies:
-      - supports-color
 
   metro-transform-plugins@0.87.4(supports-color@8.1.1):
     dependencies:
@@ -5481,7 +5479,7 @@ snapshots:
       metro-resolver: 0.87.4
       metro-runtime: 0.87.4
       metro-source-map: 0.87.4(supports-color@8.1.1)
-      metro-symbolicate: 0.87.4(supports-color@8.1.1)
+      metro-symbolicate: 0.87.4
       metro-transform-plugins: 0.87.4(supports-color@8.1.1)
       metro-transform-worker: 0.87.4(supports-color@8.1.1)
       mime-types: 3.0.2
@@ -6004,7 +6002,7 @@ snapshots:
 
   utils-merge@1.0.1: {}
 
-  vite@8.4.4(@types/node@26.6.12)(terser@5.51.4):
+  vite@8.4.5(@types/node@26.6.12)(terser@5.51.4):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
