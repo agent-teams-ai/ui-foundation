@@ -6,9 +6,14 @@ own colors, fonts, texts and icons.
 
 ## Quick start
 
+```sh
+npm install --save-exact @agent-teams/ui-tamagui @agent-teams/ui-theme
+npm install tamagui@~3.3.3 @tamagui/config@~3.3.3 react@~19.3.0
+```
+
 The package works with one tested line: Tamagui 3.3, React 19.3 and, in native
-applications, React Native 0.88 with Expo 58. The peer dependencies refuse other
-versions.
+applications, React Native 0.88 with Expo 58. Other versions violate the peer
+dependencies: npm refuses them, pnpm only warns without `strictPeerDependencies`.
 
 `ui.ts` builds the Tamagui config of the product:
 
@@ -113,10 +118,10 @@ config does not change these heights. Use `lg` on touch screens.
 | `Button` | |
 | --- | --- |
 | `label` | Required. Visible text and accessible name |
-| `onPress` | Optional, because a `Dialog` trigger gets it from the dialog |
+| `onPress` | Called without arguments. Optional, because a `Dialog` trigger gets it from the dialog |
 | `icon`, `iconOnly` | A ready element, hidden from assistive technology. With `iconOnly` the label is only the accessible name |
 | `tone` | `neutral` (default), `primary` or `danger` |
-| `pending` | Shows progress and ignores presses. Keeps focus and the name, sets `aria-busy` |
+| `pending` | Shows progress and ignores presses. Keeps focus and the name, sets `aria-busy` and `aria-disabled` |
 | `disabled` | Loses focus on web. During a save prefer `pending` on the pressed button |
 | `size`, `testID`, `ref.focus()` | |
 | `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-describedby`, `aria-pressed` | Passed through |
@@ -132,8 +137,17 @@ config does not change these heights. Use `lg` on touch screens.
 | `Dialog` | |
 | --- | --- |
 | `open`, `onOpenChange` | The product owns the state. A close request also comes from Escape, a press outside and Android Back. Keep `open` to refuse it |
-| `trigger` | Optional element that opens the dialog and gets focus back. Without it, focus returns to where it was |
+| `trigger` | Optional. One element that opens the dialog and gets focus back, see below. Without it, focus returns to where it was |
 | `title`, `description`, `children`, `actions` | Required |
+
+A `trigger` is the shared `Button` or a component that passes `ref`, `onPress` and
+all `aria-*` props on to its button. A wrapper that drops them does not open the
+dialog. TypeScript cannot check this, but a development build warns about a
+missing `ref`.
+
+In native, returning focus means that the screen reader moves to the trigger.
+Without a trigger only a text field gets its focus back, because the system does
+not say where the screen reader was. In that case move it in the product.
 
 ## Other entries
 
@@ -152,13 +166,17 @@ config does not change these heights. Use `lg` on touch screens.
 4. With a strict content policy, call `installThemeStyles` once before the first
    render, pass the result as `disableInjectCSS`, and allow the hash of an empty
    style: `style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='`.
+   A page rendered on a server also needs the styles inside it allowed. That
+   setup is not checked.
 5. Own validation, the operation and its errors. Return focus to an invalid field
    with `ref.focus()`, and guard against a second submit of the same operation.
 6. In React Native, wrap the application in its own safe area. The dialog keeps
    itself above the keyboard.
 
 Bundlers choose the platform by the `react-native` condition of `exports`. Metro
-sets it for iOS and Android. A web build does not import `react-native`.
+sets it for iOS and Android. A web build does not import `react-native`. The
+development server of Vite needs `define: { "process.env": {} }`, because Tamagui
+reads other variables than `NODE_ENV`.
 
 `skipLibCheck: true` is needed where `/config` is imported, because the
 declarations of Tamagui do not pass a full check. The other entries do.
@@ -183,6 +201,10 @@ pnpm sdk:check
 `ENGINES=chromium` limits the browsers. The Electron and simulator scenarios in
 `tests/electron` and `tests/native` are started by hand before a release.
 
+Renovate does not update the two fixtures, because their packages come from the
+archives. When the tested line changes, edit the versions in both
+`fixtures/*/package.json` and run `UPDATE_LOCK=1 node tests/install-fixtures.ts`.
+
 ## Adoption record
 
 The package follows the [Universal SDK standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md),
@@ -196,15 +218,19 @@ profile E (embedded library), and is admitted by
   except `/config`, with wrong props that must not compile; the examples above;
   server rendering; which variant Vite and Metro take for web, iOS and Android. In
   Chromium, Firefox and WebKit: validation, synthetic IME events, focus, axe, right
-  to left text, zoom of 200% and 400%, control heights under a changed host config,
-  and a strict content policy without violations.
+  to left text, window sizes that match zoom of 200% and 400%, control heights
+  under a changed host config, and a strict content policy without violations.
 - **Checked by hand on 2026-12-25 on macOS:** the dialog scenario in Electron
   45.8.2, and in Expo Go 58 on an Android 16 emulator and an iOS 26.3 simulator:
-  keyboard, rejected save, double press, theme switch, and Back on Android.
-- **Not checked:** physical devices, screen readers, a real IME, a native build
-  without Expo Go, older Android and iOS, landscape and large system text in
-  native, a packaged Electron application, Windows and Linux desktops.
-- **Known limits:** with the keyboard open on a phone, the actions of a tall dialog
-  can be below the visible part and need scrolling. While a native field is
-  read-only and keeps focus, a typed character can flash before it is refused.
-- **Status:** not published to npm and not yet used by a product.
+  keyboard, rejected save, double press, theme switch, a press outside, and Back on
+  Android. On the Android emulator also the return of focus to a field, and of
+  TalkBack to the trigger.
+- **Not checked:** physical devices, screen readers beyond that one step (VoiceOver
+  not at all), a real IME, a native build without Expo Go, older Android and iOS,
+  landscape and large system text in native, a packaged Electron application,
+  Windows and Linux desktops.
+- **Known limits:** in native, a screen reader does not move into the dialog when
+  it opens. With the keyboard open on a phone, the actions of a tall dialog can be
+  below the visible part and need scrolling. While a native field is read-only and
+  keeps focus, a typed character can flash before it is refused.
+- **Status:** `0.1.0` is the first version. Not yet used by a product.

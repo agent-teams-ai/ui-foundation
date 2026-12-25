@@ -47,7 +47,8 @@ scenario("button names, pending and disabled", async ({ open }) => {
   for (const name of ["Working", "Working icon"]) {
     const pending = page.getByRole("button", { name, exact: true });
     assert.equal(await pending.getAttribute("aria-busy"), "true");
-    await pending.click();
+    assert.equal(await pending.getAttribute("aria-disabled"), "true");
+    await pending.click({ force: true });
     await pending.focus();
     await page.keyboard.press("Enter");
     await page.keyboard.press("Space");

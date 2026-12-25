@@ -1,5 +1,6 @@
 // The touch fixture in Expo Go on an Android emulator. Usage: ADB=<adb> SERIAL=emulator-5554 node tests/native/android.ts
 // Start Expo with EXPO_PUBLIC_SAVE_DELAY_MS=10000, so that Back in the last step arrives during the save.
+// With EXPO_PUBLIC_VIEW=gallery it checks a dialog without a trigger instead.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
@@ -17,6 +18,7 @@ function pixel(x: number, y: number): number[] {
   return [...raw.subarray(offset, offset + 3)];
 }
 const dialogTitle = "Edit record label";
+const density = Number(/(\d+)\s*$/.exec(adb("shell", "wm", "density").trim())![1]) / 160;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 interface Node {
   readonly type: string;
@@ -115,10 +117,24 @@ async function reach(text: string): Promise<Node> {
 }
 const result = (step: string) => console.log(JSON.stringify({ step, result: "PASS" }));
 
-let nodes = await waitFor("home", has("Open editor"));
+let nodes = await waitFor("home", (items) => has("Open editor")(items) || has("Controls")(items));
+if (has("Controls")(nodes)) {
+  const pageField = (items: Node[]) => items.find((node) => node.type === "EditText" && node.label === "Field sm");
+  tap(pageField(nodes)!);
+  await waitFor("page field focus", (items) => pageField(items)?.focused === true);
+  tap(button(tree(), "Add note"));
+  nodes = await waitFor("note dialog", has("Note"));
+  tap(nodes.find((node) => node.type === "EditText" && node.label === "Text")!);
+  await waitFor("dialog field focus", (items) => items.some((node) => node.label === "Text" && node.focused));
+  tap(await reach("Done"));
+  nodes = await waitFor("closed", (items) => !has("Note")(items));
+  assert.ok(pageField(nodes)?.focused, "focus is back in the field of the page");
+  result("without a trigger focus returns to the field that had it");
+  process.exit();
+}
+const opener = button(nodes, "Open editor");
 const statusBar = Number(/statusBars.*?frame=\[\d+,\d+\]\[\d+,(\d+)\]/.exec(adb("shell", "dumpsys", "window"))?.[1] ?? 0);
 assert.ok(nodes.find((node) => node.text === "Touch review")!.box[1]! >= statusBar, "content under the status bar");
-const density = Number(/(\d+)\s*$/.exec(adb("shell", "wm", "density").trim())![1]) / 160;
 tap(button(nodes, "Open editor"));
 nodes = await waitFor("dialog", has(dialogTitle));
 for (const name of ["Cancel", "Save"])
@@ -174,6 +190,13 @@ result("Android Back closes without saving");
 
 tap(button(nodes, "Open editor"));
 await waitFor("dialog", has(dialogTitle));
+tap(opener); // the backdrop above it takes the press
+nodes = await waitFor("closed by a press outside", closed);
+assert.ok(has("saved")(nodes) && has("2")(nodes), "a press outside does not save");
+result("a press outside closes without saving");
+
+tap(button(nodes, "Open editor"));
+await waitFor("dialog", has(dialogTitle));
 await replace("held");
 adb("shell", "input", "keyevent", "KEYCODE_ENTER");
 nodes = await waitFor("pending save", has("Saving…"));
@@ -186,8 +209,12 @@ for (let press = 0; press < 2; press++) {
   adb("shell", "input", "keyevent", "KEYCODE_BACK");
   await sleep(500);
 }
+tap(opener);
+await sleep(500);
 nodes = tree();
-assert.ok(shown(nodes) && has("Saving…")(nodes), "Back during a save keeps the dialog");
+assert.ok(shown(nodes) && has("Saving…")(nodes), "Back and a press outside keep the dialog during a save");
 nodes = await waitFor("settled save", closed);
 assert.ok(has("held")(nodes) && has("3")(nodes), "the pending save still settles once");
-result("during a save the field keeps focus and its value, and Back does not close the dialog or repeat the save");
+result(
+  "during a save the field keeps focus and its value, and Back or a press outside does not close the dialog or repeat the save",
+);

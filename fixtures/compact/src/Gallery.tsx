@@ -11,7 +11,8 @@ export default function Gallery({ theme }: { readonly theme: ThemeName }) {
   const [value, setValue] = useState("");
   const [presses, setPresses] = useState(0);
   const [open, setOpen] = useState(false);
-  const press = () => setPresses((count) => count + 1);
+  // An argument, such as an event, would show up in the count.
+  const press = (...unexpected: unknown[]) => setPresses((count) => count + 1 + 100 * unexpected.length);
   const icon = <Text color="text">+</Text>;
   return (
     <TamaguiProvider config={config} disableInjectCSS={stylesInstalled} defaultTheme={theme}>

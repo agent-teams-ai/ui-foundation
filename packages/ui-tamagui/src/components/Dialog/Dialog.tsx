@@ -6,11 +6,13 @@ import { useTabGuard } from "./useTabGuard.js";
 
 export function Dialog(props: DialogProps): ReactElement {
   const content = useRef<HTMLElement>(null);
+  const trigger = useRef<unknown>(null);
   useTabGuard(props.open, content);
   const returnFocus = useFocusReturn(props.open);
   return (
     <DialogFrame
       {...props}
+      triggerRef={trigger}
       panel={{
         ref: content as Ref<never>,
         maxHeight: "90%",

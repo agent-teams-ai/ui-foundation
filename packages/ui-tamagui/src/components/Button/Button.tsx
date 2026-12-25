@@ -10,7 +10,7 @@ export interface ButtonHandle {
 export interface ButtonProps {
   /** Visible text and accessible name. Stays the name with `iconOnly`. */
   readonly label: string;
-  /** Optional, because a `Dialog` trigger gets it from the dialog. */
+  /** Called without arguments. Optional, because a `Dialog` trigger gets it from the dialog. */
   readonly onPress?: (() => void) | undefined;
   /** A ready element from the icon set of the product. Hidden from assistive technology. */
   readonly icon?: ReactNode;
@@ -98,12 +98,12 @@ export function Button({
       tone={tone}
       aria-label={label}
       aria-busy={pending}
-      aria-disabled={disabled}
+      aria-disabled={disabled || pending}
       {...(disabled
         ? { render: <button type="button" disabled />, tabIndex: -1 as const, pointerEvents: "none" as const, opacity: DISABLED_OPACITY }
         : pending
           ? {}
-          : { onPress })}
+          : { onPress: onPress && (() => onPress()) })}
       minHeight={metrics.height}
       minWidth={metrics.height}
       {...(labelHidden ? { width: metrics.height } : { paddingHorizontal: metrics.padding })}

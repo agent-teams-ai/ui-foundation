@@ -9,8 +9,9 @@ const elementId = "ui-theme-styles";
  */
 export function installThemeStyles(readCss: () => string): boolean {
   if (typeof document === "undefined") return false;
-  // HTML rendered on a server already has the provider's sheet.
-  if (document.querySelector('style[data-href~="tamagui-css"]') !== null) return true;
+  // HTML rendered on a server already has the provider's sheet, unless the policy refused it.
+  const rendered = [...document.querySelectorAll<HTMLStyleElement>('style[data-href~="tamagui-css"]')];
+  if (rendered.some(({ sheet }) => sheet !== null && sheet.cssRules.length > 0)) return true;
   // A repeated call, for example after a hot reload, replaces the sheet.
   document.getElementById(elementId)?.remove();
   const element = document.createElement("style");

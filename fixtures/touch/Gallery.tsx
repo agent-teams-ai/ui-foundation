@@ -9,13 +9,16 @@ export default function Gallery() {
   const [value, setValue] = useState("");
   const [presses, setPresses] = useState(0);
   const [open, setOpen] = useState(false);
-  const press = () => setPresses((count) => count + 1);
+  const [noting, setNoting] = useState(false);
+  // An argument, such as an event, would show up in the count.
+  const press = (...unexpected: unknown[]) => setPresses((count) => count + 1 + 100 * unexpected.length);
   const icon = <Text color="text">+</Text>;
   return (
     <ScrollView flex={1} backgroundColor="surface" keyboardShouldPersistTaps="handled">
       <YStack role="main" p={16} gap={12}>
         <Text render="h1" color="text">Controls</Text>
         <Button size="lg" label="Delete" tone="danger" onPress={() => setOpen(true)} />
+        <Button size="lg" label="Add note" onPress={() => setNoting(true)} />
         <Text testID="presses" color="text">{presses}</Text>
         {sizes.map((size) => (
           <YStack key={size} gap={12}>
@@ -42,6 +45,16 @@ export default function Gallery() {
           actions={<Button size="lg" label="Keep" onPress={() => setOpen(false)} />}
         >
           {null}
+        </Dialog>
+        {/* Takes focus from a field of the page. */}
+        <Dialog
+          open={noting}
+          onOpenChange={setNoting}
+          title="Note"
+          description="Optional."
+          actions={<Button size="lg" label="Done" onPress={() => setNoting(false)} />}
+        >
+          <TextField size="lg" label="Text" value={value} onChange={setValue} />
         </Dialog>
       </YStack>
     </ScrollView>

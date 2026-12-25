@@ -53,7 +53,7 @@ export type FixtureName = keyof typeof fixtures;
 export const SAVING = "Saving…";
 
 // The only allowance beyond 'self' is the hash of an empty style element, which Tamagui fills through CSSOM.
-const policy =
+export const policy =
   "default-src 'self'; script-src 'self'; style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
 const contentTypes: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css" };
 
@@ -76,12 +76,19 @@ function serve(root: string) {
   });
 }
 
+/** Another version of the page. Its policy violations and errors are expected, and collected here. */
+export interface ChangedPage {
+  readonly html?: (html: string) => string;
+  readonly policy?: string;
+  readonly errors: string[];
+}
+
 export interface Scenario {
   readonly name: FixtureName;
   readonly engine: Engine;
   readonly fixture: (typeof fixtures)[FixtureName];
   /** Opens a page. At the end of the test it must have no errors and no policy violations. */
-  readonly open: (url: string, options?: BrowserContextOptions) => Promise<Page>;
+  readonly open: (url: string, options?: BrowserContextOptions, changed?: ChangedPage) => Promise<Page>;
 }
 
 const servers = new Map<FixtureName, Awaited<ReturnType<typeof serve>>>();
@@ -105,22 +112,33 @@ export function scenario(title: string, run: (scenario: Scenario) => Promise<voi
         let browser = browsers.get(engine);
         if (!browser) browsers.set(engine, (browser = await types[engine].launch()));
         const pages: Page[] = [];
+        const expected = new Set<Page>();
         const errors: string[] = [];
-        const open: Scenario["open"] = async (url, options = {}) => {
+        const open: Scenario["open"] = async (url, options = {}, changed) => {
           const page = await (await browser.newContext(options)).newPage();
           pages.push(page);
-          page.on("pageerror", (error) => errors.push(error.message));
+          page.on("pageerror", (error) => (changed?.errors ?? errors).push(error.message));
           await page.addInitScript(() => {
             const violations: string[] = ((window as unknown as GuardedWindow).violations = []);
             document.addEventListener("securitypolicyviolation", (event) => violations.push(event.effectiveDirective));
           });
+          if (changed) {
+            expected.add(page);
+            await page.route("**/", async (route) => {
+              const original = await route.fetch();
+              const body = await original.text();
+              const headers = { ...original.headers(), "content-security-policy": changed.policy ?? policy };
+              await route.fulfill({ response: original, headers, body: changed.html?.(body) ?? body });
+            });
+          }
           const response = await page.goto(servers.get(name)!.origin + url, { waitUntil: "networkidle" });
-          assert.equal(response?.headers()["content-security-policy"], policy, "the page has the strict policy");
+          assert.equal(response?.headers()["content-security-policy"], changed?.policy ?? policy, "the page has the strict policy");
           return page;
         };
         try {
           await run({ name, engine, fixture: fixtures[name], open });
           for (const page of pages) {
+            if (expected.has(page)) continue;
             // The event is queued as a task, so pending tasks run first.
             const violations = await page.evaluate(
               () => new Promise<string[]>((done) => setTimeout(() => done((window as unknown as GuardedWindow).violations), 50)),
