@@ -4,7 +4,8 @@ on:
   pull_request:
     branches: [main]
     paths: &paths
-      - packages/**
+      - packages/theme/**
+      - packages/ui-tamagui/**
       - fixtures/compact/**
       - fixtures/touch/**
       - .github/workflows/ui-tamagui.yml
