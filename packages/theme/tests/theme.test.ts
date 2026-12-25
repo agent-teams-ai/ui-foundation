@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { checkContrast, createTheme, type Theme, type ThemeOverrides } from "../dist/index.js";
+
+// Mid gray is readable on both black and white, so each case below breaks exactly one pair.
+const mid = "#757575";
+const base: Theme = {
+  surface: "#000000",
+  panel: "#ffffff",
+  text: mid,
+  muted: mid,
+  accent: "#000000",
+  onAccent: "#ffffff",
+  border: "#ffffff",
+  focus: mid,
+  danger: mid,
+};
+const { text: _, ...withoutText } = base;
+
+void test("a theme is a frozen copy and overrides do not leak into the base", () => {
+  const theme = createTheme(base, { accent: "#123456", border: undefined });
+  assert.deepEqual({ ...theme }, { ...base, accent: "#123456" });
+  assert.equal(base.accent, "#000000");
+  assert.ok(Object.isFrozen(theme));
+});
+
+void test("malformed themes are rejected", () => {
+  const cases: [string, unknown, unknown, RegExp][] = [
+    ["not an object", null, {}, /Invalid base/u],
+    ["array", [], {}, /Invalid base/u],
+    ["incomplete", withoutText, {}, /Missing base role: text/u],
+    ["override hides a missing role", withoutText, { text: mid }, /Missing base role: text/u],
+    ["inherited role", Object.assign(Object.create({ text: mid }), withoutText), {}, /Missing base role: text/u],
+    ["undefined role", { ...base, text: undefined }, { text: mid }, /Invalid base role: text/u],
+    ["unknown role", { ...base, success: mid }, {}, /Unknown base role: success/u],
+    ["unknown override", base, { success: mid }, /Unknown overrides role: success/u],
+    ["symbol override", base, { [Symbol("x")]: mid }, /Unknown overrides role/u],
+    ["null overrides", base, null, /Invalid overrides/u],
+  ];
+  for (const color of ["#fff", "#12345g", "#12345678", "#123456\n", "black", "rgb(0, 0, 0)", "", 42]) {
+    cases.push([`base ${color}`, { ...base, text: color }, {}, /Invalid base role: text/u]);
+    cases.push([`override ${color}`, base, { text: color }, /Invalid overrides role: text/u]);
+  }
+  for (const [name, value, overrides, message] of cases) {
+    assert.throws(
+      () => createTheme(value as Theme, overrides as ThemeOverrides),
+      (error) => error instanceof TypeError && message.test(error.message),
+      name,
+    );
+  }
+  assert.throws(() => checkContrast({ ...base, text: "black" }), TypeError);
+});
+
+void test("each unreadable pair is reported on its own", () => {
+  assert.deepEqual(checkContrast(base), []);
+  const cases: [string, number, ThemeOverrides][] = [
+    ["text/surface", 4.5, { text: "#000000" }],
+    ["text/panel", 4.5, { text: "#ffffff", border: "#000000" }],
+    ["text/border", 4.5, { border: mid }],
+    ["muted/surface", 4.5, { muted: "#000000" }],
+    ["muted/panel", 4.5, { muted: "#ffffff" }],
+    ["onAccent/accent", 4.5, { onAccent: "#000000" }],
+    ["danger/surface", 4.5, { danger: "#000000" }],
+    ["danger/panel", 4.5, { danger: "#ffffff" }],
+    ["focus/surface", 3, { focus: "#000000" }],
+    ["focus/panel", 3, { focus: "#ffffff" }],
+  ];
+  for (const [pair, minimum, overrides] of cases) {
+    const failures = checkContrast(createTheme(base, overrides));
+    assert.deepEqual(failures.map((f) => [`${f.foreground}/${f.background}`, f.minimum]), [[pair, minimum]]);
+  }
+});
+
+void test("the limits are 4.5 for text and 3 for focus", () => {
+  const onWhite = (overrides: ThemeOverrides) =>
+    checkContrast(createTheme({ ...base, surface: "#ffffff" }, overrides)).length;
+  assert.equal(onWhite({ muted: "#767676" }), 0); // 4.54
+  assert.equal(onWhite({ muted: "#777777" }), 2); // 4.48 on surface and panel
+  assert.equal(onWhite({ focus: "#949494" }), 0); // 3.03
+  assert.equal(onWhite({ focus: "#959595" }), 2); // 2.99
+});

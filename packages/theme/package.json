@@ -1,0 +1,44 @@
+{
+  "name": "@agent-teams/ui-theme",
+  "version": "0.1.0",
+  "description": "Semantic color roles, theme validation, contrast checks and DTCG conversion in plain TypeScript.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agent-teams-ai/ui-foundation.git",
+    "directory": "packages/theme"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./dtcg": {
+      "types": "./dist/dtcg.d.ts",
+      "default": "./dist/dtcg.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@11.28.10",
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "pnpm clean && tsc -p tsconfig.json",
+    "typecheck": "pnpm build && tsc -p tests/tsconfig.json",
+    "test": "pnpm typecheck && node --test tests/*.test.ts",
+    "test:packed": "pnpm build && node tests/packed-consumer.ts",
+    "sdk:check": "pnpm test && pnpm test:packed",
+    "sdk:pack": "pnpm build && pnpm pack"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2"
+  }
+}
