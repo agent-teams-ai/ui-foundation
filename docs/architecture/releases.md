@@ -17,7 +17,7 @@ There is no npm token.
 | Release | Packages | State |
 | --- | --- | --- |
 | `Electron shell` | `@agent-teams/electron-shell` | Set up, waits for the first publication |
-| UI packages | `@agent-teams/ui-theme` and `@agent-teams/ui-tamagui`, one version | Not set up, see [below](#add-the-ui-packages) |
+| `UI components` | `@agent-teams/ui-theme` and `@agent-teams/ui-tamagui`, one version | Set up, waits for the first publication, see [below](#ui-packages) |
 
 Releases do not wait for each other.
 
@@ -41,7 +41,9 @@ rollback. Deprecated versions and versions older than `latest` are refused.
 ## First version
 
 npm needs an existing package before trusted publishing can be set up. This is
-done once for each package by an owner of the `agent-teams` npm organization.
+done once for each package by an owner of the `agent-teams` npm organization. The
+example is the Electron shell. The UI packages take the same steps with the
+[differences below](#ui-packages).
 
 1. The repository has an `npm` environment that allows only the `main` branch.
 2. Run `npm release` on `main`. It stops after `prepare`, with the SHA-256 of the
@@ -95,17 +97,33 @@ expect to create it again just before the next version.
 - Use a new manual run, not "Re-run failed jobs", because artifact names include
   the attempt.
 
-## Add the UI packages
+## UI packages
 
 They are released after the [template has moved to the archives](ui-packages-plan.md#release-rules).
+Until the first publication a run of `npm release` publishes nothing.
 
-1. One workflow checks both packages, runs on every `main` commit and uploads both
-   checked archives as the `npm-packages` artifact.
-2. `tests/packed-consumer.ts` of each package accepts `<name@version> <integrity>`
-   and then checks the version from npm, as in `packages/electron-shell`.
-3. The workflow name is added to `releases` in
-   [release.ts](../../.github/scripts/release.ts) with both package directories,
-   and to both lists in `npm-release.yml`.
-4. For the first version, steps 4 and 5 are done for both packages, `ui-theme`
-   first. Then one manual run checks both, and only after it the temporary tags are
-   removed.
+- Both packages have the same version, also when only one of them has changed. The
+  peer dependency of `ui-tamagui` on `ui-theme` is that exact version, so change
+  it as well.
+- The first publication is one step for both packages. Step 2 of
+  [First version](#first-version) prepares both archives:
+
+  ```sh
+  gh workflow run npm-release.yml --ref main -f release="UI components" -f version=0.1.0
+  ```
+
+  Do steps 3, 4 and 5 for both, `ui-theme` first, because `ui-tamagui` cannot be
+  installed without it.
+- Before step 6, check that **both** packages are on npm. Each command must print
+  the version:
+
+  ```sh
+  npm view @agent-teams/ui-theme@0.1.0 version --registry=https://registry.npmjs.org/
+  npm view @agent-teams/ui-tamagui@0.1.0 version --registry=https://registry.npmjs.org/
+  ```
+
+  With only one of them the manual run fails. With none it passes, but only
+  prepares the archives again, so its success confirms nothing.
+- Step 6 is one run for both. It installs them from npm and repeats the checks of
+  the archives in both fixtures and three browsers. Only after it, do step 7 for
+  both packages.

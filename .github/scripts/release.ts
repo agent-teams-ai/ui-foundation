@@ -19,6 +19,8 @@ const root = path.resolve(import.meta.dirname, "../..");
  */
 const releases: Readonly<Record<string, readonly string[]>> = {
   "Electron shell": ["packages/electron-shell"],
+  // In the order of publication: the components need the theme.
+  "UI components": ["packages/theme", "packages/ui-tamagui"],
 };
 
 export interface RegistryState {
@@ -71,6 +73,10 @@ export function decide(packages: readonly RegistryState[], manual: boolean): Dec
 
   const missing = packages.filter((item) => item.registry === undefined);
   if (missing.length > 0) {
+    // A manual run confirms the first publication, so it must not pass with only a part of it.
+    if (manual && missing.length < packages.length) {
+      return { action: "blocked", message: `${list(missing)} is not on npm yet, but the rest of the release is. Publish it first, see docs/architecture/releases.md.` };
+    }
     return { action: "none", message: `${list(missing)} needs the first publication by the owner, see docs/architecture/releases.md.` };
   }
   if (manual) return { action: "publish", message: `${list(packages)} will be published if absent, checked and set as latest.` };
