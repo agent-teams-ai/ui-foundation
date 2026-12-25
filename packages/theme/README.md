@@ -116,4 +116,4 @@ profile E (embedded library).
   both `NodeNext` and `Bundler` module resolution.
 - **Not checked:** running it in browsers and in Hermes. That belongs to the
   checks of `ui-tamagui`.
-- **Status:** not published to npm and not yet used by a product.
+- **Status:** `0.1.0` is the first version. Not yet used by a product.

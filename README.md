@@ -31,6 +31,8 @@ renderer adapter.
 - [`@agent-teams/electron-shell`](packages/electron-shell/README.md): serves a
   packaged web app in Electron with a strict content policy and a locked-down
   window. It has no UI dependencies and its own version. Not published yet.
+- [`@agent-teams/ui-tamagui`](packages/ui-tamagui/README.md): text field, dialog
+  and button for web, Electron and Expo, built on Tamagui. Not published yet.
 
 The [UI packages plan](docs/architecture/ui-packages-plan.md) describes the rest.
 
@@ -60,5 +62,5 @@ The packages follow the [Universal SDK engineering standard](https://github.com/
 - [Central ecosystem map](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md)
 
 **Status:** Tamagui, the packages and the Apache-2.0 license are selected
-(2026-12-25). The theme and Electron shell packages are ready for review. No
-package is published yet, and there is no component package.
+(2026-12-25). The theme and Electron shell packages are merged, and the component
+package is ready for review. No package is published yet.

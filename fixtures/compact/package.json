@@ -1,0 +1,27 @@
+{
+  "name": "compact-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dense product on Vite and Electron. `vendor` holds the unpacked archives of the two UI packages.",
+  "type": "module",
+  "packageManager": "pnpm@11.28.10",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p contract/tsconfig.json",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@agent-teams/ui-tamagui": "file:./vendor/ui-tamagui",
+    "@agent-teams/ui-theme": "file:./vendor/ui-theme",
+    "@tamagui/config": "3.3.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "tamagui": "3.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

@@ -1,0 +1,9 @@
+strictPeerDependencies: true
+# This product has no native target. Tamagui lists the native packages as peers even for the web,
+# so they are left out here, which also proves that the web build does not need them.
+autoInstallPeers: false
+peerDependencyRules:
+  ignoreMissing:
+    - react-native
+    - react-native-reanimated
+    - react-native-web
