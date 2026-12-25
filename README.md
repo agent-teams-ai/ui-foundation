@@ -26,6 +26,12 @@ renderer adapter. The [private theme experiment](experiments/theme-contract/READ
 installs one packed artifact into two separate consumers. Each supplies its
 own brand and local component styles. The proposed API remains experimental.
 
+## Packages
+
+- [`@agent-teams/electron-shell`](packages/electron-shell/README.md): serves a
+  packaged web app in Electron with a strict content policy and a locked-down
+  window. It has no UI dependencies and its own version. Not published yet.
+
 ## Related owners
 
 - [Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend):
@@ -41,7 +47,7 @@ own brand and local component styles. The proposed API remains experimental.
 
 ## SDK engineering
 
-The future portable UI library will follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), selecting the embedded profile and the renderer-specific evidence that applies to its actual boundary. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence; no production SDK package or supported runtime profile is released or qualified.
+The future portable UI library will follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), selecting the embedded profile and the renderer-specific evidence that applies to its actual boundary. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence. No UI package is released or qualified. The Electron shell keeps its own [adoption record](packages/electron-shell/README.md#adoption-record).
 
 ## Start here
 
@@ -53,6 +59,6 @@ The future portable UI library will follow the [Universal SDK engineering standa
 
 **Status:** owner-selected repository boundary (2026-12-02), documentation
 and a private [two-Host Combobox research experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment).
-No production renderer, dependency graph, package/API, license, production
-bootstrap, adoption or supported runtime profile is yet selected or qualified.
+The Electron shell is the first package. No production renderer, UI package/API
+or supported UI runtime profile is yet released or qualified.
 Use the foundation-first research and admission sequence.
