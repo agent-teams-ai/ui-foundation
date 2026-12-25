@@ -1,7 +1,8 @@
 # Repository bootstrap and documentation
 
 UI Foundation contains architecture and research documents, private
-experiments and the [theme package](packages/theme/README.md). The [Combobox study](docs/research/ui-foundation-plan.md#private-combobox-experiment)
+experiments, the [theme package](packages/theme/README.md) and the
+[Electron shell package](packages/electron-shell/README.md). The [Combobox study](docs/research/ui-foundation-plan.md#private-combobox-experiment)
 examines interactions. The
 [form dialog](experiments/form-dialog/README.md) qualifies one packed adapter in two consumers. Follow each experiment's
 own reproduction instructions. The root `pnpm check` validates documentation
