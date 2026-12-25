@@ -1,6 +1,7 @@
 // Packs the library, installs the archive into a copy of fixtures/theme-only and runs it without React.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cp, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -11,9 +12,11 @@ const run = (cwd: string, command: string, args: string[]) =>
   execFileSync(command, args, { cwd, stdio: ["ignore", "pipe", "inherit"], encoding: "utf8", timeout: 120_000 });
 
 try {
-  const [archive] = JSON.parse(
-    run(library, "npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", work]),
-  ) as [{ filename: string; integrity: string; files: { path: string }[] }];
+  // The same packer as `sdk:pack`, so the checked archive has the released content.
+  const archive = JSON.parse(run(library, "pnpm", ["pack", "--json", "--pack-destination", work])) as {
+    filename: string;
+    files: { path: string }[];
+  };
   assert.deepEqual(archive.files.map((file) => file.path).sort(), [
     "CHANGELOG.md",
     "LICENSE",
@@ -33,7 +36,7 @@ try {
   }
   // Offline: the package has no dependencies to download.
   run(consumer, "npm", [
-    "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", path.join(work, archive.filename),
+    "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", archive.filename,
   ]);
   const modules = path.join(consumer, "node_modules");
   const installed = (await readdir(modules)).filter((name) => !name.startsWith("."));
@@ -47,7 +50,8 @@ try {
     compiler, "-p", "tsconfig.json", "--noEmit", "--module", "esnext", "--moduleResolution", "bundler",
   ]);
   process.stdout.write(run(consumer, process.execPath, ["dist/main.js"]));
-  console.log(`PASS packed archive ${archive.filename} ${archive.integrity}`);
+  const digest = createHash("sha256").update(await readFile(archive.filename)).digest("hex");
+  console.log(`PASS packed archive ${path.basename(archive.filename)} sha256 ${digest}`);
 } finally {
   await rm(work, { recursive: true, force: true });
 }

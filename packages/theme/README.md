@@ -50,9 +50,9 @@ export function buildTheme(tokens: unknown) {
 | --- | --- |
 | `themeRoles`, `ThemeRole` | The only list of roles |
 | `Theme`, `ThemeOverrides` | One `#rrggbb` color for every role, or for some of them |
-| `createTheme(base, overrides?)` | Returns a frozen copy. Throws a `TypeError` on a missing role, an unknown key or another color format. An override of `undefined` keeps the base color |
+| `createTheme(base, overrides?)` | Returns a frozen copy with lowercase colors. Throws a `TypeError` on a missing role, an unknown key or another color format. An override of `undefined` keeps the base color |
 | `checkContrast(theme)` | Returns a `ContrastFailure` for each pair below its limit. An empty list means the theme is readable |
-| `themeFromDtcg(tokens)` from `/dtcg` | Converts a flat group of color tokens, one per role, to a `Theme`. Throws a `TypeError` on aliases, nested groups, transparency and color spaces other than sRGB |
+| `themeFromDtcg(tokens)` from `/dtcg` | Converts a flat group of color tokens, one per role, to a `Theme`. Throws a `TypeError` on aliases, references, nested tokens, transparency and color spaces other than sRGB |
 
 | Role | Use |
 | --- | --- |
@@ -78,8 +78,17 @@ product adds.
   the token tree of Style Dictionary when no color transform is applied.
 - The choice between light and dark.
 - Colors outside the shared roles, for example `success`. Keep them next to the
-  theme and check their contrast separately.
+  theme. Run `checkContrast` on the theme before merging them, because it rejects
+  unknown roles, and check the product colors separately.
 - Checking contrast after all overrides. `createTheme` does not do it.
+
+## Versions
+
+While the version is `0.x`, a breaking change is a minor release with a migration
+note in the [changelog](CHANGELOG.md). These changes are breaking: adding,
+removing or renaming a role, changing its meaning, adding a contrast pair or
+raising a limit, and rejecting input that was accepted before. The package is
+released together with `ui-tamagui` under the same version.
 
 ## Development
 
@@ -92,7 +101,8 @@ pnpm sdk:check
 pnpm sdk:pack
 ```
 
-`sdk:check` runs the types and tests, then installs the packed archive in a copy
+`sdk:check` runs the types and tests, then packs with the same command as
+`sdk:pack` and installs the archive in a copy
 of [`fixtures/theme-only`](https://github.com/agent-teams-ai/ui-foundation/tree/main/fixtures/theme-only),
 where nothing else is installed.
 

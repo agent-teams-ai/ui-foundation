@@ -18,8 +18,8 @@ const base: Theme = {
 const { text: _, ...withoutText } = base;
 
 void test("a theme is a frozen copy and overrides do not leak into the base", () => {
-  const theme = createTheme(base, { accent: "#123456", border: undefined });
-  assert.deepEqual({ ...theme }, { ...base, accent: "#123456" });
+  const theme = createTheme(base, { accent: "#12ABcd", border: undefined });
+  assert.deepEqual({ ...theme }, { ...base, accent: "#12abcd" });
   assert.equal(base.accent, "#000000");
   assert.ok(Object.isFrozen(theme));
 });
@@ -69,6 +69,21 @@ void test("each unreadable pair is reported on its own", () => {
     const failures = checkContrast(createTheme(base, overrides));
     assert.deepEqual(failures.map((f) => [`${f.foreground}/${f.background}`, f.minimum]), [[pair, minimum]]);
   }
+});
+
+void test("a failure reports the exact WCAG ratio", () => {
+  const ratio = (overrides: ThemeOverrides) => {
+    const [failure, ...rest] = checkContrast(createTheme(base, overrides));
+    assert.ok(failure && rest.length === 0);
+    return failure.ratio;
+  };
+  // Relative luminance of pure red, green and blue is 0.2126, 0.7152 and 0.0722.
+  const close = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual}`);
+  close(ratio({ muted: "#ff0000" }), 1.05 / 0.2626);
+  close(ratio({ muted: "#00ff00" }), 1.05 / 0.7652);
+  close(ratio({ muted: "#0000ff" }), 0.1222 / 0.05);
+  // Published value for this common gray on white; it goes through the power curve.
+  assert.equal(ratio({ muted: "#777777" }).toFixed(2), "4.48");
 });
 
 void test("the limits are 4.5 for text and 3 for focus", () => {

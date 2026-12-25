@@ -8,8 +8,13 @@ function isFields(value: unknown): value is Fields {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Whether the value is a token or a group with a token at any depth. */
+function containsToken(value: unknown): boolean {
+  return isFields(value) && (Object.hasOwn(value, "$value") || Object.values(value).some(containsToken));
+}
+
 function toHex(value: unknown, role: string): string {
-  if (!isFields(value)) {
+  if (!isFields(value) || Object.hasOwn(value, "$ref")) {
     throw new TypeError(`Unresolved or unsupported color: ${role}`);
   }
   const { colorSpace, components, alpha } = value;
@@ -34,7 +39,7 @@ function toHex(value: unknown, role: string): string {
 /**
  * Converts a flat group of resolved DTCG color tokens, one per role, to a `Theme`.
  * Accepts opaque sRGB only and throws a `TypeError` on anything else, including aliases,
- * nested groups and tokens that are not roles. Metadata added by a token tool is ignored.
+ * references, nested tokens and tokens that are not roles. Metadata added by a token tool is ignored.
  */
 export function themeFromDtcg(tokens: unknown): Theme {
   if (!isFields(tokens)) throw new TypeError("Tokens must be a group of color tokens");
@@ -45,6 +50,11 @@ export function themeFromDtcg(tokens: unknown): Theme {
     if (name.startsWith("$")) throw new TypeError(`Unresolved group property: ${name}`);
     if (!isFields(token) || !Object.hasOwn(token, "$value")) {
       throw new TypeError(`Not a color token: ${name}`);
+    }
+    if (Object.hasOwn(token, "$ref")) throw new TypeError(`Unresolved reference: ${name}`);
+    // Style Dictionary keeps the source token under `original`.
+    if (Object.entries(token).some(([key, value]) => !key.startsWith("$") && key !== "original" && containsToken(value))) {
+      throw new TypeError(`Nested token: ${name}`);
     }
     if ((token["$type"] ?? tokens["$type"]) !== "color") {
       throw new TypeError(`Token type is not color: ${name}`);

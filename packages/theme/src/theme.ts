@@ -11,7 +11,7 @@ export const themeRoles = Object.freeze([
   "danger",
 ] as const);
 export type ThemeRole = (typeof themeRoles)[number];
-/** One opaque `#rrggbb` color per role. */
+/** One opaque `#rrggbb` color per role. `createTheme` returns lowercase. */
 export type Theme = { readonly [Role in ThemeRole]: string };
 /** `undefined` keeps the base color. */
 export type ThemeOverrides = { readonly [Role in ThemeRole]?: string | undefined };
@@ -41,7 +41,7 @@ export function createTheme(base: Theme, overrides: ThemeOverrides = {}): Theme 
       if (typeof color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(color)) {
         throw new TypeError(`Invalid ${label} role: ${key}`);
       }
-      colors[key] = color;
+      colors[key] = color.toLowerCase();
     }
     // After the base only: an override does not make up for an incomplete base.
     if (label === "base") {

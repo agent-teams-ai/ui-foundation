@@ -22,11 +22,17 @@ void test("the four template themes keep their colors and pass the contrast chec
 
 void test("group metadata and an inherited type are accepted", () => {
   const untyped = Object.fromEntries(
-    Object.entries(tokens).map(([name, { $value }]) => [name, { $value: { ...$value, alpha: 1 }, path: [name] }]),
+    Object.entries(tokens).map(([name, { $value }]) => [name, { $value: { ...$value, alpha: 1 }, path: [name], original: { $value }, attributes: {} }]),
   );
   const theme = themeFromDtcg({ $type: "color", $description: "Ocean", ...untyped });
   assert.deepEqual({ ...theme }, expected["oceanLight"]);
   assert.throws(() => themeFromDtcg(untyped), /Token type is not color: surface/u);
+});
+
+void test("components are rounded to the nearest channel value", () => {
+  // Three decimals, as design tools export: 244.035, 248.115 and 251.94 of 255.
+  const surface = { $type: "color", $value: { colorSpace: "srgb", components: [0.957, 0.973, 0.988] } };
+  assert.equal(themeFromDtcg({ ...tokens, surface }).surface, "#f4f8fc");
 });
 
 void test("tokens that are not resolved opaque sRGB roles are rejected", () => {
@@ -42,6 +48,10 @@ void test("tokens that are not resolved opaque sRGB roles are rejected", () => {
     ["nested group", { color: tokens }, /Not a color token: color/u],
     ["unresolved group", { ...tokens, $extends: "{base}" }, /Unresolved group property: \$extends/u],
     ["reference", withText({ $type: "color", $ref: "#/accent" }), /Not a color token: text/u],
+    ["reference next to a value", withText({ ...text, $ref: "#/accent" }), /Unresolved reference: text/u],
+    ["reference in a value", withValue({ $ref: "#/accent/$value" }), /Unresolved or unsupported color: text/u],
+    ["child token", withText({ ...text, hover: text }), /Nested token: text/u],
+    ["deep child token", withText({ ...text, state: { hover: text } }), /Nested token: text/u],
     ["other type", withText({ $type: "dimension", $value: value }), /Token type is not color: text/u],
     ["alias", withText({ $type: "color", $value: "{accent}" }), /Unresolved or unsupported color: text/u],
     ["hex string", withText({ $type: "color", $value: "#142538" }), /Unresolved or unsupported color: text/u],

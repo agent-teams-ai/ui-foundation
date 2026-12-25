@@ -13,4 +13,5 @@ Changes for code written against the experiment:
 - The check has four new pairs: `text/border`, `danger/surface`, `focus/surface`
   and `focus/panel`. A theme that passed before can fail now.
 - An override of `undefined` keeps the base color instead of throwing.
+- Colors are returned in lowercase.
 - `themeFromDtcg` from `/dtcg` replaces a product's own color conversion.
