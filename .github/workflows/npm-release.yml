@@ -4,7 +4,7 @@ name: npm release
 # See docs/architecture/releases.md.
 on:
   workflow_run:
-    workflows: [Electron shell]
+    workflows: [Electron shell, UI components]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -12,7 +12,7 @@ on:
       release:
         description: Workflow that checked the packages
         type: choice
-        options: [Electron shell]
+        options: [Electron shell, UI components]
         required: true
       version:
         description: Version to release, the same as on main
@@ -93,9 +93,9 @@ jobs:
 
   verify:
     needs: publish
-    # The Electron check needs a desktop session.
-    runs-on: macos-15
-    timeout-minutes: 20
+    # The same system as in the workflow that checked the archives. Electron needs a desktop session.
+    runs-on: ${{ (inputs.release || github.event.workflow_run.name) == 'Electron shell' && 'macos-15' || 'ubuntu-24.04' }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

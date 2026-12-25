@@ -1,25 +1,27 @@
 name: UI components
 
+# Checks both UI packages, because they are released together. See docs/architecture/releases.md.
 on:
   pull_request:
     branches: [main]
-    paths: &paths
+    paths:
       - packages/theme/**
       - packages/ui-tamagui/**
       - fixtures/compact/**
+      - fixtures/theme-only/**
       - fixtures/touch/**
       - .github/workflows/ui-tamagui.yml
       - .node-version
+  # Every main commit has checked archives, because a release takes them from the same commit.
   push:
     branches: [main]
-    paths: *paths
 
 permissions:
   contents: read
 
 jobs:
   check:
-    name: Package, fixtures and browsers
+    name: Packages, fixtures and browsers
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -36,8 +38,16 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
-      - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm build
+      - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm sdk:check
         working-directory: packages/theme
+        env: &archives
+          CHECKED_ARCHIVE_DIR: ${{ runner.temp }}/packages
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm sdk:check
+        env: *archives
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/packages/*.tgz
+          if-no-files-found: error

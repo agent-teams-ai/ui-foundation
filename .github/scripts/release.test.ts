@@ -40,5 +40,7 @@ test("older, deprecated and changed versions are refused in every run", () => {
 
 test("the first version is left to the owner", () => {
   assert.equal(automatic(item(undefined)), "none");
-  assert.equal(manual(item({}), item(undefined)), "none");
+  assert.equal(manual(item(undefined), item(undefined)), "none", "prepares the archives for the owner");
+  assert.equal(automatic(item({ integrity: "checked", latest: "0.2.0" }), item(undefined)), "none");
+  assert.equal(manual(item({ integrity: "checked", latest: "0.2.0" }), item(undefined)), "blocked", "a part of the release is missing");
 });

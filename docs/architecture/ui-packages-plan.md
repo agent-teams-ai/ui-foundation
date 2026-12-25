@@ -194,5 +194,5 @@ library.
 - Tamagui releases often. Updates go through the full matrix.
 - The strict content policy setup depends on Tamagui internals and is checked in CI.
 - Dense desktop screens may be too slow. The measurement above decides.
-- Not checked: physical devices, screen readers, a real IME, Android 10 and older,
-  a packaged and signed Electron application.
+- Not checked: physical devices, screen readers beyond the focus of the dialog, a
+  real IME, Android 10 and older, a packaged and signed Electron application.

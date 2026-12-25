@@ -15,6 +15,7 @@ interface DialogFrameProps extends DialogProps {
   readonly panel: ComponentProps<typeof Primitive.Content>;
   readonly overlay?: ComponentProps<typeof Primitive.Overlay>;
   readonly triggerRef: RefObject<unknown>;
+  readonly titleRef?: Ref<never>;
 }
 
 export function DialogFrame({
@@ -28,6 +29,7 @@ export function DialogFrame({
   panel,
   overlay,
   triggerRef,
+  titleRef,
 }: DialogFrameProps): ReactElement {
   const hasTrigger = Boolean(trigger);
   useEffect(() => {
@@ -45,7 +47,14 @@ export function DialogFrame({
             {/* A low window and large text must still reach every action. */}
             <ScrollView flexGrow={0} flexShrink={1} margin={-OUTLINE_ROOM} keyboardShouldPersistTaps="handled">
               <YStack gap={12} padding={OUTLINE_ROOM}>
-                <Primitive.Title fontFamily="heading" fontSize={20} lineHeight="28px" fontWeight="600" color={roleToken("text")}>
+                <Primitive.Title
+                  ref={titleRef ?? null}
+                  fontFamily="heading"
+                  fontSize={20}
+                  lineHeight="28px"
+                  fontWeight="600"
+                  color={roleToken("text")}
+                >
                   {title}
                 </Primitive.Title>
                 <Primitive.Description fontFamily="body" fontSize={16} lineHeight="24px" color={roleToken("muted")}>
