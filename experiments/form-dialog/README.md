@@ -4,7 +4,7 @@ This is a bounded experiment, not a release or a wallet. The theme contract and 
 
 ## Current candidate 0.0.4
 
-Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [adapter archive](fixtures/adapter-0.0.4.tgz), SHA-256 `a475de1ac24928b4a8101d2fba9d1bd730fcb8988f2154003beaf468aaad1b41`, and the same [theme archive](fixtures/theme-0.0.2.tgz), SHA-256 `dddb3164cca65cfae7947c864aea661f94a017877dc450f37a9ba50a9fc2e94c`, packed from the current [theme source](../theme-contract/). `fixtures/theme.tgz` is the older 0.0.0 build; only the historical locks under `variants/` refer to it.
+Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [adapter archive](fixtures/adapter-0.0.4.tgz), SHA-256 `a475de1ac24928b4a8101d2fba9d1bd730fcb8988f2154003beaf468aaad1b41`, and the same [theme archive](fixtures/theme-0.0.2.tgz), SHA-256 `dddb3164cca65cfae7947c864aea661f94a017877dc450f37a9ba50a9fc2e94c`, packed from the theme experiment, which has since become [`@agent-teams/ui-theme`](../../packages/theme/README.md) with a changed API. Its old source is in the Git history at `ca3aa7a`. `fixtures/theme.tgz` is the older 0.0.0 build; only the historical locks under `variants/` refer to it.
 
 Changes since 0.0.3: the web dialog no longer cuts off the focus outline of controls at its left, right and bottom edges. The public API is the same, and the native tree gets no new spacing. The room is 4 px, for Tamagui's 2 px outline and up to 2 px of offset; a consumer that draws a wider outline has to keep it inside its own control.
 

@@ -1,12 +1,12 @@
 # Repository bootstrap and documentation
 
-UI Foundation contains architecture and research documents plus private
-experiments. The [Combobox study](docs/research/ui-foundation-plan.md#private-combobox-experiment)
-examines interactions. The [theme contract](experiments/theme-contract/README.md)
-examines independent branding and installed types. The
+UI Foundation contains architecture and research documents, private
+experiments and the [theme package](packages/theme/README.md). The [Combobox study](docs/research/ui-foundation-plan.md#private-combobox-experiment)
+examines interactions. The
 [form dialog](experiments/form-dialog/README.md) qualifies one packed adapter in two consumers. Follow each experiment's
 own reproduction instructions. The root `pnpm check` validates documentation
-only. Production packages and public contracts require separate admission.
+only. Each package has its own lock file, `pnpm sdk:check` and workflow.
+New packages follow [package admission](#package-admission).
 
 ## Documentation: portable mode
 
@@ -64,7 +64,12 @@ repositories remain in force until their replacement is qualified.
 - [Portable-first onboarding, Central #515](https://github.com/agent-teams-ai/.github/issues/515)
 - [Managed admission contract](https://github.com/agent-teams-ai/.github/blob/main/docs/repository-admission.md#admission-contract)
 
-## First production admission
+## Package admission
+
+While a package is `0.x`, it is admitted locally:
+[ADR-0003](docs/decisions/0003-local-admission-for-0-x-packages.md) lists the
+conditions. Central admission is not connected now. When it is, use the route
+below.
 
 Select a real bounded first capability, its public contract and independent
 fixture consumers, then the exact compatible FMS/CMS/Engineering Foundation
