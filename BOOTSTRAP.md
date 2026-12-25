@@ -1,9 +1,10 @@
 # Repository bootstrap and documentation
 
-UI Foundation contains architecture and research documents plus two private
+UI Foundation contains architecture and research documents plus private
 experiments. The [Combobox study](docs/research/ui-foundation-plan.md#private-combobox-experiment)
 examines interactions. The [theme contract](experiments/theme-contract/README.md)
-examines independent branding and installed types. Follow each experiment's
+examines independent branding and installed types. The
+[form dialog](experiments/form-dialog/README.md) qualifies one packed adapter in two consumers. Follow each experiment's
 own reproduction instructions. The root `pnpm check` validates documentation
 only. Production packages and public contracts require separate admission.
 

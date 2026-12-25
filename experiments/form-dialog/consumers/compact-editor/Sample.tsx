@@ -15,7 +15,7 @@ export default function Sample({ heading = "Compact editor", initialTheme = "fix
   const generation = useRef(0);
   const field = useRef<TextFieldHandle>(null);
   // A failed save returns the user to the field once it is enabled again.
-  useEffect(() => { if (error) field.current?.focus(); }, [error, attempts]);
+  useEffect(() => { if (error && !pending) field.current?.focus(); }, [error, pending]);
   function setDialog(next: boolean) {
     if (busy.current && !next) return;
     generation.current++;

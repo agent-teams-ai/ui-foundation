@@ -59,10 +59,15 @@ try {
     await field.press('Enter');
     await dialog.getByText('Save failed. Try again.').waitFor();
     assert.equal(await field.inputValue(), 'reject');
+    await page.waitForFunction(() => document.activeElement?.tagName === 'INPUT');
+    // The same failure again, started from the button, must bring focus back once more.
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('[data-testid="attempts"]')?.textContent === '2');
+    await page.waitForFunction(() => document.activeElement?.tagName === 'INPUT');
     await field.fill('successful value');
     await dialog.getByRole('button', { name: 'Save', exact: true }).evaluate((element: HTMLElement) => { element.click(); element.click(); });
     await dialog.waitFor({ state: 'hidden' });
-    assert.equal(await page.getByTestId('attempts').innerText(), '2');
+    assert.equal(await page.getByTestId('attempts').innerText(), '3');
     assert.equal(await page.getByTestId('saved-value').innerText(), 'successful value');
     await opener.click();
     await dialog.waitFor();

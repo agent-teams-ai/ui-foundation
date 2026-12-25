@@ -4,7 +4,7 @@ This is a bounded experiment, not a release or a wallet. The theme contract and 
 
 ## Current candidate 0.0.3
 
-Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [archive](fixtures/adapter-0.0.3.tgz), SHA-256 `ad80773022e1295d5446327db6fd9d6be31e54333a0c15e18ab90fa22c86d699`. Sections below "History" describe the earlier 0.0.0 to 0.0.2 candidates.
+Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [archive](fixtures/adapter-0.0.3.tgz), SHA-256 `059d5aaf58b569bdcfea0a0e8fe169b0b6cbdc67aaaef7a9ad98b1ef137bcdff`. Sections below "History" describe the earlier 0.0.0 to 0.0.2 candidates.
 
 Changes: `TextField` gained `onSubmit` (guarded against IME confirmation) and a `focus()` handle; `Dialog` scrolls on short viewports, stays above the native keyboard and turns Android Back into a close request; `ui-form-dialog-experiment/theme` derives the Tamagui theme keys from semantic roles without loading UI code.
 
@@ -21,7 +21,7 @@ Host duty for a strict `style-src`: pass `disableInjectCSS` to `TamaguiProvider`
 
 Output of the package checks in the last three rows is in [package-checks.log](evidence/0.0.3/package-checks.log).
 
-Not covered: a real IME (the guard is tested with synthetic events), iOS interaction, Back during a pending save and with nested dialogs, physical devices, VoiceOver, TalkBack, NVDA, Electron for this adapter, native release builds, SSR with a per-request nonce.
+Not covered: a real IME (the guard is tested with synthetic events), iOS interaction, Back during a pending save and with nested dialogs, landscape and other low native windows, physical devices, VoiceOver, TalkBack, NVDA, Electron for this adapter, native release builds, SSR with a per-request nonce.
 
 To reproduce: copy `adapter`, each consumer and `tests` to separate directories, place the archives as `adapter.tgz` and `theme.tgz` in each consumer, `pnpm install --frozen-lockfile --ignore-scripts`. Build compact-editor with `pnpm build`; in touch-review run `node generate-css.ts`, then `expo export --platform web --output-dir dist`. `tests/run.sh <dir with compact/ and touch/> 1 node browser.ts` serves both under the strict header and runs a probe (also `dual-root-browser.ts`); `ENGINE` selects the browser.
 

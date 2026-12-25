@@ -6,6 +6,15 @@ import { useKeyboardInset } from "./useKeyboardInset.js";
 
 // Kept free above and below a native panel: status bar or island, and a navigation bar the keyboard height omits.
 const NATIVE_GUTTER = 64;
+// On a low window, such as landscape with a keyboard, the panel takes nearly all of it and scrolls.
+const LOW_WINDOW = 360;
+const LOW_GUTTER = 8;
+const MIN_PANEL_HEIGHT = 120;
+
+function nativeMaxHeight(available: number): number {
+  const gutter = available < LOW_WINDOW ? LOW_GUTTER : NATIVE_GUTTER;
+  return Math.max(available - 2 * gutter, MIN_PANEL_HEIGHT);
+}
 
 /** The host owns open state, the operation and its decision to accept a close request. */
 export interface DialogProps {
@@ -22,7 +31,7 @@ export function Dialog({ open, onOpenChange, trigger, title, description, childr
   const keyboard = useKeyboardInset();
   const window = useWindowDimensions();
   // In a centered layout a bottom margin of the keyboard height keeps the panel fully above it.
-  const placement = isWeb ? { maxHeight: "90%" as const } : { maxHeight: window.height - keyboard - 2 * NATIVE_GUTTER, marginBottom: keyboard };
+  const placement = isWeb ? { maxHeight: "90%" as const } : { maxHeight: nativeMaxHeight(window.height - keyboard), marginBottom: keyboard };
   return <Primitive modal open={open} onOpenChange={onOpenChange}>
     <Primitive.Trigger asChild>{trigger}</Primitive.Trigger>
     <Primitive.FocusScope loop trapped focusOnIdle={false}>
