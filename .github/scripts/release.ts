@@ -27,27 +27,59 @@ export interface RegistryState {
   /** Integrity of the archive checked in CI. */
   readonly integrity: string;
   /** Undefined when the package does not exist on npm. */
-  readonly registry: { readonly integrity: string | undefined; readonly latest: string | undefined } | undefined;
+  readonly registry: {
+    /** Integrity of this version on npm. */
+    readonly integrity: string | undefined;
+    readonly deprecated: boolean;
+    readonly latest: string | undefined;
+  } | undefined;
 }
 
 export interface Decision {
-  readonly state: "bootstrap" | "changed" | "pending" | "published";
+  /** `blocked` publishes nothing and fails a manual run. */
+  readonly action: "publish" | "none" | "blocked";
   readonly message: string;
 }
 
-export function decide(packages: readonly RegistryState[]): Decision {
+function isOlder(version: string, latest: string): boolean {
+  const parts = [version, latest].map((value) => {
+    assert.match(value, /^\d+\.\d+\.\d+$/u, `${value} is a stable version`);
+    return value.split(".").map(Number);
+  });
+  const [left = [], right = []] = parts;
+  const index = left.findIndex((part, position) => part !== right[position]);
+  return index !== -1 && (left[index] ?? 0) < (right[index] ?? 0);
+}
+
+/**
+ * An automatic run only uploads new versions. Every main commit starts one, so moving `latest` to an
+ * existing version there would undo a rollback made by the owner. That needs a manual run.
+ */
+export function decide(packages: readonly RegistryState[], manual: boolean): Decision {
   const list = (selected: readonly RegistryState[]) => selected.map((item) => `${item.name}@${item.version}`).join(", ");
-  const changed = packages.filter((item) => item.registry?.integrity !== undefined && item.registry.integrity !== item.integrity);
-  if (changed.length > 0) {
-    return { state: "changed", message: `${list(changed)} is on npm with other content. A release needs a new version.` };
-  }
+  const blocked = (reason: string, matches: (item: RegistryState) => boolean): Decision | undefined => {
+    const selected = packages.filter(matches);
+    return selected.length > 0 ? { action: "blocked", message: `${list(selected)} ${reason}` } : undefined;
+  };
+  const problem =
+    blocked("is on npm with other content. A release needs a new version.",
+      ({ registry, integrity }) => registry?.integrity !== undefined && registry.integrity !== integrity) ??
+    blocked("is deprecated on npm. A release needs a new version.", ({ registry }) => registry?.deprecated === true) ??
+    blocked("is older than latest on npm.",
+      ({ registry, version }) => registry?.latest !== undefined && isOlder(version, registry.latest));
+  if (problem) return problem;
+
   const missing = packages.filter((item) => item.registry === undefined);
   if (missing.length > 0) {
-    return { state: "bootstrap", message: `${list(missing)} needs the first publication by the owner, see docs/architecture/releases.md.` };
+    return { action: "none", message: `${list(missing)} needs the first publication by the owner, see docs/architecture/releases.md.` };
   }
-  return packages.some((item) => item.registry?.integrity === undefined || item.registry.latest !== item.version)
-    ? { state: "pending", message: `${list(packages)} is ready to publish or promote.` }
-    : { state: "published", message: `${list(packages)} is already published and latest.` };
+  if (manual) return { action: "publish", message: `${list(packages)} will be published if absent, checked and set as latest.` };
+  if (packages.every((item) => item.registry?.integrity === undefined)) {
+    return { action: "publish", message: `${list(packages)} is new and will be published.` };
+  }
+  return packages.every((item) => item.registry?.latest === item.version)
+    ? { action: "none", message: `${list(packages)} is already published and latest.` }
+    : { action: "none", message: `${list(packages)} is partly released. Only a manual run can finish it.` };
 }
 
 function releaseRoots(): readonly string[] {
@@ -67,9 +99,14 @@ async function readRegistry(name: string, version: string): Promise<RegistryStat
   assert.equal(response.status, 200, `npm answered ${String(response.status)} for ${name}`);
   const document = (await response.json()) as {
     "dist-tags"?: Record<string, string>;
-    versions?: Record<string, { dist: { integrity: string } }>;
+    versions?: Record<string, { deprecated?: string | boolean; dist: { integrity: string } }>;
   };
-  return { integrity: document.versions?.[version]?.dist.integrity, latest: document["dist-tags"]?.["latest"] };
+  const published = document.versions?.[version];
+  return {
+    integrity: published?.dist.integrity,
+    deprecated: Boolean(published?.deprecated),
+    latest: document["dist-tags"]?.["latest"],
+  };
 }
 
 async function prepare(input: string, output: string): Promise<void> {
@@ -93,15 +130,13 @@ async function prepare(input: string, output: string): Promise<void> {
   assert.equal(new Set(packages.map((item) => item.version)).size, 1, "Packages of one release have the same version");
   await writeFile(path.join(output, "release.json"), `${JSON.stringify({ schemaVersion: 1, repository, source, packages }, null, 2)}\n`);
 
-  const { state, message } = decide(states);
   const manual = GITHUB_EVENT_NAME === "workflow_dispatch";
+  const { action, message } = decide(states, manual);
   const checksums = packages.map((item) => `- \`${item.sha256}\` ${item.file}`).join("\n");
   console.log(`${message}\n${checksums}`);
   if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${message}\n\nSHA-256:\n\n${checksums}\n`);
-  assert.ok(!(manual && state === "changed"), message);
-  // A manual run also confirms versions that the owner published by hand.
-  const publish = state === "pending" || (manual && state === "published");
-  if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `publish=${String(publish)}\n`);
+  assert.ok(!(manual && action === "blocked"), message);
+  if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, `publish=${String(action === "publish")}\n`);
 }
 
 /** Each package checks the version installed from npm with the same consumer that checked the archive. */

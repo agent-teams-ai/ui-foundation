@@ -33,7 +33,9 @@ Releases do not wait for each other.
    consumer as in CI, and only then moves `latest`.
 
 A commit that changes the package without a new version publishes nothing. The run
-summary says so.
+summary says so. An automatic run only uploads new versions. Moving `latest` to a
+version that is already on npm needs a manual run, so later commits do not undo a
+rollback. Deprecated versions and versions older than `latest` are refused.
 
 ## First version
 
@@ -83,7 +85,8 @@ expect to create it again just before the next version.
 - **During or after the upload:** do not repeat the upload and do not raise the
   version to hide the problem. First check what is on npm, then follow
   [Qualification and recovery](https://github.com/agent-teams-ai/.github/blob/main/docs/npm-trusted-publishing.md#qualification-and-recovery).
-- **The consumer fails:** `latest` does not move. Release a fix as a new version.
+- **The consumer fails:** `latest` does not move. Release a fix as a new version. If the
+  check itself was at fault, a manual run repeats it and moves `latest`.
   After a first publication, `latest` can already point to the bad version. Remove
   it with `npm dist-tag rm <package> latest`.
 - Use a new manual run, not "Re-run failed jobs", because artifact names include
