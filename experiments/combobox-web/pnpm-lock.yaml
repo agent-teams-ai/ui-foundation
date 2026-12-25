@@ -24,11 +24,11 @@ importers:
   fixture:
     dependencies:
       '@zag-js/combobox':
-        specifier: 1.49.0
-        version: 1.49.0
+        specifier: 1.49.5
+        version: 1.49.5
       '@zag-js/vanilla':
-        specifier: 1.49.0
-        version: 1.49.0
+        specifier: 1.49.5
+        version: 1.49.5
 
 packages:
 
@@ -325,50 +325,50 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@zag-js/anatomy@1.49.0':
-    resolution: {integrity: sha512-rPx7ejfUsrwmLUSZAA+6YECD03CsL/S4iO/DU9Gy9Q9cY2aw9AQ/4dOjRrkWflfkr/PT++52dwHZQ9nRQUfyVw==}
+  '@zag-js/anatomy@1.49.5':
+    resolution: {integrity: sha512-Felga+VaSFbFgLaKNYB68p18ySAgjSW9EGD+r5EDWiUrmaEqnDsGKgG7Zsatg0y7l9p7RBO+wLl9NiE5J70pFA==}
 
-  '@zag-js/collection@1.49.0':
-    resolution: {integrity: sha512-23671xqv2XeU6HXmJMVrF07V2ZPjIi4fMGUSEm8KubNoIT+QJBM4iaoDa9/T85dwaWHlmskDzlGhklIIFsuzxA==}
+  '@zag-js/collection@1.49.5':
+    resolution: {integrity: sha512-+0t7OYpJASAG8M8E296KTvTvVdBXyYcq4CnbyZ8QlFnVmhE7BVKUnfe+eKBzcbrF5ab0wjEnlmooTN5uHHj4Jw==}
 
-  '@zag-js/combobox@1.49.0':
-    resolution: {integrity: sha512-Jj2wgCvaj6iDkpbwSDOEZSTUhGaeXlPz2L+zy4Xabnv/6wwPxOU5NzWhrGku/wS5Pydrc3JJU43sQb19iJKGcQ==}
+  '@zag-js/combobox@1.49.5':
+    resolution: {integrity: sha512-AA0NzlmNykIH5jifs+XptWF+WKjKUmyvErCcdXkfxMpBNEYsbIdtuAvSukMSaZ1S4JX/Kyh6qW782aB3jHy4rg==}
 
-  '@zag-js/core@1.49.0':
-    resolution: {integrity: sha512-jMGGN9w8578d0q8axWVwHNqxMXXDrSAHOdyHBaxzioFThmCZtumUjqAN4sEeD/6mZgMQ/H2BFgQgHmAqtsPhHg==}
+  '@zag-js/core@1.49.5':
+    resolution: {integrity: sha512-cv/NSytapwPB8Kw2fN4pBILXBjDUcQzHVIoiuvRYtaMqdYRWwLAjZssWCfFY94J1ZmvYy8ZdjyhJq5AmHGf66w==}
 
-  '@zag-js/dismissable@1.49.0':
-    resolution: {integrity: sha512-THOkspcGJ5eqJrY0/3kmQr4T/4Xuv4o8PbnJpd7PVjkDKBAl2y9xUJaYJb7Im1MQBR38ibFWVU55gsoqjzCP0Q==}
+  '@zag-js/dismissable@1.49.5':
+    resolution: {integrity: sha512-iSPLtqPGmuVCk7H9BIUJAFHpXbVHDnqm/tFYH7CNPFw9jbdGG9ce/qWhaNcTtZNQm1UrRpNUaPtvk/EfAkkL4w==}
 
-  '@zag-js/dom-query@1.49.0':
-    resolution: {integrity: sha512-2Rm9GfwAIzhjZnwfwls0mXiCZdxaRjExb1aYMMo7pmexCxFlE1bIthokpfG6ZtxlG0HKrYqob41pmGQL/S8nBQ==}
+  '@zag-js/dom-query@1.49.5':
+    resolution: {integrity: sha512-DscAWZ+CIlvp5wLgqrmehe/dlmRU3rSlRuHyGRembGf4WeOAbJdp/IEwN8TPu6oXtRpOZ+EUdChaagl21xUzXw==}
 
-  '@zag-js/focus-visible@1.49.0':
-    resolution: {integrity: sha512-7+9u0BSinIvmLu7eRAI6o53gnS7CHVhR8jB5Yceeqt25OVUuATH4/2D43aUFcVzqV0eBvOBiMsjpQg4J4btTWw==}
+  '@zag-js/focus-visible@1.49.5':
+    resolution: {integrity: sha512-SU6EPxe89wX5G+lDXmSB+1jBQzHOKIl65NGGjenrcW0gPgGLM1MD5V3Q7OqwjwDNcb+uWxNDO8lF44xT2gqyyw==}
 
-  '@zag-js/interact-outside@1.49.0':
-    resolution: {integrity: sha512-1H8UCJai5XEhUjwRcLaSHwEyshS6Rn3L7Ya6atqatksIj1ZCw7U4UjnyLVUlI1LB0VyzbmtzsHEC+AlH9JXNUw==}
+  '@zag-js/interact-outside@1.49.5':
+    resolution: {integrity: sha512-Ri8Ikd0QTCvkXBGaVOg884kPuPpIh7QxH8jyRYJqYqy86aUC596g2xABV45g91g8oJTBLmDMIXKqxuKFBKA8vg==}
 
-  '@zag-js/live-region@1.49.0':
-    resolution: {integrity: sha512-Eiqva6wfi5YEei0Zaj7mT6wZZM2+oMT6/4x6C/tkZDmNEArZbHXydtGJlqhrgFw17jWqjDa1qPyGGMPB0SSuSA==}
+  '@zag-js/live-region@1.49.5':
+    resolution: {integrity: sha512-F7GeTOKnpbXs4Y40hivIQl/tM3KVPDwBIX+LMBOrHOU7s3bTrtpaDzWdD4zcOkGnwAP7PxbsxentyjQxZPa3xg==}
 
-  '@zag-js/popper@1.49.0':
-    resolution: {integrity: sha512-piGo18LImdILc1T0iKbbYj8vOagozjDKWJdknwxcpRHA35VwDRigzq5raasNwSvwDszTHtxx0HGvQSiwkAWVTg==}
+  '@zag-js/popper@1.49.5':
+    resolution: {integrity: sha512-VfNrg2S6O1QLcSAqJnXnVebbaXxPyJIO56avKVUUfEEtZKUcmF4poYHtdB655nvzEvR5wTMSLp/TIzITtEjj8A==}
 
-  '@zag-js/store@1.49.0':
-    resolution: {integrity: sha512-tGMvebdVC/S/xL1dVN30cPYBeeWnlen+WIBc/DhZIOHmhdEUZFLDlhZff/c2CL/9k8BybLcyRtUPSZQSQPZbMA==}
+  '@zag-js/store@1.49.5':
+    resolution: {integrity: sha512-kI2smjlUfdjr5eUb/jyPpjcFhcAIHc3G3PcUdxUDWzY+mGConfgbNQRA0M6Cl5DVBQcXgz0j0GR8Le9PVtXAhw==}
 
-  '@zag-js/types@1.49.0':
-    resolution: {integrity: sha512-u8L8Y71dUbOpWiFJj2nIpt5AQqHERioOSK574nOX35YaLSVMwg77za2DmdNso0CHIAcCq91+4gGLlQRzz9TeLg==}
+  '@zag-js/types@1.49.5':
+    resolution: {integrity: sha512-YpF340wQWJACPO+PoXLLW2QRIPf3jAakFsD+axz2kAeBUO5YdrTVozm0fZhXuqAXyJwpBqLeTktHR797UQhy5A==}
 
-  '@zag-js/utils@1.49.0':
-    resolution: {integrity: sha512-3iW5RiJ1GdlYuMdrPy41BYIh7tOj/WNcYECeUd8HtAv+wy8d24v/zk65o3TAjcvXwhYseZszQ+nwVwFxWbcQQQ==}
+  '@zag-js/utils@1.49.5':
+    resolution: {integrity: sha512-JVPSNByztIFeaJaXXMH/cZS9j8CCE1hURI/V1mcNXlCiA6U8i9AYOGa1Yhvr6nbICGFSpE8cV0AUgkKWHzeybA==}
 
-  '@zag-js/vanilla@1.49.0':
-    resolution: {integrity: sha512-vYPrXI/nwTFw48ZBslF/JraPpD2pMFH8tcxLmTw00/ynVn6UJDTvJYCyfizL/2aFQ/FXTiqq+VBG8GcnpwWOeg==}
+  '@zag-js/vanilla@1.49.5':
+    resolution: {integrity: sha512-tkYY0KzoQ98Y4feSpGaPU0kFsF8wXjosh4afRzNkxcsHKrfi8KwwWOfxtJdrk16jcYDtAq3gpi2HY9WsWCEJEA==}
 
-  csstype@3.2.3:
-    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+  csstype@3.2.4:
+    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
   esbuild@0.28.2:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
@@ -555,75 +555,75 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@zag-js/anatomy@1.49.0': {}
+  '@zag-js/anatomy@1.49.5': {}
 
-  '@zag-js/collection@1.49.0':
+  '@zag-js/collection@1.49.5':
     dependencies:
-      '@zag-js/utils': 1.49.0
+      '@zag-js/utils': 1.49.5
 
-  '@zag-js/combobox@1.49.0':
+  '@zag-js/combobox@1.49.5':
     dependencies:
-      '@zag-js/anatomy': 1.49.0
-      '@zag-js/collection': 1.49.0
-      '@zag-js/core': 1.49.0
-      '@zag-js/dismissable': 1.49.0
-      '@zag-js/dom-query': 1.49.0
-      '@zag-js/focus-visible': 1.49.0
-      '@zag-js/live-region': 1.49.0
-      '@zag-js/popper': 1.49.0
-      '@zag-js/types': 1.49.0
-      '@zag-js/utils': 1.49.0
+      '@zag-js/anatomy': 1.49.5
+      '@zag-js/collection': 1.49.5
+      '@zag-js/core': 1.49.5
+      '@zag-js/dismissable': 1.49.5
+      '@zag-js/dom-query': 1.49.5
+      '@zag-js/focus-visible': 1.49.5
+      '@zag-js/live-region': 1.49.5
+      '@zag-js/popper': 1.49.5
+      '@zag-js/types': 1.49.5
+      '@zag-js/utils': 1.49.5
 
-  '@zag-js/core@1.49.0':
+  '@zag-js/core@1.49.5':
     dependencies:
-      '@zag-js/dom-query': 1.49.0
-      '@zag-js/utils': 1.49.0
+      '@zag-js/dom-query': 1.49.5
+      '@zag-js/utils': 1.49.5
 
-  '@zag-js/dismissable@1.49.0':
+  '@zag-js/dismissable@1.49.5':
     dependencies:
-      '@zag-js/dom-query': 1.49.0
-      '@zag-js/interact-outside': 1.49.0
-      '@zag-js/utils': 1.49.0
+      '@zag-js/dom-query': 1.49.5
+      '@zag-js/interact-outside': 1.49.5
+      '@zag-js/utils': 1.49.5
 
-  '@zag-js/dom-query@1.49.0':
+  '@zag-js/dom-query@1.49.5':
     dependencies:
-      '@zag-js/types': 1.49.0
+      '@zag-js/types': 1.49.5
 
-  '@zag-js/focus-visible@1.49.0':
+  '@zag-js/focus-visible@1.49.5':
     dependencies:
-      '@zag-js/dom-query': 1.49.0
+      '@zag-js/dom-query': 1.49.5
 
-  '@zag-js/interact-outside@1.49.0':
+  '@zag-js/interact-outside@1.49.5':
     dependencies:
-      '@zag-js/dom-query': 1.49.0
-      '@zag-js/utils': 1.49.0
+      '@zag-js/dom-query': 1.49.5
+      '@zag-js/utils': 1.49.5
 
-  '@zag-js/live-region@1.49.0': {}
+  '@zag-js/live-region@1.49.5': {}
 
-  '@zag-js/popper@1.49.0':
+  '@zag-js/popper@1.49.5':
     dependencies:
       '@floating-ui/dom': 1.8.0
-      '@zag-js/dom-query': 1.49.0
-      '@zag-js/utils': 1.49.0
+      '@zag-js/dom-query': 1.49.5
+      '@zag-js/utils': 1.49.5
 
-  '@zag-js/store@1.49.0':
+  '@zag-js/store@1.49.5':
     dependencies:
       proxy-compare: 3.0.1
 
-  '@zag-js/types@1.49.0':
+  '@zag-js/types@1.49.5':
     dependencies:
-      csstype: 3.2.3
+      csstype: 3.2.4
 
-  '@zag-js/utils@1.49.0': {}
+  '@zag-js/utils@1.49.5': {}
 
-  '@zag-js/vanilla@1.49.0':
+  '@zag-js/vanilla@1.49.5':
     dependencies:
-      '@zag-js/core': 1.49.0
-      '@zag-js/store': 1.49.0
-      '@zag-js/types': 1.49.0
-      '@zag-js/utils': 1.49.0
+      '@zag-js/core': 1.49.5
+      '@zag-js/store': 1.49.5
+      '@zag-js/types': 1.49.5
+      '@zag-js/utils': 1.49.5
 
-  csstype@3.2.3: {}
+  csstype@3.2.4: {}
 
   esbuild@0.28.2:
     optionalDependencies:
