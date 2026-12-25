@@ -1,1 +1,1 @@
-{"compilerOptions":{"target":"ESNext","module":"NodeNext","moduleResolution":"NodeNext","strict":true,"skipLibCheck":true,"noEmit":true,"allowImportingTsExtensions":true,"types":["node"]},"include":["tamagui-css-plugin.ts","vite.config.ts"]}
+{"compilerOptions":{"target":"ESNext","module":"NodeNext","moduleResolution":"NodeNext","strict":true,"skipLibCheck":true,"noEmit":true,"allowImportingTsExtensions":true,"types":["node"]},"include":["tamagui-css-plugin.ts","vite.config.ts","server-render.ts"]}
