@@ -1,0 +1,105 @@
+$ separate declaration consumer, skipLibCheck false
+exit=0
+$ adapter strict check, skipLibCheck false (expected to fail)
+node_modules/@tamagui/get-font-sized/types/index.d.ts(9,43): error TS2307: Cannot find module '@tamagui/web/types/types' or its corresponding type declarations.
+node_modules/@tamagui/react-native-types/src/generated.d.ts(976,37): error TS2304: Cannot find name 'View'.
+node_modules/@tamagui/react-native-types/src/generated.d.ts(979,15): error TS2304: Cannot find name 'ImagePropsType'.
+node_modules/@tamagui/react-native-types/src/generated.d.ts(985,15): error TS2304: Cannot find name 'ImagePropsType'.
+node_modules/@tamagui/react-native-types/src/generated.d.ts(2256,59): error TS2304: Cannot find name 'View'.
+node_modules/@tamagui/react-native-types/src/generated.d.ts(2940,7): error TS2416: Property 'textContent' in type 'ReactNativeDocument' is not assignable to the same property in base type 'ReadOnlyNode'.
+  Type 'null' is not assignable to type 'string'.
+node_modules/@tamagui/shapes/types/getShapeSize.d.ts(1,43): error TS2307: Cannot find module '@tamagui/web/types/types' or its corresponding type declarations.
+node_modules/@types/react/global.d.ts(156,11): error TS2300: Duplicate identifier 'FormData'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(3683,11): error TS2300: Duplicate identifier 'AbortController'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(3698,13): error TS2300: Duplicate identifier 'AbortController'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(3712,11): error TS2300: Duplicate identifier 'AbortSignal'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(3739,13): error TS2300: Duplicate identifier 'AbortSignal'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(15603,11): error TS2300: Duplicate identifier 'FormData'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(15647,13): error TS2300: Duplicate identifier 'FormData'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(38084,5): error TS2687: All declarations of 'hash' must have identical modifiers.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(38090,5): error TS2687: All declarations of 'host' must have identical modifiers.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(38096,5): error TS2687: All declarations of 'hostname' must have identical modifiers.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(38102,5): error TS2687: All declarations of 'href' must have identical modifiers.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(38115,5): error TS2687: All declarations of 'password' must have identical modifiers.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(38121,5): error TS2687: All declarations of 'pathname' must have identical modifiers.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(38127,5): error TS2687: All declarations of 'port' must have identical modifiers.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(38133,5): error TS2687: All declarations of 'protocol' must have identical modifiers.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(38151,5): error TS2687: All declarations of 'username' must have identical modifiers.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(41704,5): error TS2300: Duplicate identifier 'addEventListener'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(41705,5): error TS2300: Duplicate identifier 'addEventListener'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(41706,5): error TS2300: Duplicate identifier 'removeEventListener'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(41707,5): error TS2300: Duplicate identifier 'removeEventListener'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(45048,6): error TS2300: Duplicate identifier 'BlobPart'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(45051,6): error TS2300: Duplicate identifier 'BufferSource'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(45137,6): error TS2300: Duplicate identifier 'RequestInfo'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(45209,6): error TS2300: Duplicate identifier 'EndingType'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(45392,6): error TS2300: Duplicate identifier 'XMLHttpRequestResponseType'.
+node_modules/@typescript/typescript-darwin-arm64/lib/lib.dom.d.ts(45529,11): error TS2300: Duplicate identifier 'FormData'.
+node_modules/react-native/src/types/globals.d.ts(155,8): error TS2300: Duplicate identifier 'EndingType'.
+node_modules/react-native/src/types/globals.d.ts(156,8): error TS2300: Duplicate identifier 'BlobPart'.
+node_modules/react-native/src/types/globals.d.ts(157,8): error TS2300: Duplicate identifier 'BufferSource'.
+node_modules/react-native/src/types/globals.d.ts(175,7): error TS2403: Subsequent variable declarations must have the same type.  Variable 'Blob' must be of type '{ new (blobParts?: BlobPart[] | undefined, options?: BlobPropertyBag | undefined): Blob; prototype: Blob; }', but here has type '{ new (blobParts?: (string | Blob)[] | undefined, options?: BlobOptions | undefined): Blob; prototype: Blob; }'.
+node_modules/react-native/src/types/globals.d.ts(189,7): error TS2403: Subsequent variable declarations must have the same type.  Variable 'File' must be of type '{ new (fileBits: BlobPart[], fileName: string, options?: FilePropertyBag | undefined): File; prototype: File; }', but here has type '{ new (fileParts: BlobPart[], name: string, options?: FilePropertyBag | undefined): File; prototype: File; }'.
+node_modules/react-native/src/types/globals.d.ts(210,9): error TS2300: Duplicate identifier 'FormData'.
+node_modules/react-native/src/types/globals.d.ts(275,5): error TS2717: Subsequent property declarations must have the same type.  Property 'body' must be of type 'BodyInit | null | undefined', but here has type 'BodyInit_ | undefined'.
+node_modules/react-native/src/types/globals.d.ts(284,5): error TS2717: Subsequent property declarations must have the same type.  Property 'signal' must be of type 'AbortSignal | null | undefined', but here has type 'AbortSignal | undefined'.
+node_modules/react-native/src/types/globals.d.ts(294,14): error TS2717: Subsequent property declarations must have the same type.  Property 'signal' must be of type 'AbortSignal', but here has type 'AbortSignal'.
+node_modules/react-native/src/types/globals.d.ts(298,7): error TS2403: Subsequent variable declarations must have the same type.  Variable 'Request' must be of type '{ new (input: URL | RequestInfo, init?: RequestInit | undefined): Request; prototype: Request; }', but here has type '{ new (input: string | Request, init?: RequestInit | undefined): Request; prototype: Request; }'.
+node_modules/react-native/src/types/globals.d.ts(303,8): error TS2300: Duplicate identifier 'RequestInfo'.
+node_modules/react-native/src/types/globals.d.ts(322,7): error TS2403: Subsequent variable declarations must have the same type.  Variable 'Response' must be of type '{ new (body?: BodyInit | null | undefined, init?: ResponseInit | undefined): Response; prototype: Response; error(): Response; json(data: any, init?: ResponseInit | undefined): Response; redirect(url: string | URL, status?: number | undefined): Response; }', but here has type '{ new (body?: BodyInit_ | undefined, init?: ResponseInit | undefined): Response; prototype: Response; error(): Response; json(data: any, init?: ResponseInit | undefined): Response; redirect: ...; }'.
+node_modules/react-native/src/types/globals.d.ts(402,5): error TS2717: Subsequent property declarations must have the same type.  Property 'abort' must be of type 'ProgressEvent<XMLHttpRequestEventTarget>', but here has type 'ProgressEvent<EventTarget>'.
+node_modules/react-native/src/types/globals.d.ts(403,5): error TS2717: Subsequent property declarations must have the same type.  Property 'error' must be of type 'ProgressEvent<XMLHttpRequestEventTarget>', but here has type 'ProgressEvent<EventTarget>'.
+node_modules/react-native/src/types/globals.d.ts(404,5): error TS2717: Subsequent property declarations must have the same type.  Property 'load' must be of type 'ProgressEvent<XMLHttpRequestEventTarget>', but here has type 'ProgressEvent<EventTarget>'.
+node_modules/react-native/src/types/globals.d.ts(405,5): error TS2717: Subsequent property declarations must have the same type.  Property 'loadend' must be of type 'ProgressEvent<XMLHttpRequestEventTarget>', but here has type 'ProgressEvent<EventTarget>'.
+node_modules/react-native/src/types/globals.d.ts(406,5): error TS2717: Subsequent property declarations must have the same type.  Property 'loadstart' must be of type 'ProgressEvent<XMLHttpRequestEventTarget>', but here has type 'ProgressEvent<EventTarget>'.
+node_modules/react-native/src/types/globals.d.ts(407,5): error TS2717: Subsequent property declarations must have the same type.  Property 'progress' must be of type 'ProgressEvent<XMLHttpRequestEventTarget>', but here has type 'ProgressEvent<EventTarget>'.
+node_modules/react-native/src/types/globals.d.ts(408,5): error TS2717: Subsequent property declarations must have the same type.  Property 'timeout' must be of type 'ProgressEvent<XMLHttpRequestEventTarget>', but here has type 'ProgressEvent<EventTarget>'.
+node_modules/react-native/src/types/globals.d.ts(458,8): error TS2300: Duplicate identifier 'XMLHttpRequestResponseType'.
+node_modules/react-native/src/types/globals.d.ts(462,14): error TS2687: All declarations of 'hash' must have identical modifiers.
+node_modules/react-native/src/types/globals.d.ts(463,14): error TS2687: All declarations of 'host' must have identical modifiers.
+node_modules/react-native/src/types/globals.d.ts(464,14): error TS2687: All declarations of 'hostname' must have identical modifiers.
+node_modules/react-native/src/types/globals.d.ts(465,14): error TS2687: All declarations of 'href' must have identical modifiers.
+node_modules/react-native/src/types/globals.d.ts(467,14): error TS2687: All declarations of 'password' must have identical modifiers.
+node_modules/react-native/src/types/globals.d.ts(468,14): error TS2687: All declarations of 'pathname' must have identical modifiers.
+node_modules/react-native/src/types/globals.d.ts(469,14): error TS2687: All declarations of 'port' must have identical modifiers.
+node_modules/react-native/src/types/globals.d.ts(470,14): error TS2687: All declarations of 'protocol' must have identical modifiers.
+node_modules/react-native/src/types/globals.d.ts(473,14): error TS2687: All declarations of 'username' must have identical modifiers.
+node_modules/react-native/src/types/globals.d.ts(479,7): error TS2403: Subsequent variable declarations must have the same type.  Variable 'URL' must be of type '{ new (url: string | URL, base?: string | URL | undefined): URL; prototype: URL; canParse(url: string | URL, base?: string | URL | undefined): boolean; createObjectURL(obj: Blob | MediaSource): string; parse(url: string | URL, base?: string | ... 1 more ... | undefined): URL | null; revokeObjectURL(url: string): voi...', but here has type '{ new (url: string | URL, base?: string | URL | undefined): URL; prototype: URL; createObjectURL(obj: Blob): string; revokeObjectURL(url: string): void; }'.
+node_modules/react-native/src/types/globals.d.ts(557,14): error TS2717: Subsequent property declarations must have the same type.  Property 'readyState' must be of type '0 | 1 | 2 | 3', but here has type 'number'.
+node_modules/react-native/src/types/globals.d.ts(561,5): error TS2717: Subsequent property declarations must have the same type.  Property 'onopen' must be of type '((this: WebSocket, ev: Event) => any) | null', but here has type '(() => void) | null'.
+node_modules/react-native/src/types/globals.d.ts(562,5): error TS2717: Subsequent property declarations must have the same type.  Property 'onmessage' must be of type '((this: WebSocket, ev: MessageEvent<any>) => any) | null', but here has type '((event: WebSocketMessageEvent) => void) | null'.
+node_modules/react-native/src/types/globals.d.ts(563,5): error TS2717: Subsequent property declarations must have the same type.  Property 'onerror' must be of type '((this: WebSocket, ev: Event) => any) | null', but here has type '((event: WebSocketErrorEvent) => void) | null'.
+node_modules/react-native/src/types/globals.d.ts(564,5): error TS2717: Subsequent property declarations must have the same type.  Property 'onclose' must be of type '((this: WebSocket, ev: CloseEvent) => any) | null', but here has type '((event: WebSocketCloseEvent) => void) | null'.
+node_modules/react-native/src/types/globals.d.ts(565,5): error TS2300: Duplicate identifier 'addEventListener'.
+node_modules/react-native/src/types/globals.d.ts(566,5): error TS2300: Duplicate identifier 'removeEventListener'.
+node_modules/react-native/src/types/globals.d.ts(569,7): error TS2403: Subsequent variable declarations must have the same type.  Variable 'WebSocket' must be of type '{ new (url: string | URL, protocols?: string | string[] | undefined): WebSocket; prototype: WebSocket; readonly CONNECTING: 0; readonly OPEN: 1; readonly CLOSING: 2; readonly CLOSED: 3; }', but here has type '{ new (uri: string, protocols?: string | string[] | null | undefined, options?: { [optionName: string]: any; headers: { [headerName: string]: string; }; } | null | undefined): WebSocket; ... 4 more ...; readonly OPEN: number; }'.
+node_modules/react-native/src/types/globals.d.ts(592,9): error TS2300: Duplicate identifier 'AbortSignal'.
+node_modules/react-native/src/types/globals.d.ts(661,9): error TS2300: Duplicate identifier 'AbortController'.
+node_modules/react-native/src/types/globals.d.ts(686,14): error TS2717: Subsequent property declarations must have the same type.  Property 'error' must be of type 'DOMException | null', but here has type 'Error | null'.
+node_modules/react-native/src/types/globals.d.ts(696,14): error TS2717: Subsequent property declarations must have the same type.  Property 'readyState' must be of type '0 | 1 | 2', but here has type 'number'.
+node_modules/react-native/src/types/globals.d.ts(697,14): error TS2717: Subsequent property declarations must have the same type.  Property 'result' must be of type 'string | ArrayBuffer | null', but here has type 'string | ArrayBuffer'.
+node_modules/react-native/types_generated/Libraries/Animated/nodes/AnimatedProps.d.ts(19,3): error TS2411: Property 'style' of type 'Readonly<{ [$$Key$$: string]: true; }> | undefined' is not assignable to 'string' index type 'true | Readonly<{ [$$Key$$: string]: true; }>'.
+node_modules/react-native/types_generated/Libraries/Lists/VirtualizedList.d.ts(17,58): error TS2344: Type 'typeof VirtualizedList' does not satisfy the constraint 'ElementType<any, keyof IntrinsicElements>'.
+  Type 'typeof VirtualizedList' is not assignable to type 'ComponentClass<any, any>'.
+    Types of property 'getDerivedStateFromProps' are incompatible.
+      Type '(newProps: VirtualizedListProps, prevState: State) => State' is not assignable to type 'GetDerivedStateFromProps<any, any>'.
+        Types of parameters 'newProps' and 'nextProps' are incompatible.
+          Type 'Readonly<any>' is not assignable to type 'VirtualizedListProps'.
+            Type 'Readonly<any>' is missing the following properties from type 'Omit<RequiredVirtualizedListProps, keyof OptionalVirtualizedListProps>': getItem, getItemCount
+node_modules/react-native/types_generated/src/private/webapis/dom/nodes/ReactNativeDocument.d.ts(29,7): error TS2416: Property 'textContent' in type 'ReactNativeDocument' is not assignable to the same property in base type 'ReadOnlyNode'.
+  Type 'null' is not assignable to type 'string'.
+node_modules/tamagui/types/components/Select.d.ts(65,32): error TS2307: Cannot find module '@tamagui/focus-scope/types/types' or its corresponding type declarations.
+exit=2
+$ previous consumer source against 0.0.3 types
+exit=0
+$ deep import rejected by exports map
+ERR_PACKAGE_PATH_NOT_EXPORTED
+exit=1
+$ theme contract rejects missing roles
+            throw new TypeError(`Missing base role: ${role}`);
+exit=1
+$ React 18 peer rejected
+[ERR_PNPM_PEER_DEP_ISSUES] Unmet peer dependencies
+✕ unmet peer react
+  Installed: 18.3.1
+exit=1

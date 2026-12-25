@@ -18,6 +18,14 @@ product navigation, deployment or commercial logic. Consumers can select just
 the packages they need; no mandatory dependency on a product, browser renderer,
 desktop shell or native runtime.
 
+## Shared components and independent brands
+
+Start with [shared themes and product UI](docs/architecture/shared-themes-and-product-ui.md)
+to decide whether a change belongs in a product, a shared contract or a
+renderer adapter. The [private theme experiment](experiments/theme-contract/README.md)
+installs one packed artifact into two separate consumers. Each supplies its
+own brand and local component styles. The proposed API remains experimental.
+
 ## Related owners
 
 - [Agent Teams Frontend](https://github.com/agent-teams-ai/agent-teams-frontend):

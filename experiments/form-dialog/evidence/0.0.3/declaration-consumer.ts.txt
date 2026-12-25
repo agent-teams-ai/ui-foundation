@@ -1,0 +1,4 @@
+import { Dialog, TextField, type DialogProps, type TextFieldProps } from "ui-form-dialog-experiment";
+export const surface: [typeof Dialog, typeof TextField, DialogProps?, TextFieldProps?] = [Dialog, TextField];
+// @ts-expect-error unknown prop must be rejected by the public contract
+export const bad: TextFieldProps = { label: "l", value: "v", onChange: () => {}, variant: "x" };

@@ -1,0 +1,114 @@
+// Drives the touch consumer in Expo Go on an emulator. Usage: ADB=/path/adb SERIAL=emulator-5580 node android-native.ts
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+
+const adb = (...args: string[]) => execFileSync(process.env.ADB ?? 'adb', ['-s', process.env.SERIAL ?? 'emulator-5554', ...args], { encoding: 'utf8' });
+// Red, green and blue of one screen pixel; the raw capture is a short header followed by RGBA rows.
+function pixel(x: number, y: number): number[] {
+  const raw = execFileSync(process.env.ADB ?? 'adb', ['-s', process.env.SERIAL ?? 'emulator-5554', 'exec-out', 'screencap'], { maxBuffer: 1 << 28 });
+  const [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+  const offset = raw.length - 4 * width * height + 4 * (y * width + x);
+  return [...raw.subarray(offset, offset + 3)];
+}
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+interface Node { readonly type: string; readonly text: string; readonly label: string; readonly focused: boolean; readonly box: readonly number[] }
+
+function tree(): Node[] {
+  adb('shell', 'uiautomator', 'dump', '/sdcard/u.xml');
+  return [...adb('shell', 'cat', '/sdcard/u.xml').matchAll(/<node [^>]*>/g)].map(([xml]) => {
+    const get = (name: string) => new RegExp(` ${name}="([^"]*)"`).exec(xml)?.[1] ?? '';
+    return { type: get('class').split('.').at(-1)!, text: get('text'), label: get('content-desc'), focused: get('focused') === 'true', box: get('bounds').match(/\d+/g)!.map(Number) };
+  });
+}
+async function waitFor(what: string, match: (nodes: Node[]) => boolean): Promise<Node[]> {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const nodes = tree();
+    if (match(nodes)) return nodes;
+    await sleep(1000);
+  }
+  throw new Error(`timeout: ${what}; saw ${JSON.stringify(tree().map(node => node.text).filter(Boolean))}`);
+}
+const has = (text: string) => (nodes: Node[]) => nodes.some(node => node.text === text);
+const gone = (text: string) => (nodes: Node[]) => !nodes.some(node => node.text === text);
+function tap(node: Node, twice = false) {
+  const [x1, y1, x2, y2] = node.box as [number, number, number, number];
+  const command = `input tap ${(x1 + x2) >> 1} ${(y1 + y2) >> 1}`;
+  adb('shell', twice ? `${command} & ${command}; wait` : command);
+}
+const button = (nodes: Node[], text: string) => { const node = nodes.find(item => item.type === 'Button' && item.label === text) ?? nodes.find(item => item.text === text); assert.ok(node, `missing ${text}`); return node; };
+const input = (nodes: Node[]) => { const node = nodes.find(item => item.type === 'EditText'); assert.ok(node, 'missing input'); return node; };
+// The emulator keyboard can drop the first keystrokes, so typing is verified and retried.
+async function replace(value: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    tap(input(tree()));
+    await sleep(1500);
+    adb('shell', 'input', 'keyevent', 'KEYCODE_MOVE_END');
+    adb('shell', 'input', 'keyevent', ...Array<string>(input(tree()).text.length + 2).fill('KEYCODE_DEL'));
+    // The emulator may drop or capitalize the first keystrokes; throwaway characters absorb that.
+    if (value) {
+      adb('shell', 'input', 'text', `zz${value}`);
+      await sleep(500);
+      const extra = /^[zZ]*/.exec(input(tree()).text)![0].length;
+      if (extra) adb('shell', 'input', 'keyevent', 'KEYCODE_MOVE_HOME', ...Array<string>(extra).fill('KEYCODE_FORWARD_DEL'), 'KEYCODE_MOVE_END');
+    }
+    await sleep(500);
+    if (input(tree()).text === value) return;
+  }
+  throw new Error(`could not type ${JSON.stringify(value)}: ${input(tree()).text}`);
+}
+const result = (step: string) => console.log(JSON.stringify({ step, result: 'PASS' }));
+const dialogTitle = 'Edit record label';
+
+let nodes = await waitFor('home', has('Open editor'));
+const statusBar = Number(/statusBars.*?frame=\[\d+,\d+\]\[\d+,(\d+)\]/.exec(adb('shell', 'dumpsys', 'window'))?.[1] ?? 0);
+assert.ok(nodes.find(node => node.text === 'Touch review')!.box[1]! >= statusBar, 'content under the status bar');
+const density = Number(/(\d+)\s*$/.exec(adb('shell', 'wm', 'density').trim())![1]) / 160;
+tap(button(nodes, 'Open editor'));
+nodes = await waitFor('dialog', has(dialogTitle));
+for (const name of ['Cancel', 'Save']) assert.ok((button(nodes, name).box[3]! - button(nodes, name).box[1]!) / density >= 47.5, `${name} touch target`);
+result('layout: safe area and 48dp targets');
+
+await replace('');
+tap(button(tree(), 'Save'));
+nodes = await waitFor('validation', has('A value is required'));
+assert.ok(input(nodes).focused, 'field is focused after a validation error');
+assert.ok(has('0')(nodes), 'no operation for invalid input');
+const keyboardTop = Number(/type=ime[^\n]*?frame=\[\d+,(\d+)\]\[\d+,\d+\][^\n]*?visible=true/.exec(adb('shell', 'dumpsys', 'window'))?.[1] ?? 0);
+assert.ok(keyboardTop > 0, 'the software keyboard is shown');
+for (const node of [nodes.find(item => item.text === dialogTitle)!, button(nodes, 'Cancel'), button(nodes, 'Save')]) {
+  assert.ok(node.box[1]! >= statusBar && node.box[3]! <= keyboardTop, `outside the free area: ${node.text || node.label} ${node.box}`);
+}
+result('validation keeps the dialog and focuses the field');
+
+await replace('pending');
+nodes = tree();
+const [titleX, titleY] = nodes.find(node => node.text === dialogTitle)!.box as [number, number];
+const lightPanel = pixel(titleX, titleY); // the corner of the title box shows the panel behind the text
+tap(button(nodes, 'Switch theme'));
+await sleep(1500);
+const darkPanel = pixel(titleX, titleY);
+assert.ok(Math.min(...lightPanel) > 200 && Math.max(...darkPanel) < 100, `panel color ${lightPanel} then ${darkPanel}`);
+assert.equal(input(tree()).text, 'pending');
+result('theme switch recolors the panel and keeps the draft');
+
+await replace('reject');
+adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER');
+await waitFor('rejected save', has('Save failed. Try again.'));
+assert.equal(input(tree()).text, 'reject');
+result('keyboard submit and rejected save keep the draft');
+
+await replace('saved');
+tap(button(tree(), 'Save'), true);
+nodes = await waitFor('saved', gone(dialogTitle));
+assert.ok(has('saved')(nodes) && has('2')(nodes), 'exactly one command for a double tap');
+result('double tap produces one command');
+
+tap(button(nodes, 'Open editor'));
+await waitFor('dialog', has(dialogTitle));
+await replace('discarded');
+adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+await sleep(1000);
+if (has(dialogTitle)(tree())) adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); // first Back may only hide the keyboard
+nodes = await waitFor('closed by Back', gone(dialogTitle));
+assert.ok(has('saved')(nodes) && has('Open editor')(nodes), 'Back closes only the dialog and discards the draft');
+result('Android Back closes without saving');

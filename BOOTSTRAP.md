@@ -1,11 +1,12 @@
 # Repository bootstrap and documentation
 
-UI Foundation contains architecture and research documents and a private
-[Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment).
-The portable Docs Protocol setup below supports documentation authoring and
-validation; production UI packages have a separate admission route. The
-experiment's private same-release fixture is not a production package or an
-accepted public contract and does not establish production admission.
+UI Foundation contains architecture and research documents plus private
+experiments. The [Combobox study](docs/research/ui-foundation-plan.md#private-combobox-experiment)
+examines interactions. The [theme contract](experiments/theme-contract/README.md)
+examines independent branding and installed types. The
+[form dialog](experiments/form-dialog/README.md) qualifies one packed adapter in two consumers. Follow each experiment's
+own reproduction instructions. The root `pnpm check` validates documentation
+only. Production packages and public contracts require separate admission.
 
 ## Documentation: portable mode
 

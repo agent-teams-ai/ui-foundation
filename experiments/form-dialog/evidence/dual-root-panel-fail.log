@@ -1,0 +1,23 @@
+{"phase":"environment","hasFocus":true,"engine":"159.0.8154.112"}
+{"phase":"theme-and-focus","rootABefore":"rgb(16, 27, 41)","rootAAfter":"rgb(244, 248, 252)","rootB":"rgb(244, 248, 252)","portalBefore":{"content":"rgb(255, 255, 255)","field":"rgb(255, 255, 255)","text":"rgb(0, 0, 0)","probe":"rgb(16, 27, 41)","probeText":"rgb(237, 245, 255)"},"portalAfter":{"content":"rgb(255, 255, 255)","field":"rgb(255, 255, 255)","text":"rgb(0, 0, 0)","probe":"rgb(244, 248, 252)","probeText":"rgb(20, 37, 56)"}}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: dialog panel should use the owner dark theme
++ actual - expected
+
++ 'rgb(255, 255, 255)'
+- 'rgb(24, 40, 58)'
+        ^
+
+    at file://<work>/runner/dual-root-browser.ts:55:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'rgb(255, 255, 255)',
+  expected: 'rgb(24, 40, 58)',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.15.1

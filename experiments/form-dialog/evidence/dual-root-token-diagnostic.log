@@ -1,0 +1,3 @@
+{"phase":"environment","hasFocus":true,"engine":"159.0.8154.112"}
+{"phase":"theme-and-focus","rootABefore":"rgb(16, 27, 41)","rootAAfter":"rgb(244, 248, 252)","rootB":"rgb(244, 248, 252)","portalBefore":{"content":"rgb(255, 255, 255)","field":"rgb(255, 255, 255)","text":"rgb(0, 0, 0)","probe":"rgb(16, 27, 41)","probeText":"rgb(237, 245, 255)"},"portalAfter":{"content":"rgb(255, 255, 255)","field":"rgb(255, 255, 255)","text":"rgb(0, 0, 0)","probe":"rgb(244, 248, 252)","probeText":"rgb(20, 37, 56)"}}
+{"phase":"lifecycle","tabTrap":"PASS","focusAndSelectionOnThemeChange":"PASS","independentTheme":"PASS","staleCompletion":"PASS","unmountBothOrders":"PASS","pageErrors":[]}

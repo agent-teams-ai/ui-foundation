@@ -1,0 +1,2 @@
+{"consumer":"Compact editor","violations":[{"id":"color-contrast","impact":"serious","nodes":2},{"id":"region","impact":"moderate","nodes":3}]}
+{"consumer":"Touch review","violations":[{"id":"region","impact":"moderate","nodes":3}]}
