@@ -41,7 +41,7 @@ try {
     await dialog.waitFor({ state: 'hidden' });
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ consumer: spec.heading, surface: spec.surface, afterTheme: spec.next, panel: spec.panel, afterPanel: spec.nextPanel, draftAndFocus: 'PASS', pageErrors: errors }));
-    assertNoViolations();
+    await assertNoViolations();
     await page.close();
   }
 } finally { await browser.close(); }

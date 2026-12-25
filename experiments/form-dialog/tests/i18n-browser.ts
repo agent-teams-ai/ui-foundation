@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { chromium, firefox, webkit, type Locator } from 'playwright';
 import { guardCsp } from './csp-guard.ts';
 
+const executablePath = process.env.BROWSER_EXECUTABLE;
 const engine = { chromium, firefox, webkit }[process.env.ENGINE ?? 'chromium']!;
-const browser = await engine.launch({ headless: true });
+const browser = await engine.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
 const inside = (locator: Locator) => locator.evaluate(element => {
   const rect = element.getBoundingClientRect();
   return rect.left >= -0.5 && rect.top >= -0.5 && rect.right <= innerWidth + 0.5 && rect.bottom <= innerHeight + 0.5;
@@ -33,13 +34,15 @@ try {
         const button = dialog.getByRole('button', { name, exact: true });
         await button.evaluate(element => element.scrollIntoView({ block: 'nearest' }));
         reachable[name] = await inside(button);
+        await button.click({ trial: true }); // enabled and not covered
       }
       await field.evaluate(element => element.scrollIntoView({ block: 'nearest' }));
       reachable.field = await inside(field);
+      await field.click({ trial: true });
       const ok = Object.values(reachable).every(Boolean);
       if (!ok) process.exitCode = 1;
       console.log(JSON.stringify({ engine: process.env.ENGINE ?? 'chromium', port, profile: profile.name, reachable, result: ok ? 'PASS' : 'FAIL' }));
-      assertNoViolations();
+      await assertNoViolations();
       await context.close();
     }
   }

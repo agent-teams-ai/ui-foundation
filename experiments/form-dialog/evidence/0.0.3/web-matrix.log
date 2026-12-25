@@ -1,63 +1,63 @@
 [browser chromium] {"consumer":"Compact editor","engine":"chromium","version":"161.0.8219.4","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
 [browser chromium] {"consumer":"Touch review","engine":"chromium","version":"161.0.8219.4","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
-[browser firefox] {"consumer":"Compact editor","engine":"firefox","version":"162.0.1","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
-[browser firefox] {"consumer":"Touch review","engine":"firefox","version":"162.0.1","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
-[browser webkit] {"consumer":"Compact editor","engine":"webkit","version":"27.2","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
-[browser webkit] {"consumer":"Touch review","engine":"webkit","version":"27.2","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
 [axe-browser chromium] {"engine":"chromium","consumer":"Compact editor","phase":"initial","violations":[]}
 [axe-browser chromium] {"engine":"chromium","consumer":"Compact editor","phase":"switched-theme-validation-error","violations":[]}
 [axe-browser chromium] {"engine":"chromium","consumer":"Touch review","phase":"initial","violations":[]}
 [axe-browser chromium] {"engine":"chromium","consumer":"Touch review","phase":"switched-theme-validation-error","violations":[]}
-[axe-browser firefox] {"engine":"firefox","consumer":"Compact editor","phase":"initial","violations":[]}
-[axe-browser firefox] {"engine":"firefox","consumer":"Compact editor","phase":"switched-theme-validation-error","violations":[]}
-[axe-browser firefox] {"engine":"firefox","consumer":"Touch review","phase":"initial","violations":[]}
-[axe-browser firefox] {"engine":"firefox","consumer":"Touch review","phase":"switched-theme-validation-error","violations":[]}
-[axe-browser webkit] {"engine":"webkit","consumer":"Compact editor","phase":"initial","violations":[]}
-[axe-browser webkit] {"engine":"webkit","consumer":"Compact editor","phase":"switched-theme-validation-error","violations":[]}
-[axe-browser webkit] {"engine":"webkit","consumer":"Touch review","phase":"initial","violations":[]}
-[axe-browser webkit] {"engine":"webkit","consumer":"Touch review","phase":"switched-theme-validation-error","violations":[]}
-[two-host-theme chromium] {"consumer":"Compact editor","surface":"rgb(16, 27, 41)","afterTheme":"rgb(244, 248, 252)","panel":"rgb(24, 40, 58)","afterPanel":"rgb(255, 255, 255)","draftAndFocus":"PASS","pageErrors":[]}
-[two-host-theme chromium] {"consumer":"Touch review","surface":"rgb(241, 248, 242)","afterTheme":"rgb(16, 36, 26)","panel":"rgb(255, 255, 255)","afterPanel":"rgb(24, 52, 38)","draftAndFocus":"PASS","pageErrors":[]}
-[two-host-theme firefox] {"consumer":"Compact editor","surface":"rgb(16, 27, 41)","afterTheme":"rgb(244, 248, 252)","panel":"rgb(24, 40, 58)","afterPanel":"rgb(255, 255, 255)","draftAndFocus":"PASS","pageErrors":[]}
-[two-host-theme firefox] {"consumer":"Touch review","surface":"rgb(241, 248, 242)","afterTheme":"rgb(16, 36, 26)","panel":"rgb(255, 255, 255)","afterPanel":"rgb(24, 52, 38)","draftAndFocus":"PASS","pageErrors":[]}
-[two-host-theme webkit] {"consumer":"Compact editor","surface":"rgb(16, 27, 41)","afterTheme":"rgb(244, 248, 252)","panel":"rgb(24, 40, 58)","afterPanel":"rgb(255, 255, 255)","draftAndFocus":"PASS","pageErrors":[]}
-[two-host-theme webkit] {"consumer":"Touch review","surface":"rgb(241, 248, 242)","afterTheme":"rgb(16, 36, 26)","panel":"rgb(255, 255, 255)","afterPanel":"rgb(24, 52, 38)","draftAndFocus":"PASS","pageErrors":[]}
 [cycles-browser chromium] {"engine":"chromium","port":18900,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
 [cycles-browser chromium] {"engine":"chromium","port":18900,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
 [cycles-browser chromium] {"engine":"chromium","port":18901,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
 [cycles-browser chromium] {"engine":"chromium","port":18901,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
-[cycles-browser firefox] {"engine":"firefox","port":18900,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
-[cycles-browser firefox] {"engine":"firefox","port":18900,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
-[cycles-browser firefox] {"engine":"firefox","port":18901,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
-[cycles-browser firefox] {"engine":"firefox","port":18901,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
-[cycles-browser webkit] {"engine":"webkit","port":18900,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
-[cycles-browser webkit] {"engine":"webkit","port":18900,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
-[cycles-browser webkit] {"engine":"webkit","port":18901,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
-[cycles-browser webkit] {"engine":"webkit","port":18901,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
+[two-host-theme chromium] {"consumer":"Compact editor","surface":"rgb(16, 27, 41)","afterTheme":"rgb(244, 248, 252)","panel":"rgb(24, 40, 58)","afterPanel":"rgb(255, 255, 255)","draftAndFocus":"PASS","pageErrors":[]}
+[two-host-theme chromium] {"consumer":"Touch review","surface":"rgb(241, 248, 242)","afterTheme":"rgb(16, 36, 26)","panel":"rgb(255, 255, 255)","afterPanel":"rgb(24, 52, 38)","draftAndFocus":"PASS","pageErrors":[]}
 [i18n-browser chromium] {"engine":"chromium","port":18900,"profile":"rtl-320","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser chromium] {"engine":"chromium","port":18900,"profile":"zoom-200-of-1280x800","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser chromium] {"engine":"chromium","port":18900,"profile":"zoom-400-reflow","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser chromium] {"engine":"chromium","port":18901,"profile":"rtl-320","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser chromium] {"engine":"chromium","port":18901,"profile":"zoom-200-of-1280x800","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser chromium] {"engine":"chromium","port":18901,"profile":"zoom-400-reflow","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
+[dual-root-browser chromium] {"phase":"environment","hasFocus":true,"engine":"161.0.8219.4"}
+[dual-root-browser chromium] {"phase":"theme-and-focus","rootABefore":"rgb(16, 27, 41)","rootAAfter":"rgb(244, 248, 252)","rootB":"rgb(244, 248, 252)","portalBefore":{"content":"rgb(24, 40, 58)","field":"rgb(16, 27, 41)","text":"rgb(237, 245, 255)","probe":"rgb(16, 27, 41)","probeText":"rgb(237, 245, 255)"},"portalAfter":{"content":"rgb(255, 255, 255)","field":"rgb(244, 248, 252)","text":"rgb(20, 37, 56)","probe":"rgb(244, 248, 252)","probeText":"rgb(20, 37, 56)"}}
+[dual-root-browser chromium] {"phase":"lifecycle","tabTrap":"PASS","focusAndSelectionOnThemeChange":"PASS","independentTheme":"PASS","remountDuringPendingSave":"PASS","unmountBothOrders":"PASS","pageErrors":[]}
+[browser firefox] {"consumer":"Compact editor","engine":"firefox","version":"162.0.1","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[browser firefox] {"consumer":"Touch review","engine":"firefox","version":"162.0.1","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[axe-browser firefox] {"engine":"firefox","consumer":"Compact editor","phase":"initial","violations":[]}
+[axe-browser firefox] {"engine":"firefox","consumer":"Compact editor","phase":"switched-theme-validation-error","violations":[]}
+[axe-browser firefox] {"engine":"firefox","consumer":"Touch review","phase":"initial","violations":[]}
+[axe-browser firefox] {"engine":"firefox","consumer":"Touch review","phase":"switched-theme-validation-error","violations":[]}
+[cycles-browser firefox] {"engine":"firefox","port":18900,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
+[cycles-browser firefox] {"engine":"firefox","port":18900,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
+[cycles-browser firefox] {"engine":"firefox","port":18901,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
+[cycles-browser firefox] {"engine":"firefox","port":18901,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
+[two-host-theme firefox] {"consumer":"Compact editor","surface":"rgb(16, 27, 41)","afterTheme":"rgb(244, 248, 252)","panel":"rgb(24, 40, 58)","afterPanel":"rgb(255, 255, 255)","draftAndFocus":"PASS","pageErrors":[]}
+[two-host-theme firefox] {"consumer":"Touch review","surface":"rgb(241, 248, 242)","afterTheme":"rgb(16, 36, 26)","panel":"rgb(255, 255, 255)","afterPanel":"rgb(24, 52, 38)","draftAndFocus":"PASS","pageErrors":[]}
 [i18n-browser firefox] {"engine":"firefox","port":18900,"profile":"rtl-320","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser firefox] {"engine":"firefox","port":18900,"profile":"zoom-200-of-1280x800","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser firefox] {"engine":"firefox","port":18900,"profile":"zoom-400-reflow","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser firefox] {"engine":"firefox","port":18901,"profile":"rtl-320","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser firefox] {"engine":"firefox","port":18901,"profile":"zoom-200-of-1280x800","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser firefox] {"engine":"firefox","port":18901,"profile":"zoom-400-reflow","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
+[dual-root-browser firefox] {"phase":"environment","hasFocus":true,"engine":"162.0.1"}
+[dual-root-browser firefox] {"phase":"theme-and-focus","rootABefore":"rgb(16, 27, 41)","rootAAfter":"rgb(244, 248, 252)","rootB":"rgb(244, 248, 252)","portalBefore":{"content":"rgb(24, 40, 58)","field":"rgb(16, 27, 41)","text":"rgb(237, 245, 255)","probe":"rgb(16, 27, 41)","probeText":"rgb(237, 245, 255)"},"portalAfter":{"content":"rgb(255, 255, 255)","field":"rgb(244, 248, 252)","text":"rgb(20, 37, 56)","probe":"rgb(244, 248, 252)","probeText":"rgb(20, 37, 56)"}}
+[dual-root-browser firefox] {"phase":"lifecycle","tabTrap":"PASS","focusAndSelectionOnThemeChange":"PASS","independentTheme":"PASS","remountDuringPendingSave":"PASS","unmountBothOrders":"PASS","pageErrors":[]}
+[browser webkit] {"consumer":"Compact editor","engine":"webkit","version":"27.2","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[browser webkit] {"consumer":"Touch review","engine":"webkit","version":"27.2","strictCsp":"PASS","imeGuard":"PASS","enterSubmit":"PASS","validation":"PASS","themePreservesDraft":"PASS","failedSave":"PASS","successAndSingleFlight":"PASS","escapeFocus":"PASS","pageErrors":[]}
+[axe-browser webkit] {"engine":"webkit","consumer":"Compact editor","phase":"initial","violations":[]}
+[axe-browser webkit] {"engine":"webkit","consumer":"Compact editor","phase":"switched-theme-validation-error","violations":[]}
+[axe-browser webkit] {"engine":"webkit","consumer":"Touch review","phase":"initial","violations":[]}
+[axe-browser webkit] {"engine":"webkit","consumer":"Touch review","phase":"switched-theme-validation-error","violations":[]}
+[cycles-browser webkit] {"engine":"webkit","port":18900,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
+[cycles-browser webkit] {"engine":"webkit","port":18900,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
+[cycles-browser webkit] {"engine":"webkit","port":18901,"reducedMotion":"no-preference","cycles":20,"result":"PASS"}
+[cycles-browser webkit] {"engine":"webkit","port":18901,"reducedMotion":"reduce","cycles":20,"result":"PASS"}
+[two-host-theme webkit] {"consumer":"Compact editor","surface":"rgb(16, 27, 41)","afterTheme":"rgb(244, 248, 252)","panel":"rgb(24, 40, 58)","afterPanel":"rgb(255, 255, 255)","draftAndFocus":"PASS","pageErrors":[]}
+[two-host-theme webkit] {"consumer":"Touch review","surface":"rgb(241, 248, 242)","afterTheme":"rgb(16, 36, 26)","panel":"rgb(255, 255, 255)","afterPanel":"rgb(24, 52, 38)","draftAndFocus":"PASS","pageErrors":[]}
 [i18n-browser webkit] {"engine":"webkit","port":18900,"profile":"rtl-320","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser webkit] {"engine":"webkit","port":18900,"profile":"zoom-200-of-1280x800","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser webkit] {"engine":"webkit","port":18900,"profile":"zoom-400-reflow","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser webkit] {"engine":"webkit","port":18901,"profile":"rtl-320","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser webkit] {"engine":"webkit","port":18901,"profile":"zoom-200-of-1280x800","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
 [i18n-browser webkit] {"engine":"webkit","port":18901,"profile":"zoom-400-reflow","reachable":{"Cancel":true,"Save":true,"field":true},"result":"PASS"}
-[dual-root-browser chromium] {"phase":"environment","hasFocus":true,"engine":"161.0.8219.4"}
-[dual-root-browser chromium] {"phase":"theme-and-focus","rootABefore":"rgb(16, 27, 41)","rootAAfter":"rgb(244, 248, 252)","rootB":"rgb(244, 248, 252)","portalBefore":{"content":"rgb(24, 40, 58)","field":"rgb(16, 27, 41)","text":"rgb(237, 245, 255)","probe":"rgb(16, 27, 41)","probeText":"rgb(237, 245, 255)"},"portalAfter":{"content":"rgb(255, 255, 255)","field":"rgb(244, 248, 252)","text":"rgb(20, 37, 56)","probe":"rgb(244, 248, 252)","probeText":"rgb(20, 37, 56)"}}
-[dual-root-browser chromium] {"phase":"lifecycle","tabTrap":"PASS","focusAndSelectionOnThemeChange":"PASS","independentTheme":"PASS","staleCompletion":"PASS","unmountBothOrders":"PASS","pageErrors":[]}
-[dual-root-browser firefox] {"phase":"environment","hasFocus":true,"engine":"162.0.1"}
-[dual-root-browser firefox] {"phase":"theme-and-focus","rootABefore":"rgb(16, 27, 41)","rootAAfter":"rgb(244, 248, 252)","rootB":"rgb(244, 248, 252)","portalBefore":{"content":"rgb(24, 40, 58)","field":"rgb(16, 27, 41)","text":"rgb(237, 245, 255)","probe":"rgb(16, 27, 41)","probeText":"rgb(237, 245, 255)"},"portalAfter":{"content":"rgb(255, 255, 255)","field":"rgb(244, 248, 252)","text":"rgb(20, 37, 56)","probe":"rgb(244, 248, 252)","probeText":"rgb(20, 37, 56)"}}
-[dual-root-browser firefox] {"phase":"lifecycle","tabTrap":"PASS","focusAndSelectionOnThemeChange":"PASS","independentTheme":"PASS","staleCompletion":"PASS","unmountBothOrders":"PASS","pageErrors":[]}
 [dual-root-browser webkit] {"phase":"environment","hasFocus":true,"engine":"27.2"}
 [dual-root-browser webkit] {"phase":"theme-and-focus","rootABefore":"rgb(16, 27, 41)","rootAAfter":"rgb(244, 248, 252)","rootB":"rgb(244, 248, 252)","portalBefore":{"content":"rgb(24, 40, 58)","field":"rgb(16, 27, 41)","text":"rgb(237, 245, 255)","probe":"rgb(16, 27, 41)","probeText":"rgb(237, 245, 255)"},"portalAfter":{"content":"rgb(255, 255, 255)","field":"rgb(244, 248, 252)","text":"rgb(20, 37, 56)","probe":"rgb(244, 248, 252)","probeText":"rgb(20, 37, 56)"}}
-[dual-root-browser webkit] {"phase":"lifecycle","tabTrap":"PASS","focusAndSelectionOnThemeChange":"PASS","independentTheme":"PASS","staleCompletion":"PASS","unmountBothOrders":"PASS","pageErrors":[]}
+[dual-root-browser webkit] {"phase":"lifecycle","tabTrap":"PASS","focusAndSelectionOnThemeChange":"PASS","independentTheme":"PASS","remountDuringPendingSave":"PASS","unmountBothOrders":"PASS","pageErrors":[]}

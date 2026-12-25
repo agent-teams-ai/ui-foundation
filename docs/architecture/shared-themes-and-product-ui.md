@@ -49,7 +49,9 @@ responsibilities. Registry names remain open.
 
 Keep one directory per component. Start with `Button.tsx` and a colocated
 test. Add `.web.tsx` and `.native.tsx` behind a common entry for a real
-behavioral difference. Group components by release and dependency needs.
+behavioral difference. Metro resolves these suffixes itself; a Vite Host must
+list `.web.tsx` before `.tsx` in `resolve.extensions`, or it silently bundles
+the base file. Group components by release and dependency needs.
 Avoid a package per widget or a barrel that pulls a DOM renderer into Metro.
 Keep React and provider identity under the consuming Host. Check a single
 compatible React instance and the actual JS graph with each selected bundler.

@@ -3,4 +3,4 @@ dist/
 .expo/
 adapter.tgz
 theme.tgz
-public/tamagui.css
+**/public/tamagui.css

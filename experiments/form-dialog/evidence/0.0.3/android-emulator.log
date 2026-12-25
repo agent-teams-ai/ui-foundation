@@ -1,6 +1,6 @@
 {"step":"layout: safe area and 48dp targets","result":"PASS"}
 {"step":"validation keeps the dialog and focuses the field","result":"PASS"}
-{"step":"theme switch keeps the draft","result":"PASS"}
+{"step":"theme switch recolors the panel and keeps the draft","result":"PASS"}
 {"step":"keyboard submit and rejected save keep the draft","result":"PASS"}
 {"step":"double tap produces one command","result":"PASS"}
 {"step":"Android Back closes without saving","result":"PASS"}

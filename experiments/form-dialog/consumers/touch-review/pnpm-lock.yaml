@@ -2856,7 +2856,7 @@ packages:
     hasBin: true
 
   ui-form-dialog-experiment@file:adapter.tgz:
-    resolution: {integrity: sha512-4A+TvppzjWYsONX9lsBitAjdj98UNTxhu0PlKweawHnNNewbDgU/Klg45zKWIvjM/aRyLmea86849RHzc3o2wg==, tarball: file:adapter.tgz}
+    resolution: {integrity: sha512-tibLLpC+qZriMHw+NuAn6zHNHyrWslvXUpKpxdLeF4i89dEQNVtac0GprG9PHcQi1r3z/FeRNm8TSFEwe4C2FQ==, tarball: file:adapter.tgz}
     version: 0.0.3
     peerDependencies:
       react: 19.3.0

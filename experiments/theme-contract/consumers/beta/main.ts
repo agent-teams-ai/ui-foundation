@@ -16,6 +16,7 @@ if (
   theme.accent !== "#17643d" ||
   theme.border !== "#112233" ||
   brand.border !== "#cbded0" ||
+  component.outline !== "#112233" ||
   component.corner !== 5 ||
   !Object.isFrozen(theme)
 ) {

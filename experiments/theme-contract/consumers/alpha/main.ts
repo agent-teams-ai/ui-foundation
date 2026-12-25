@@ -19,6 +19,7 @@ const component = Object.freeze({ background: theme.accent, inset: 12 });
 if (
   theme.accent !== "#123456" ||
   brand.accent !== "#0754a5" ||
+  component.background !== "#123456" ||
   component.inset !== 12 ||
   !Object.isFrozen(theme)
 ) {

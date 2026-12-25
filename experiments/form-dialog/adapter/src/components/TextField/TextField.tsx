@@ -24,6 +24,7 @@ interface WebKeyEvent {
   readonly keyCode?: number;
   readonly repeat?: boolean;
   readonly nativeEvent?: { readonly isComposing?: boolean };
+  readonly preventDefault: () => void;
 }
 
 // The web Input submits on any Enter: a held key, or the one that confirms an IME candidate.
@@ -33,7 +34,9 @@ function submitProps(onSubmit: (() => void) | undefined) {
   if (!isWeb) return { onSubmitEditing: () => onSubmit() };
   return {
     onKeyDown: (event: WebKeyEvent) => {
-      if (event.key === "Enter" && !event.repeat && !event.nativeEvent?.isComposing && event.keyCode !== 229) onSubmit();
+      if (event.key !== "Enter" || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      event.preventDefault(); // a surrounding form must not submit as well
+      if (!event.repeat) onSubmit();
     },
   };
 }

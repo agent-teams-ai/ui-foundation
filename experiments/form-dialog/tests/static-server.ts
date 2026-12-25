@@ -20,7 +20,8 @@ if (hashes && !/^(?:\s*'sha256-[A-Za-z0-9+/]{43}='\s*)+$/.test(hashes)) throw ne
 const policy = `default-src 'self'; script-src 'self'; style-src 'self' ${hashes}; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`;
 const server = createServer(async (request, response) => {
   if (process.env.SPIKE_STRICT === '1') response.setHeader('Content-Security-Policy', policy);
-  const pathname = new URL(request.url ?? '/', 'http://127.0.0.1').pathname;
+  let pathname: string;
+  try { pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://127.0.0.1').pathname); } catch { response.writeHead(400).end(); return; }
   if (prefix && pathname !== prefix && !pathname.startsWith(`${prefix}/`)) { response.writeHead(404).end(); return; }
   const path = prefix ? pathname.slice(prefix.length) || '/' : pathname;
   const asset = extname(path) !== '';

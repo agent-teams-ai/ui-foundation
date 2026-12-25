@@ -24,7 +24,7 @@ try {
   await rootA.getByText('Compact A').waitFor();
   await rootB.getByText('Compact B').waitFor();
   const surfaceA = rootA.locator('[role="main"]');
-  const surfaceB = rootB.locator('[role="main"]');
+  const surfaceB = rootB.locator('[role="region"]');
   console.log(JSON.stringify({ phase: 'environment', hasFocus: await page.evaluate(() => document.hasFocus()), engine: await browser.version() }));
   const aBefore = await color(surfaceA, 'backgroundColor');
   const bBefore = await color(surfaceB, 'backgroundColor');
@@ -74,7 +74,7 @@ try {
   await dialog.waitFor({ state: 'hidden' });
   await page.locator('#mount-a').click();
   await rootA.getByText('Compact A').waitFor();
-  await page.waitForTimeout(500); // The synthetic save settles after 250 ms; observe a new mount afterward.
+  await page.waitForTimeout(500); // The synthetic save settles after 250 ms; the new mount must stay usable and untouched.
   assert.equal(await rootA.getByTestId('saved-value').innerText(), 'Initial value');
   await rootB.getByRole('button', { name: 'Open editor' }).click();
   await dialog.waitFor();
@@ -82,16 +82,17 @@ try {
   await dialog.waitFor({ state: 'hidden' });
   await rootA.getByRole('button', { name: 'Open editor' }).click();
   await dialog.waitFor();
+  // The reverse order: B is present while A goes away with its dialog open, and B still works.
+  await page.locator('#mount-b').evaluate((element: HTMLElement) => element.click());
+  await rootB.getByText('Compact B').waitFor();
   await page.locator('#remove-a').evaluate((element: HTMLElement) => element.click());
   await dialog.waitFor({ state: 'hidden' });
-  await page.locator('#mount-b').click();
-  await rootB.getByText('Compact B').waitFor();
   await rootB.getByRole('button', { name: 'Open editor' }).click();
   await dialog.waitFor();
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'hidden' });
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({ phase: 'lifecycle', tabTrap: 'PASS', focusAndSelectionOnThemeChange: 'PASS', independentTheme: 'PASS', staleCompletion: 'PASS', unmountBothOrders: 'PASS', pageErrors: errors }));
-  assertNoViolations();
+  console.log(JSON.stringify({ phase: 'lifecycle', tabTrap: 'PASS', focusAndSelectionOnThemeChange: 'PASS', independentTheme: 'PASS', remountDuringPendingSave: 'PASS', unmountBothOrders: 'PASS', pageErrors: errors }));
+  await assertNoViolations();
   await page.close();
 } finally { await browser.close(); }

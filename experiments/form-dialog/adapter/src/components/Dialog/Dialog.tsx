@@ -13,7 +13,8 @@ const MIN_PANEL_HEIGHT = 120;
 
 function nativeMaxHeight(available: number): number {
   const gutter = available < LOW_WINDOW ? LOW_GUTTER : NATIVE_GUTTER;
-  return Math.max(available - 2 * gutter, MIN_PANEL_HEIGHT);
+  // The minimum never pushes the panel past the free area.
+  return Math.max(0, Math.min(available, Math.max(available - 2 * gutter, MIN_PANEL_HEIGHT)));
 }
 
 /** The host owns open state, the operation and its decision to accept a close request. */

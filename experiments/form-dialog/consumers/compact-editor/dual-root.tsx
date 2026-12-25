@@ -8,7 +8,7 @@ function mount(id: "a" | "b") {
   if (!node) throw new Error(`missing root ${id}`);
   const root = createRoot(node);
   roots.set(id, root);
-  root.render(<Sample heading={`Compact ${id.toUpperCase()}`} initialTheme={id === "a" ? "fixtureDark" : "fixtureLight"} />);
+  root.render(<Sample heading={`Compact ${id.toUpperCase()}`} initialTheme={id === "a" ? "fixtureDark" : "fixtureLight"} landmark={id === "a" ? "main" : "region"} />);
 }
 for (const id of ["a", "b"] as const) {
   document.getElementById(`remove-${id}`)?.addEventListener("click", () => { roots.get(id)?.unmount(); roots.delete(id); });

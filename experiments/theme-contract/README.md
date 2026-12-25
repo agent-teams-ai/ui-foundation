@@ -1,6 +1,6 @@
 # Private theme contract experiment
 
-This private experiment defines nine neutral readonly color roles. The canonical role tuple also defines the TypeScript type. A complete valid base and optional bounded overrides produce a fresh frozen flat value. Validation rejects missing or inherited base properties, invalid values, unknown keys and symbol keys. Each color uses opaque six-digit sRGB hex. Consumers own their brand data and component styles. The template owns generation and DTCG handling. Its generated colors serve as examples.
+This private experiment defines nine neutral readonly color roles. The canonical role tuple also defines the TypeScript type. A complete valid base and optional bounded overrides produce a fresh frozen flat value. Validation rejects missing or inherited base properties, invalid values, unknown keys and symbol keys. Each color uses opaque six-digit sRGB hex. Consumers own their brand data, component styles and DTCG generation. The fixtures supply the example colors.
 
 This helper has no renderer, product policy or updater. A host can replace a compatible value. Live replacement, renderer integration and accessibility require separate qualification. Consumers must check final palette contrast, pairing semantics and focus visibility after overrides. A structurally valid override can produce unreadable colors.
 

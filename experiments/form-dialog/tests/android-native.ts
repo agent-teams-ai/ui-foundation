@@ -3,6 +3,13 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 
 const adb = (...args: string[]) => execFileSync(process.env.ADB ?? 'adb', ['-s', process.env.SERIAL ?? 'emulator-5554', ...args], { encoding: 'utf8' });
+// Red, green and blue of one screen pixel; the raw capture is a short header followed by RGBA rows.
+function pixel(x: number, y: number): number[] {
+  const raw = execFileSync(process.env.ADB ?? 'adb', ['-s', process.env.SERIAL ?? 'emulator-5554', 'exec-out', 'screencap'], { maxBuffer: 1 << 28 });
+  const [width, height] = [raw.readUInt32LE(0), raw.readUInt32LE(4)];
+  const offset = raw.length - 4 * width * height + 4 * (y * width + x);
+  return [...raw.subarray(offset, offset + 3)];
+}
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 interface Node { readonly type: string; readonly text: string; readonly label: string; readonly focused: boolean; readonly box: readonly number[] }
 
@@ -74,10 +81,15 @@ for (const node of [nodes.find(item => item.text === dialogTitle)!, button(nodes
 result('validation keeps the dialog and focuses the field');
 
 await replace('pending');
-tap(button(tree(), 'Switch theme'));
+nodes = tree();
+const [titleX, titleY] = nodes.find(node => node.text === dialogTitle)!.box as [number, number];
+const lightPanel = pixel(titleX, titleY); // the corner of the title box shows the panel behind the text
+tap(button(nodes, 'Switch theme'));
 await sleep(1500);
+const darkPanel = pixel(titleX, titleY);
+assert.ok(Math.min(...lightPanel) > 200 && Math.max(...darkPanel) < 100, `panel color ${lightPanel} then ${darkPanel}`);
 assert.equal(input(tree()).text, 'pending');
-result('theme switch keeps the draft');
+result('theme switch recolors the panel and keeps the draft');
 
 await replace('reject');
 adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER');

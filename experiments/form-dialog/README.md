@@ -4,7 +4,7 @@ This is a bounded experiment, not a release or a wallet. The theme contract and 
 
 ## Current candidate 0.0.3
 
-Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [archive](fixtures/adapter-0.0.3.tgz), SHA-256 `059d5aaf58b569bdcfea0a0e8fe169b0b6cbdc67aaaef7a9ad98b1ef137bcdff`. Sections below "History" describe the earlier 0.0.0 to 0.0.2 candidates.
+Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [archive](fixtures/adapter-0.0.3.tgz), SHA-256 `53b0682a44f1cdbcd09bc431ea6cfc345ec458d70ebfcb6b24fd3d3757f53d3c`. The shared `theme.tgz` predates the single-read validation now in the theme source; the two return the same result for plain objects. Sections below "History" describe the earlier 0.0.0 to 0.0.2 candidates.
 
 Changes: `TextField` gained `onSubmit` (guarded against IME confirmation) and a `focus()` handle; `Dialog` scrolls on short viewports, stays above the native keyboard and turns Android Back into a close request; `ui-form-dialog-experiment/theme` derives the Tamagui theme keys from semantic roles without loading UI code.
 
@@ -21,11 +21,13 @@ Host duty for a strict `style-src`: pass `disableInjectCSS` to `TamaguiProvider`
 
 Output of the package checks in the last three rows is in [package-checks.log](evidence/0.0.3/package-checks.log).
 
-Not covered: a real IME (the guard is tested with synthetic events), iOS interaction, Back during a pending save and with nested dialogs, landscape and other low native windows, physical devices, VoiceOver, TalkBack, NVDA, Electron for this adapter, native release builds, SSR with a per-request nonce.
+Not covered: Android 10 and older (React Native sends no keyboard events there under `adjustResize` or `adjustNothing`, so the panel would not move above the keyboard), a real IME (the guard is tested with synthetic events), iOS interaction, Back during a pending save and with nested dialogs, landscape and other low native windows, physical devices, VoiceOver, TalkBack, NVDA, Electron for this adapter, native release builds, SSR with a per-request nonce.
 
-To reproduce: copy `adapter`, each consumer and `tests` to separate directories, place the archives as `adapter.tgz` and `theme.tgz` in each consumer, `pnpm install --frozen-lockfile --ignore-scripts`. Build compact-editor with `pnpm build`; in touch-review run `node generate-css.ts`, then `expo export --platform web --output-dir dist`. `tests/run.sh <dir with compact/ and touch/> 1 node browser.ts` serves both under the strict header and runs a probe (also `dual-root-browser.ts`); `ENGINE` selects the browser.
+To reproduce: copy `adapter`, each consumer and `tests` to separate directories, place the archives as `adapter.tgz` and `theme.tgz` in each consumer, `pnpm install --frozen-lockfile --ignore-scripts`. Build compact-editor with `pnpm build`; in touch-review run `node generate-css.ts`, then `expo export --platform web --output-dir dist`. `<tests copy>/run.sh <dir with compact/ and touch/> 1 node browser.ts` works from any directory, serves both under the strict header and runs a probe (also `dual-root-browser.ts`); `ENGINE` selects the browser. For the declaration check, copy [declaration-consumer.ts.txt](evidence/0.0.3/declaration-consumer.ts.txt) into an installed consumer as `declaration-consumer.ts` and run `tsc --noEmit --ignoreConfig --strict --skipLibCheck false --module nodenext --types react declaration-consumer.ts`.
 
 ## History
+
+The commands in this part are records. `consumers/` has since moved to 0.0.3 and no longer builds against the 0.0.0 to 0.0.2 archives; the older consumer sources are not kept here, so those runs cannot be repeated from this repository alone.
 
 ## Evidence and limits
 

@@ -30,7 +30,7 @@ try {
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
     await dialog.getByText('A value is required').waitFor();
     await scan(page, spec.heading, 'switched-theme-validation-error');
-    assertNoViolations();
+    await assertNoViolations();
     await context.close();
   }
 } finally { await browser.close(); }

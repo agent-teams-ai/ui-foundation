@@ -34,14 +34,14 @@ try {
     assert.deepEqual(await field.evaluate(element => element.getAttributeNames().filter(name => name.startsWith('accessibility'))), []);
     // Enter that only confirms an IME candidate must not submit (229 is Safari's late keydown).
     await field.fill('composing');
-    await field.evaluate(element => {
-      element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, isComposing: true }));
-      const late = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
+    const defaultKept = await field.evaluate(element => {
+      const enter = (init: KeyboardEventInit) => new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init });
+      const late = enter({});
       Object.defineProperty(late, 'keyCode', { value: 229 });
-      element.dispatchEvent(late);
-      // A held key auto-repeats; only the first press may submit.
-      element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, repeat: true }));
+      // A held key auto-repeats; only the first press may submit. It must not submit a surrounding form either.
+      return [enter({ isComposing: true }), late, enter({ repeat: true })].map(event => element.dispatchEvent(event));
     });
+    assert.deepEqual(defaultKept, [true, true, false]);
     assert.equal(await page.getByTestId('attempts').innerText(), '0');
     // A repeated validation failure returns focus to the field again.
     await field.fill('');
@@ -76,7 +76,7 @@ try {
     assert.equal(await opener.evaluate(element => document.activeElement === element), true);
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ consumer: spec.heading, engine: process.env.ENGINE ?? 'chromium', version: browser.version(), strictCsp: 'PASS', imeGuard: 'PASS', enterSubmit: 'PASS', validation: 'PASS', themePreservesDraft: 'PASS', failedSave: 'PASS', successAndSingleFlight: 'PASS', escapeFocus: 'PASS', pageErrors: errors }));
-    assertNoViolations();
+    await assertNoViolations();
     await page.close();
   }
 } finally {
