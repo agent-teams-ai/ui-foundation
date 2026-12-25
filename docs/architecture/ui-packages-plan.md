@@ -19,8 +19,9 @@ The decisions are in [ADR-0001](../decisions/0001-tamagui-as-the-single-ui-base.
 [ADR-0002](../decisions/0002-ui-packages-layers-and-plugin-boundary.md) and
 [ADR-0003](../decisions/0003-local-admission-for-0-x-packages.md).
 
-**Done:** stage 1 and the part of stage 0 that belongs to this repository. Stage 2
-is implemented and waits for review; the
+**Done:** the part of stage 0 that belongs to this repository, `electron-shell`,
+which is on npm, and stages 1 and 2. Stage 3 is done except for the screenshots.
+Neither UI package is published. The
 [adoption record](../../packages/ui-tamagui/README.md#adoption-record) says what was
 checked.
 
@@ -28,9 +29,9 @@ checked.
 
 - Agent Teams Frontend: `docs/research/cross-platform-headless-architecture.md`
   still prefers React DOM with Zag or Ark for web and desktop.
-- Organization Renovate preset: add two groups, `ui-theme` with `ui-tamagui`, and
-  Expo, React, React Native and Tamagui within the tested line. Otherwise React
-  Native 0.89 arrives as a separate update and breaks the installation.
+- Organization Renovate preset: two groups, `ui-theme` with `ui-tamagui`, and Expo,
+  React, React Native and Tamagui. Otherwise React Native 0.89 arrives as a separate
+  update and breaks the installation.
 - Frontend template: `expo` 58.1.4 to 58.1.5 and `expo-router` 58.1.1 to 58.1.2,
   with its CI passing.
 
@@ -50,7 +51,7 @@ through `exports`.
 
 | Component | Props |
 | --- | --- |
-| `TextField` | `label`, `value`, `onChange`, `hint`, `error`, `placeholder`, `disabled`, `readOnly`, `onSubmit`, `size`, `testID`, `ref.focus()` |
+| `TextField` | `label`, `value`, `onChange`, `hint`, `error`, `placeholder`, `type`, `autoComplete`, `maxLength`, `disabled`, `readOnly`, `onSubmit`, `onBlur`, `size`, `testID`, `ref.focus()` |
 | `Button` | `label`, `onPress`, `icon`, `iconOnly`, `tone`, `size`, `pending`, `disabled`, `testID` |
 | `Dialog` | `open`, `onOpenChange`, `trigger` (optional), `title`, `description`, `children`, `actions` |
 
@@ -58,6 +59,9 @@ through `exports`.
   least 48. The host config cannot change it.
 - **`TextField`:** a product sets `readOnly` while saving, because `disabled`
   loses focus. `onSubmit` ignores Enter that confirms IME input or is held down.
+  The outline uses `controlBorder`, because `border` is too light to show where a
+  field is. `type` is only `text`, `email`, `password` or `tel`, as a sign-in form
+  needs.
 - **`Button`:** `primary` uses `accent` and `onAccent`; `neutral` uses `border` as
   the fill and `text`; `danger` uses `panel` with `danger` text and outline. Hover
   and press use only checked pairs. `pending` keeps focus and the name, sets
@@ -69,7 +73,7 @@ through `exports`.
 
 | Entry | Purpose |
 | --- | --- |
-| `/config` | `createUiConfig({ themes, fonts? })` builds the Tamagui config and applies `toTamaguiTheme` to each theme. Product colors are added next to the shared roles and passed through unchanged |
+| `/config` | `createUiConfig({ themes, fonts? })` builds the Tamagui config and applies `toTamaguiTheme` to each theme. The provider renders the theme class itself, so HTML from a server or a static export has its colors before JavaScript runs. Product colors are added next to the shared roles and passed through unchanged |
 | `/theme` | `toTamaguiTheme(theme)` for special cases, without UI code |
 | `/styles` | `installThemeStyles(readCss)` installs theme CSS under a strict content policy. On a server and in native it does nothing and returns `false` |
 
@@ -117,7 +121,7 @@ them to an `exports` entry or to internal imports that end in `.js`.
 | 3. Automatic checks | The [checks](#stage-3-checks) and the web matrix run on each pull request |
 | 4. Template on archives | The template installs the archives and its own role list, contrast check, color conversion, `SubmitInput` and `themeStyles` are deleted; its themes are compared again with the current token files; its CI passes, including focus after Enter; a project created from it builds |
 | 5. Release `0.1.0` | The packages install from npm in a clean project, and the template's CI passes on the published version |
-| 6. Cleanup | `experiments/form-dialog` and the dense screen stand are deleted, with the conclusions of the stand kept in the documentation. `experiments/combobox-web` stays as history with its workflow |
+| 6. Cleanup | `experiments/form-dialog` and the dense screen stand are deleted, with the conclusions of the stand kept in the documentation. `experiments/combobox-web` stays as history, and its workflow is started by hand |
 
 `experiments/theme-contract` was planned for deletion in stage 6. It was deleted in
 stage 1, because its code moved to `packages/theme`. The check of template themes
@@ -136,7 +140,8 @@ repeats the comparison with the current files.
 - **Dialog:** works with the shared button as `trigger` and without `trigger`.
 - **Config:** both fixtures use `createUiConfig`, their own fonts are applied, and
   theme names and extra colors are visible in the product's types.
-- **Electron:** the same scenario, with a separate check of the initial focus.
+- **Electron:** the same scenario inside `electron-shell` from this repository, with
+  a separate check of the initial focus.
 - **iOS and Android** (simulators): keyboard, Back, double press.
 - **Bundling:** Vite without React Native Web takes the web variant, Metro takes
   native for iOS and Android, and Expo web takes web.
@@ -160,13 +165,16 @@ library.
   an `any` in a public type, so wrong prop values that must not compile are
   required for each component. Tamagui does not report a misspelled token such as
   `$surfce`, so token names in the library are typed through `ThemeRole`.
-- **Screenshots:** one screen with all components, two brands in light and dark,
-  four images. Chromium in CI only, on one image, with references made there. The
-  same screen is the local showcase, so Storybook is not needed.
+- **Screenshots:** not in place, and not required for `0.1.0`. The browser scenarios
+  measure contrast, heights, focus outlines and cut off text instead, but do not
+  notice other changes of the look. The plan is one screen with all components, two
+  brands in light and dark, four images, Chromium in CI only, with references made
+  there. The gallery views of the fixtures are the local showcase, so Storybook is
+  not needed.
 - **Trial archives:** CI keeps the packed packages of each pull request. A product
   installs them in its branch, without `npm link` and without trial versions in npm.
-- Electron and simulators run before a release if dependencies, `Dialog` or
-  platform code changed.
+- Electron runs on each pull request, on Linux. Simulators run by hand before a
+  release if dependencies, `Dialog` or platform code changed.
 
 ## Release rules
 
@@ -184,8 +192,9 @@ library.
 - While versions are `0.x`, a breaking change is a minor release with a changelog
   and a migration guide. Automatic code changes are written only for large
   mechanical replacements.
-- Documentation ships inside the package: `README` with a quick start, `docs/` with
-  props and one example per component, and `CHANGELOG`. Template instructions link
+- Documentation ships inside the package: `README` with a quick start, an example
+  that uses all three components and the props of each, and `CHANGELOG`. A separate
+  `docs/` is added when the components no longer fit in the `README`. Template instructions link
   to the documentation of the installed version.
 - To roll back, a product restores the previous version in its lock file.
 

@@ -9,7 +9,7 @@ import { createFont } from "tamagui";
 const theme = createTheme(Object.fromEntries(themeRoles.map((role, index) => [role, `#00000${index}`])) as Theme);
 
 test("each theme is converted and product colors are unchanged", () => {
-  const { themes, fonts } = createUiConfig({
+  const { themes, fonts, settings } = createUiConfig({
     themes: { day: { ...theme, success: "rgb(1 2 3)" }, night: theme },
     fonts: { body: createFont({ family: "Brand", size: { 4: 10, sm: 19 }, lineHeight: { sm: 27 } }) },
   });
@@ -18,6 +18,8 @@ test("each theme is converted and product colors are unchanged", () => {
   assert.equal(themes.day.surface, theme.surface);
   assert.equal(themes.day.color, theme.text);
   assert.equal(themes.day["outline-color"], theme.focus);
+  assert.equal(themes.day["border-color"], theme.controlBorder);
+  assert.equal("addThemeClassName" in settings, false, "the provider renders the theme class itself");
   assert.equal(fonts.body.family, "Brand");
   const { size, lineHeight } = fonts.body as unknown as Record<"size" | "lineHeight", Record<string, unknown>>;
   assert.deepEqual([size["sm"], lineHeight["sm"], size[4]], [19, 27, 10], "the scale does not replace sizes of the product");

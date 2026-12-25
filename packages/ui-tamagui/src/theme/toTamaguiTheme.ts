@@ -13,7 +13,7 @@ function tamaguiKeys(theme: Theme) {
     "color-hover": theme.text,
     "color-press": theme.text,
     "color-focus": theme.text,
-    "border-color": theme.border,
+    "border-color": theme.controlBorder,
     "border-color-hover": theme.focus,
     "border-color-press": theme.focus,
     "border-color-focus": theme.focus,

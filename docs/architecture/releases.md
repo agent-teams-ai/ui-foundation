@@ -16,8 +16,8 @@ There is no npm token.
 
 | Release | Packages | State |
 | --- | --- | --- |
-| `Electron shell` | `@agent-teams/electron-shell` | Set up, waits for the first publication |
-| `UI components` | `@agent-teams/ui-theme` and `@agent-teams/ui-tamagui`, one version | Set up, waits for the first publication, see [below](#ui-packages) |
+| `Electron shell` | `@agent-teams/electron-shell` | Published since `0.1.0`, later versions are automatic |
+| `UI components` | `@agent-teams/ui-theme` and `@agent-teams/ui-tamagui`, one version | Not published, set up for the first publication, see [below](#ui-packages) |
 
 Releases do not wait for each other.
 

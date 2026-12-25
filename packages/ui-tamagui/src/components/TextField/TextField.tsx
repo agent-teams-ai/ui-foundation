@@ -7,6 +7,17 @@ export interface TextFieldHandle {
   readonly focus: () => void;
 }
 
+/** What a browser, a password manager or the system fills in. The names are those of HTML on every platform. */
+export type TextFieldAutoComplete =
+  | "off"
+  | "name"
+  | "username"
+  | "email"
+  | "tel"
+  | "current-password"
+  | "new-password"
+  | "one-time-code";
+
 export interface TextFieldProps {
   readonly label: string;
   readonly value: string;
@@ -16,11 +27,18 @@ export interface TextFieldProps {
   /** Replaces the hint and marks the field invalid. An empty string is no error. */
   readonly error?: string | undefined;
   readonly placeholder?: string | undefined;
+  /** `password` hides the text. The others choose the keyboard. The value is not checked. */
+  readonly type?: "text" | "email" | "password" | "tel" | undefined;
+  readonly autoComplete?: TextFieldAutoComplete | undefined;
+  /** Longer input is cut by the platform. A longer `value` is not. */
+  readonly maxLength?: number | undefined;
   readonly disabled?: boolean | undefined;
   /** Use it while saving: `disabled` would lose focus. */
   readonly readOnly?: boolean | undefined;
   /** Enter or the keyboard's submit key, but not while it confirms IME input or is held down. */
   readonly onSubmit?: (() => void) | undefined;
+  /** Focus left the field, for example to validate it. */
+  readonly onBlur?: (() => void) | undefined;
   readonly size?: ControlSize | undefined;
   readonly testID?: string | undefined;
   /** For example, to return to an invalid field. */
@@ -54,15 +72,18 @@ function submitProps(onSubmit: (() => void) | undefined) {
  * Native takes focus and the keyboard away from a field that stops being editable, and Android then
  * ignores `focus()`. So a field that has focus stays editable but refuses changes until focus leaves it.
  */
-function useReadOnly(readOnly: boolean, onChange: (value: string) => void) {
+function useReadOnly(readOnly: boolean, onChange: (value: string) => void, onBlur: (() => void) | undefined) {
   const [focused, setFocused] = useState(false);
-  if (isWeb) return { readOnly, onChangeText: onChange };
+  if (isWeb) return { readOnly, onChangeText: onChange, onBlur: () => onBlur?.() };
   const held = readOnly && focused;
   return {
     readOnly: readOnly && !held,
     onChangeText: held ? () => {} : onChange,
     onFocus: () => setFocused(true),
-    onBlur: () => setFocused(false),
+    onBlur: () => {
+      setFocused(false);
+      onBlur?.();
+    },
   };
 }
 
@@ -74,9 +95,13 @@ export function TextField({
   hint,
   error,
   placeholder,
+  type = "text",
+  autoComplete,
+  maxLength,
   disabled = false,
   readOnly = false,
   onSubmit,
+  onBlur,
   size = "md",
   testID,
   ref,
@@ -84,7 +109,9 @@ export function TextField({
   const id = useId();
   const input = useRef<{ focus: () => void } | null>(null);
   useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), []);
-  const editing = useReadOnly(readOnly, onChange);
+  const editing = useReadOnly(readOnly, onChange, onBlur);
+  // The system would change what a person types as a name for signing in.
+  const verbatim = type === "email" || type === "password" || autoComplete === "username";
   const metrics = controlSizes[size];
   const invalid = Boolean(error);
   const description = error || hint;
@@ -108,6 +135,10 @@ export function TextField({
         value={value}
         placeholder={placeholder}
         placeholderTextColor={roleToken("muted")}
+        type={type}
+        {...(autoComplete === undefined ? {} : { autoComplete })}
+        {...(maxLength === undefined ? {} : { maxLength })}
+        {...(verbatim ? { autoCapitalize: "none", autoCorrect: isWeb ? "off" : false, spellCheck: false } : {})}
         disabled={disabled}
         {...editing}
         {...submitProps(onSubmit)}
@@ -122,7 +153,7 @@ export function TextField({
         {...(isWeb ? { lineHeight: metrics.lineHeight } : {})}
         color={roleToken("text")}
         backgroundColor={roleToken("surface")}
-        borderColor={invalid ? roleToken("danger") : `${roleToken("border")} hover:${roleToken("focus")} focus:${roleToken("focus")}`}
+        borderColor={invalid ? roleToken("danger") : `${roleToken("controlBorder")} hover:${roleToken("focus")} focus:${roleToken("focus")}`}
         outlineColor={`focus-visible:${roleToken("focus")}`}
         outlineStyle="focus-visible:solid"
         outlineWidth={`focus-visible:${OUTLINE_WIDTH}px`}

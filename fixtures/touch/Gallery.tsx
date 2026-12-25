@@ -8,6 +8,9 @@ const tones = ["primary", "neutral", "danger"] as const;
 export default function Gallery() {
   const [value, setValue] = useState("");
   const [presses, setPresses] = useState(0);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [left, setLeft] = useState(0);
   const [open, setOpen] = useState(false);
   const [noting, setNoting] = useState(false);
   // An argument, such as an event, would show up in the count.
@@ -34,6 +37,17 @@ export default function Gallery() {
         <Button disabled label="Unavailable" onPress={press} />
         {/* Shows that the host config does change plain Tamagui controls. */}
         <PlainButton testID="plain">Plain</PlainButton>
+        <TextField label="Email" type="email" autoComplete="username" value={email} onChange={setEmail} />
+        <TextField
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          maxLength={8}
+          value={password}
+          onChange={setPassword}
+          onBlur={() => setLeft((count) => count + 1)}
+        />
+        <Text testID="left" color="text">{left}</Text>
         <TextField label="Locked" value="Read only" readOnly onChange={press} />
         <TextField label="Off" value="Disabled" disabled onChange={press} />
         {/* No trigger: the first button only sets the state. */}

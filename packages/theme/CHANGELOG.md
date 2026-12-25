@@ -10,8 +10,10 @@ First version, moved from the private theme contract experiment.
 Changes for code written against the experiment:
 
 - `contrastFailures` is now `checkContrast`, and each failure also has `minimum`.
-- The check has four new pairs: `text/border`, `danger/surface`, `focus/surface`
-  and `focus/panel`. A theme that passed before can fail now.
+- The new required role `controlBorder` is the outline of a field, at least 3:1 on
+  `surface` and `panel`. `border` is too light for that in most themes.
+- The check has seven new pairs: `text/border`, `muted/border`, `danger/surface`,
+  `controlBorder/surface`, `controlBorder/panel`, `focus/surface` and `focus/panel`. A theme that passed before can fail now.
 - An override of `undefined` keeps the base color instead of throwing.
 - Colors are returned in lowercase.
 - `themeFromDtcg` from `/dtcg` replaces a product's own color conversion.

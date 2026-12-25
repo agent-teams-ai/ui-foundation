@@ -43,6 +43,7 @@
     "build": "pnpm clean && tsc -p tsconfig.json",
     "typecheck": "pnpm build && tsc -p tests/tsconfig.json",
     "test": "node --test --test-concurrency=1 \"tests/*.test.ts\" \"tests/web/*.test.ts\"",
+    "test:electron": "pnpm --dir ../electron-shell build && pnpm --dir ../electron-shell exec install-electron && node tests/electron/probe.ts",
     "sdk:check": "pnpm typecheck && node tests/install-fixtures.ts && pnpm test",
     "sdk:pack": "pnpm build && pnpm pack"
   },

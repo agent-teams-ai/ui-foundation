@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { AxeBuilder } from "@axe-core/playwright";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { openDialog, SAVING, scenario, style, waitForFocus, type Scenario } from "./support.ts";
 
 function luminance(color: string): number {
@@ -69,6 +69,38 @@ scenario("button names, pending and disabled", async ({ open }) => {
   assert.equal(await locked.inputValue(), "Read only");
   assert.equal(await page.getByRole("textbox", { name: "Off" }).isDisabled(), true);
   assert.equal(await presses.innerText(), "1");
+});
+
+scenario("a sign-in form", async ({ open }) => {
+  const page = await open("/?view=gallery");
+  const email = page.getByRole("textbox", { name: "Email" });
+  const password = page.getByLabel("Password");
+  const attributes = (field: Locator) =>
+    field.evaluate((element) => ["type", "autocomplete", "autocapitalize", "maxlength"].map((name) => element.getAttribute(name)));
+  assert.deepEqual(await attributes(email), ["email", "username", "off", null]);
+  assert.deepEqual(await attributes(password), ["password", "current-password", "off", "8"]);
+  assert.deepEqual(await attributes(page.getByTestId("md-field")), ["text", null, null, null], "nothing is set without a reason");
+  await password.focus();
+  await page.keyboard.type("0123456789");
+  assert.equal(await password.inputValue(), "01234567");
+  assert.equal(await page.getByTestId("left").innerText(), "0");
+  await email.focus();
+  await page.getByTestId("left").getByText("1").waitFor();
+});
+
+scenario("the outline of a field is visible on the page and in a dialog", async ({ fixture, open }) => {
+  for (const theme of ["light", "dark"] as const) {
+    const page = await open(`/?theme=${theme}`);
+    const { dialog, field } = await openDialog(page, fixture.labels.en);
+    await dialog.getByRole("button", { name: "Cancel" }).focus();
+    const outline = await style(field, "border-top-color");
+    for (const [name, background] of Object.entries({
+      field: await style(field, "background-color"),
+      panel: await style(dialog, "background-color"),
+    })) {
+      assert.ok(contrast(outline, background) >= 3, `${theme}: ${outline} on ${name} ${background}`);
+    }
+  }
 });
 
 scenario("text contrast of every tone at rest, hovered and pressed", async ({ open }) => {

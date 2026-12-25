@@ -28,10 +28,11 @@ const light = createTheme({
   surface: "#f4f8fc",
   panel: "#ffffff",
   text: "#142538",
-  muted: "#52677d",
+  muted: "#4b5f75",
   accent: "#0754a5",
   onAccent: "#ffffff",
   border: "#cbd9e7",
+  controlBorder: "#788a9e",
   focus: "#0754a5",
   danger: "#ae2537",
 });
@@ -142,7 +143,11 @@ config does not change these heights. Use `lg` on touch screens.
 | `TextField` | |
 | --- | --- |
 | `label`, `value`, `onChange` | Required. `onChange` gets the text |
-| `hint`, `error` | Text below the field. The error replaces the hint and marks the field invalid |
+| `hint`, `error` | Text below the field. The error replaces the hint, marks the field invalid and is announced to a screen reader when it appears or changes |
+| `type` | `text` (default), `email`, `password` or `tel`. Hides a password and chooses the keyboard. The value is not checked |
+| `autoComplete` | `username`, `email`, `current-password`, `new-password`, `one-time-code`, `name`, `tel` or `off`, for password managers and the system. The names are the same on all platforms |
+| `maxLength` | Limits typing. A longer `value` is not cut |
+| `onBlur` | Focus left the field. Called without arguments |
 | `readOnly` | Use it while saving, because `disabled` loses focus |
 | `onSubmit` | Enter or the submit key of the keyboard. Ignores Enter that confirms IME input or is held down |
 | `placeholder`, `disabled`, `size`, `testID`, `ref.focus()` | |
@@ -168,7 +173,7 @@ in the product.
 
 | Entry | Purpose |
 | --- | --- |
-| `/config` | `createUiConfig({ themes, fonts? })` returns the input for `createTamagui`. The components use the fonts `body` and `heading`, made with Tamagui's `createFont`; the system font is the default. The result can be extended before `createTamagui` |
+| `/config` | `createUiConfig({ themes, fonts? })` returns the input for `createTamagui`. The components use the fonts `body` and `heading`, made with Tamagui's `createFont`; the system font is the default. The result can be extended before `createTamagui`. The provider renders the theme class itself, not on `<html>`, so a page background from the theme belongs on an element inside the provider |
 | `/theme` | `toTamaguiTheme(theme)` converts one theme. Throws a `TypeError` on a missing or malformed role, and when a product color takes a reserved name such as `background` |
 | `/styles` | `installThemeStyles(readCss)` installs the theme CSS under a strict content policy. On a server and in native it does nothing and returns `false` |
 
@@ -182,7 +187,8 @@ in the product.
    render, pass the result as `disableInjectCSS`, and allow the hash of an empty
    style: `style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='`.
    A page rendered on a server also needs the styles inside it allowed. That
-   setup is not checked.
+   setup is not checked. Without a strict policy, HTML from a server or a static
+   export has its colors before JavaScript runs.
 5. Own validation, the operation and its errors. Return focus to an invalid field
    with `ref.focus()`, and guard against a second submit of the same operation.
 6. In React Native, wrap the application in its own safe area. The dialog keeps
@@ -213,8 +219,10 @@ pnpm sdk:check
 (Vite) and
 [`fixtures/touch`](https://github.com/agent-teams-ai/ui-foundation/tree/main/fixtures/touch)
 (Expo), then checks the archive, types, bundles and the browser scenarios.
-`ENGINES=chromium` limits the browsers. The Electron and simulator scenarios in
-`tests/electron` and `tests/native` are started by hand before a release. With
+`ENGINES=chromium` limits the browsers. After it, `pnpm test:electron` runs the
+dialog scenario in the Electron shell of this repository; install the packages of
+`../electron-shell` first. The simulator scenarios in `tests/native` are started by
+hand before a release. With
 `CHECKED_ARCHIVE_DIR` set, the checked archives are kept for the
 [release](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/architecture/releases.md#ui-packages).
 
