@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "playwright";
-import { openDialog, SAVING, scenario, style, waitForFocus } from "./support.ts";
+import { openDialog, SAVING, scenario, style, waitForFocus, type Scenario } from "./support.ts";
 
 function luminance(color: string): number {
   const [red, green, blue] = color.match(/[\d.]+/gu)!.slice(0, 3).map((part) => {
@@ -13,6 +13,12 @@ function luminance(color: string): number {
 function contrast(first: string, second: string): number {
   const [low, high] = [luminance(first), luminance(second)].sort((x, y) => x - y) as [number, number];
   return (high + 0.05) / (low + 0.05);
+}
+async function openGallery(open: Scenario["open"], theme: "light" | "dark"): Promise<Page> {
+  const page = await open(`/?view=gallery&theme=${theme}`, { viewport: { width: 1280, height: 1200 } });
+  const text = luminance(await style(page.getByRole("heading", { name: "Controls" }), "color"));
+  assert.equal(text < 0.5 ? "light" : "dark", theme, "the page has the requested theme");
+  return page;
 }
 async function assertAccessible(page: Page, state: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -66,8 +72,8 @@ scenario("button names, pending and disabled", async ({ open }) => {
 });
 
 scenario("text contrast of every tone at rest, hovered and pressed", async ({ open }) => {
-  for (const theme of ["light", "dark"]) {
-    const page = await open(`/?view=gallery&theme=${theme}`, { viewport: { width: 1280, height: 1200 } });
+  for (const theme of ["light", "dark"] as const) {
+    const page = await openGallery(open, theme);
     for (const tone of ["primary", "neutral", "danger"]) {
       const button = page.getByTestId(`md-${tone}`);
       const look = async () => ({
@@ -142,5 +148,5 @@ scenario("axe and focus outlines in the dialog, both themes", async ({ fixture, 
 });
 
 scenario("axe on every control", async ({ open }) => {
-  for (const theme of ["light", "dark"]) await assertAccessible(await open(`/?view=gallery&theme=${theme}`), theme);
+  for (const theme of ["light", "dark"] as const) await assertAccessible(await openGallery(open, theme), theme);
 });

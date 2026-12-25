@@ -54,7 +54,7 @@ export const stylesInstalled = installThemeStyles(() => config.getCSS());
 
 ```tsx
 // Rename.tsx
-import { Button, Dialog, TextField } from "@agent-teams/ui-tamagui";
+import { Button, Dialog, TextField, type TextFieldHandle } from "@agent-teams/ui-tamagui";
 import { useRef, useState } from "react";
 import { TamaguiProvider } from "tamagui";
 import { config, stylesInstalled } from "./ui";
@@ -64,11 +64,16 @@ export function Rename({ save }: { readonly save: (name: string) => Promise<void
   const [name, setName] = useState("");
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
+  const field = useRef<TextFieldHandle>(null);
   const busy = useRef(false); // state is too late for the second of two quick presses
 
   async function submit() {
     if (busy.current) return;
-    if (!name.trim()) return setError("Enter a name");
+    if (!name.trim()) {
+      setError("Enter a name");
+      field.current?.focus();
+      return;
+    }
     busy.current = true;
     setError(undefined);
     setPending(true);
@@ -99,7 +104,15 @@ export function Rename({ save }: { readonly save: (name: string) => Promise<void
           </>
         }
       >
-        <TextField label="Name" value={name} onChange={setName} error={error} readOnly={pending} onSubmit={() => void submit()} />
+        <TextField
+          ref={field}
+          label="Name"
+          value={name}
+          onChange={setName}
+          error={error}
+          readOnly={pending}
+          onSubmit={() => void submit()}
+        />
       </Dialog>
     </TamaguiProvider>
   );
@@ -232,5 +245,7 @@ profile E (embedded library), and is admitted by
 - **Known limits:** in native, a screen reader does not move into the dialog when
   it opens. With the keyboard open on a phone, the actions of a tall dialog can be
   below the visible part and need scrolling. While a native field is read-only and
-  keeps focus, a typed character can flash before it is refused.
+  keeps focus, a typed character can flash before it is refused. Two dialogs that
+  open in the same update start with focus in the wrong one, so open them one after
+  the other.
 - **Status:** `0.1.0` is the first version. Not yet used by a product.

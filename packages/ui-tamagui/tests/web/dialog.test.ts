@@ -63,6 +63,22 @@ scenario("focus that is lost to nothing returns inside with Tab", async ({ fixtu
   }
 });
 
+scenario("a dialog opened from another one", async ({ open }) => {
+  const page = await open("/?view=nested");
+  const button = (name: string) => page.getByRole("button", { name, includeHidden: true });
+  await button("Open outer").click();
+  await waitForFocus(button("Open inner"));
+  await page.keyboard.press("Enter");
+  await waitForFocus(button("Close inner"));
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press("Tab");
+  assert.equal(await hasFocus(button("Close inner")), true, "Tab goes to the dialog on top");
+  await page.keyboard.press("Escape");
+  await waitForFocus(button("Open inner"));
+  await page.keyboard.press("Escape");
+  await waitForFocus(button("Open outer"));
+}, "compact");
+
 scenario("without a trigger focus returns to where it was", async ({ open }) => {
   const page = await open("/?view=gallery");
   const opener = page.getByRole("button", { name: "Delete", exact: true, includeHidden: true });

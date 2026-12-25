@@ -93,7 +93,7 @@ function Sample({ onSwitchTheme }: { readonly onSwitchTheme: () => void }) {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState<"touchLight" | "touchDark">("touchLight");
+  const [theme, setTheme] = useState(scenario.theme);
   const surface = (theme === "touchLight" ? light : dark).surface;
   return (
     <TamaguiProvider config={config} disableInjectCSS={stylesInstalled} defaultTheme={theme} isSubtreeRoot>

@@ -11,7 +11,7 @@ const theme = createTheme(Object.fromEntries(themeRoles.map((role, index) => [ro
 test("each theme is converted and product colors are unchanged", () => {
   const { themes, fonts } = createUiConfig({
     themes: { day: { ...theme, success: "rgb(1 2 3)" }, night: theme },
-    fonts: { body: createFont({ family: "Brand", size: { 4: 10 } }) },
+    fonts: { body: createFont({ family: "Brand", size: { 4: 10, sm: 19 }, lineHeight: { sm: 27 } }) },
   });
   assert.deepEqual(Object.keys(themes), ["day", "night"]);
   assert.equal(themes.day.success, "rgb(1 2 3)");
@@ -19,6 +19,9 @@ test("each theme is converted and product colors are unchanged", () => {
   assert.equal(themes.day.color, theme.text);
   assert.equal(themes.day["outline-color"], theme.focus);
   assert.equal(fonts.body.family, "Brand");
+  const { size, lineHeight } = fonts.body as unknown as Record<"size" | "lineHeight", Record<string, unknown>>;
+  assert.deepEqual([size["sm"], lineHeight["sm"], size[4]], [19, 27, 10], "the scale does not replace sizes of the product");
+  assert.ok(size["xl"], "the scale adds what is missing");
   assert.ok(fonts.heading, "the font that was not given stays the system one");
 });
 

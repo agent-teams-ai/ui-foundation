@@ -47,10 +47,11 @@ export function createUiConfig<ProductThemes extends Themes, ProductFonts extend
   const converted = Object.fromEntries(Object.entries(themes).map(([name, theme]) => [name, toTamaguiTheme(theme)]));
   // The type scale keeps plain Tamagui text of the product working with a product font.
   const productFonts = Object.fromEntries(
-    Object.entries<Fonts[string]>(fonts ?? {}).map(([name, font]) => [
-      name,
-      withTailwindTypeScale({ ...font, lineHeight: font.lineHeight ?? {} }),
-    ]),
+    Object.entries<Fonts[string]>(fonts ?? {}).map(([name, font]) => {
+      const scaled = withTailwindTypeScale({ ...font, lineHeight: font.lineHeight ?? {} });
+      // The scale replaces entries of the same name, and those of the product must win.
+      return [name, { ...scaled, size: { ...scaled.size, ...font.size }, lineHeight: { ...scaled.lineHeight, ...font.lineHeight } }];
+    }),
   );
   return {
     ...createV6Config({ themes: converted }),
