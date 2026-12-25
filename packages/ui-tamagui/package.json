@@ -62,7 +62,7 @@
   "devDependencies": {
     "@agent-teams/ui-theme": "link:../theme",
     "@axe-core/playwright": "4.14.1",
-    "@react-native/metro-config": "0.88.2",
+    "@react-native/metro-config": "0.89.1",
     "@tamagui/config": "3.3.3",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
