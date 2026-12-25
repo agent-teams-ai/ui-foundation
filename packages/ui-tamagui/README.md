@@ -158,9 +158,11 @@ all `aria-*` props on to its button. A wrapper that drops them does not open the
 dialog. TypeScript cannot check this, but a development build warns about a
 missing `ref`.
 
-In native, returning focus means that the screen reader moves to the trigger.
-Without a trigger only a text field gets its focus back, because the system does
-not say where the screen reader was. In that case move it in the product.
+In native, the screen reader moves to the title when the dialog opens, or to a
+field of the dialog that the product focuses at that moment. After closing, it
+moves to the trigger. Without a trigger only a text field gets its focus back,
+because the system does not say where the screen reader was. In that case move it
+in the product.
 
 ## Other entries
 
@@ -212,7 +214,9 @@ pnpm sdk:check
 [`fixtures/touch`](https://github.com/agent-teams-ai/ui-foundation/tree/main/fixtures/touch)
 (Expo), then checks the archive, types, bundles and the browser scenarios.
 `ENGINES=chromium` limits the browsers. The Electron and simulator scenarios in
-`tests/electron` and `tests/native` are started by hand before a release.
+`tests/electron` and `tests/native` are started by hand before a release. With
+`CHECKED_ARCHIVE_DIR` set, the checked archives are kept for the
+[release](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/architecture/releases.md#ui-packages).
 
 Renovate does not update the two fixtures, because their packages come from the
 archives. When the tested line changes, edit the versions in both
@@ -236,16 +240,17 @@ profile E (embedded library), and is admitted by
 - **Checked by hand on 2026-12-25 on macOS:** the dialog scenario in Electron
   45.8.2, and in Expo Go 58 on an Android 16 emulator and an iOS 26.3 simulator:
   keyboard, rejected save, double press, theme switch, a press outside, and Back on
-  Android. On the Android emulator also the return of focus to a field, and of
-  TalkBack to the trigger.
-- **Not checked:** physical devices, screen readers beyond that one step (VoiceOver
-  not at all), a real IME, a native build without Expo Go, older Android and iOS,
+  Android. On the Android emulator also the return of focus to a field. With
+  TalkBack on the emulator and VoiceOver on the simulator: moving to the title or
+  to a focused field when the dialog opens, and back to the trigger.
+- **Not checked:** physical devices, screen readers beyond these steps, spoken
+  text, a real IME, a native build without Expo Go, older Android and iOS,
   landscape and large system text in native, a packaged Electron application,
   Windows and Linux desktops.
-- **Known limits:** in native, a screen reader does not move into the dialog when
-  it opens. With the keyboard open on a phone, the actions of a tall dialog can be
-  below the visible part and need scrolling. While a native field is read-only and
-  keeps focus, a typed character can flash before it is refused. Two dialogs that
-  open in the same update start with focus in the wrong one, so open them one after
-  the other.
+- **Known limits:** in native, a screen reader starts in the dialog but can leave
+  it: moving back from the title reaches the page behind. With the keyboard open on
+  a phone, the actions of a tall dialog can be below the visible part and need
+  scrolling. While a native field is read-only and keeps focus, a typed character
+  can flash before it is refused. Two dialogs that open in the same update start
+  with focus in the wrong one, so open them one after the other.
 - **Status:** `0.1.0` is the first version. Not yet used by a product.

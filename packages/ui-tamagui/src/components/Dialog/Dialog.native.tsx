@@ -1,10 +1,11 @@
-import { useRef, type ReactElement } from "react";
+import { useRef, type ReactElement, type Ref } from "react";
 import { useWindowDimensions } from "react-native";
 import { DialogFrame } from "./DialogFrame.js";
 import type { DialogProps } from "./dialogProps.js";
 import { useFocusReturn } from "./useFocusReturn.native.js";
 import { useHardwareBack } from "./useHardwareBack.native.js";
 import { useKeyboardInset } from "./useKeyboardInset.native.js";
+import { useScreenReaderEntry } from "./useScreenReaderEntry.native.js";
 
 // Free space above and below the panel: status bar or island, and a navigation bar the keyboard height omits.
 const GUTTER = 64;
@@ -24,12 +25,14 @@ export function Dialog(props: DialogProps): ReactElement {
   const requestClose = () => props.onOpenChange(false);
   useHardwareBack(props.open, requestClose);
   useFocusReturn(props.open, props.trigger ? trigger : undefined);
+  const title = useScreenReaderEntry(props.open);
   const keyboard = useKeyboardInset();
   const window = useWindowDimensions();
   return (
     <DialogFrame
       {...props}
       triggerRef={trigger}
+      titleRef={title as Ref<never>}
       // The primitive reports a press outside only on the web. A screen reader uses Back or the actions.
       overlay={{ onPress: requestClose, "aria-hidden": true }}
       // The layout is centered, so a bottom margin of the keyboard height keeps the panel above it.
