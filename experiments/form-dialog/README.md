@@ -2,33 +2,119 @@
 
 This is a bounded experiment, not a release or a wallet. The theme contract and the Tamagui adapter are separate archives; consumers own brand values, screen layout, text, validation and the asynchronous operation. Each component has its own directory. Exact peers are the only tested versions.
 
-## Current candidate 0.0.3
+## Current candidate 0.0.4
 
-Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [archive](fixtures/adapter-0.0.3.tgz), SHA-256 `53b0682a44f1cdbcd09bc431ea6cfc345ec458d70ebfcb6b24fd3d3757f53d3c`. The shared `theme.tgz` predates the single-read validation now in the theme source; the two return the same result for plain objects. Sections below "History" describe the earlier 0.0.0 to 0.0.2 candidates.
+Sources in `adapter/`, `consumers/` and `tests/` are this candidate. Both consumers install the same [adapter archive](fixtures/adapter-0.0.4.tgz), SHA-256 `a475de1ac24928b4a8101d2fba9d1bd730fcb8988f2154003beaf468aaad1b41`, and the same [theme archive](fixtures/theme-0.0.1.tgz), SHA-256 `f74c9c18734836aacef3b4b1a780d4aac20b35a56febf6aeb094e8fdf72bc71a`, packed from the current [theme source](../theme-contract/). `fixtures/theme.tgz` is the older 0.0.0 build that the recorded locks refer to.
 
-Changes: `TextField` gained `onSubmit` (guarded against IME confirmation) and a `focus()` handle; `Dialog` scrolls on short viewports, stays above the native keyboard and turns Android Back into a close request; `ui-form-dialog-experiment/theme` derives the Tamagui theme keys from semantic roles without loading UI code.
+Changes since 0.0.3: the web dialog no longer cuts off the focus outline of controls at its left, right and bottom edges. The public API is the same, and the native tree gets no new spacing.
+
+### Consumer × host × scenario × version
+
+| Consumer | Host | Scenario | Adapter / theme | Result |
+| --- | --- | --- | --- | --- |
+| both | Chromium, Firefox, WebKit, strict `style-src` | validation, IME guard, keyboard submit, rejected save, single operation, focus return, axe, theme switch, 20 open/close cycles, RTL, zoom, low windows | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/web-matrix.log), macOS, headless) |
+| both | same | close request by Escape, backdrop and Cancel during a save; the button keeps its name, progress is a separate status | 0.0.4 / 0.0.1 | PASS, same log |
+| both | same | paste; long German and French labels at 1280 and 320 px | 0.0.4 / 0.0.1 | PASS, same log |
+| both | same | focus, hover, pressed and disabled in both themes: text contrast, 3:1 focus outline that is not cut off | 0.0.4 / 0.0.1 | PASS, same log and [images](evidence/0.0.4/states.png) |
+| compact-editor | same | two roots, portals, unmount during a save | 0.0.4 / 0.0.1 | PASS, same log |
+| compact-editor | Node, production server build | theme and components rendered without a DOM; two requests with different themes | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/package-checks.log)) |
+| compact-editor | Electron 45.8.2, macOS, `app:` scheme, strict header | dialog flow | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/electron-macos.log)) |
+| touch-review | Metro, iOS and Android Hermes export | imports resolve and bundle; nothing is run | 0.0.4 / 0.0.1 | PASS ([log](evidence/0.0.4/package-checks.log)) |
+| touch-review | Android 16 (API 36) emulator, Expo Go | safe area, 48dp targets, keyboard, rejected save, double tap, Back | 0.0.3 / 0.0.0 | PASS ([log](evidence/0.0.3/android-emulator.log)); **not repeated** since |
+| touch-review | iOS 26.3 simulator, Expo Go | validation, theme switch, keyboard submit, rejected save, double tap, cancel | 0.0.3 / 0.0.0 | PASS ([log](evidence/0.0.3/ios-simulator.log)); **not repeated** since |
+| compact-editor upgraded, touch-review unchanged | Chromium | 0.0.3 to 0.0.4 and back | both | PASS ([log](evidence/0.0.4/upgrade-rollback.log)) |
+
+The touch screen changed after the native runs: the Save button keeps its label, and a status line above the buttons shows progress. [android-native.ts](tests/android-native.ts) has a new last step, Back during a save, that has never been run. Both need an emulator run before they count as native evidence.
+
+Not covered: a real IME (the guard is tested with synthetic events), hydration and streaming of the server output, SSR with a per-request nonce, nested dialogs, landscape and other low native windows, Android 10 and older (React Native sends no keyboard events there under `adjustResize` or `adjustNothing`, so the panel would not move above the keyboard), physical devices, VoiceOver, TalkBack, NVDA, high contrast and forced colors, packaged Electron, Electron on Windows and Linux, native release builds.
+
+### Known incompatibilities
+
+| Combination | Result |
+| --- | --- |
+| Any React, React Native or Tamagui version other than the exact peers | Untested. The peers stay exact because this is the only graph that was run; React 18 is [rejected](evidence/0.0.3/package-checks.log) at install |
+| Adapter's own strict check with `skipLibCheck: false` | FAIL: 80 diagnostics, none in this package's source (Tamagui 3.3.3, and React Native globals against DOM). The build still needs the skip. A separate consumer of the public declarations passes without it |
+| Strict `style-src` without the host setup below | The page is unstyled or the modal stops receiving clicks |
+| Vite development SSR (`ssrLoadModule`) of the components | FAIL: React Native Web's CommonJS dependencies are not evaluated. The production server build works |
+| A theme without all nine roles | Rejected by the theme contract. The adapter's `/theme` helper only checks types |
+
+### What the adapter removes
+
+[The same form from plain Tamagui](consumers/compact-editor/plain.tsx) was run next to the adapter version ([probe](tests/plain-comparison-browser.ts), identical in three engines, 320×160 window):
+
+| Behavior | Plain Tamagui as first written | Adapter |
+| --- | --- | --- |
+| Field has an accessible name; its error is linked and marks it invalid | no | yes |
+| Enter that confirms an IME candidate does not submit | no, it submits | yes |
+| Every action is reachable when the window is lower than the dialog | no | yes |
+| Dialog and field use the product's semantic colors | no, the generic background | yes |
+| Escape closes and focus returns to the opener | yes | yes, from Tamagui |
+| Native: panel above the keyboard, Android Back as a close request | not measured | yes, on 0.0.3 |
+
+Each missing behavior can be added to the plain form by hand; the adapter saves repeating that in every product. It adds nothing for buttons, layout, icons, radius or the open/close mechanics, so those stay plain Tamagui in the consumer. That is also how the products differ from one archive: compact-editor has 2 px corners, a Save icon and a row of actions; touch-review has 6 px corners, no icon and a column of 48 px actions. The probe asserts both.
+
+### Integration
+
+```tsx
+import { useRef, useState } from "react";
+import { createV6Config } from "@tamagui/config/v6";
+import { Button, TamaguiProvider, createTamagui } from "tamagui";
+import { contrastFailures, createTheme } from "theme-contract-experiment";
+import { Dialog, TextField } from "ui-form-dialog-experiment";
+import { toTamaguiTheme } from "ui-form-dialog-experiment/theme";
+
+const brand = createTheme({ surface: "#f4f8fc", panel: "#ffffff", text: "#142538", muted: "#52677d", accent: "#0754a5", onAccent: "#ffffff", border: "#cbd9e7", focus: "#0754a5", danger: "#ae2537" });
+// One local override; an unreadable result leaves the brand as it was.
+const custom = createTheme(brand, { focus: "#7a3e00" });
+const theme = contrastFailures(custom).length === 0 ? custom : brand;
+const config = createTamagui(createV6Config({ themes: { product: toTamaguiTheme(theme) } }));
+
+export function Rename({ save }: { save: (name: string) => Promise<boolean> }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false); // state is too late for the second of two quick presses
+  async function submit() {
+    if (busy.current) return;
+    busy.current = true; setPending(true);
+    const saved = await save(name).catch(() => false);
+    busy.current = false; setPending(false);
+    if (saved) setOpen(false);
+    else setError("Save failed. Try again."); // the dialog and the text stay
+  }
+  return <TamaguiProvider config={config} defaultTheme="product">
+    <Dialog open={open} onOpenChange={next => { if (!busy.current) setOpen(next); }} trigger={<Button>Rename</Button>} title="Rename" description="Shown to everyone in the project."
+      actions={<Button aria-busy={pending} disabled={pending} onPress={() => { void submit(); }}>Save</Button>}>
+      <TextField label="Name" value={name} onChange={text => { setName(text); setError(""); }} onSubmit={() => { void submit(); }} disabled={pending} {...(error ? { error } : {})} />
+    </Dialog>
+  </TamaguiProvider>;
+}
+```
+
+The host owns the brand, the provider, all text, validation, the operation and the decision about a close request. The consumers show the parts left out here: moving focus back to the field, and ignoring a late result after an unmount.
 
 Host duty for a strict `style-src`: pass `disableInjectCSS` to `TamaguiProvider`, emit `config.getCSS()` as a same-origin file at build time, and allow one constant hash, that of an empty style element (`'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='`), which Tamagui fills through CSSOM. Without that hash the modal stops receiving clicks.
 
-| Check | Result |
-| --- | --- |
-| Chromium, Firefox, WebKit under the strict header: behavior, IME guard, focus, axe, theming, 20 open/close cycles, RTL, 200% and 400% zoom equivalents, two roots | PASS, zero CSP violations ([log](evidence/0.0.3/web-matrix.log), macOS, headless) |
-| Android 16 (API 36) emulator, Expo Go: safe area, 48dp targets, validation focus, theme switch, keyboard submit, rejected save, double tap, Back | PASS ([log](evidence/0.0.3/android-emulator.log), [script](tests/android-native.ts)) |
-| iOS 26.3 simulator, Expo Go: validation, theme switch, keyboard submit, rejected save, double tap, cancel | PASS ([log](evidence/0.0.3/ios-simulator.log), [keyboard](evidence/0.0.3/ios-simulator-keyboard.png), [flow](tests/ios.maestro.yaml)) |
-| Electron 45.8.2 on macOS, compact-editor over an `app:` scheme under the strict header: dialog flow | PASS ([log](evidence/0.0.3/electron-macos.log), [probe](tests/electron-probe.ts)) |
-| Public declarations checked by a separate consumer with `skipLibCheck: false` | PASS |
-| Older consumer source against 0.0.3 types; deep import; missing theme role; React 18 peer | compatible; rejected; rejected by the theme contract package (the adapter `/theme` helper only checks types); rejected |
-| Adapter's own strict check with `skipLibCheck: false` | FAIL: 80 diagnostics, all inside dependency declarations (Tamagui 3.3.3, and React Native globals against DOM); build still needs the skip |
+### Package, upgrade and rollback
 
-Output of the package checks in the last three rows is in [package-checks.log](evidence/0.0.3/package-checks.log).
+[package-checks.ts](tests/package-checks.ts) scans both archives for unexpected files, imports of undeclared packages or of files outside the archive, external links, machine paths, email addresses and secrets; it loads the theme entries in a directory that contains only the two archives, with no React; and it asserts that each consumer has one copy of React, React Native, Tamagui and the package that owns the provider context, and that the adapter resolves the same files as its host. [Output](evidence/0.0.4/package-checks.log).
 
-Not covered: Android 10 and older (React Native sends no keyboard events there under `adjustResize` or `adjustNothing`, so the panel would not move above the keyboard), a real IME (the guard is tested with synthetic events), Back during a pending save and with nested dialogs, landscape and other low native windows, physical devices, VoiceOver, TalkBack, NVDA, packaged Electron, Electron on Windows and Linux, native release builds, SSR with a per-request nonce.
+In a separate copy, compact-editor went from 0.0.3 to 0.0.4 while touch-review kept 0.0.3 and an unchanged lock. Restoring the old archive and lock with a frozen offline install gave the same bundle as before the upgrade. The dialog and pending-save probes passed at every step. On 0.0.3 the state probe reports the cut-off outline in compact-editor; after the upgrade compact-editor passes, and the probe stops at touch-review, which is still on 0.0.3. To roll back, restore the previous archive and lock; no source change is needed.
 
-To reproduce: copy `adapter`, each consumer and `tests` to separate directories, place the archives as `adapter.tgz` and `theme.tgz` in each consumer, `pnpm install --frozen-lockfile --ignore-scripts`. Build compact-editor with `pnpm build`; in touch-review run `node generate-css.ts`, then `expo export --platform web --output-dir dist`. `<tests copy>/run.sh <dir with compact/ and touch/> 1 node browser.ts` works from any directory, serves both under the strict header and runs a probe (also `dual-root-browser.ts`); `ENGINE` selects the browser. For the declaration check, copy [declaration-consumer.ts.txt](evidence/0.0.3/declaration-consumer.ts.txt) into an installed consumer as `declaration-consumer.ts` and run `pnpm exec tsc --noEmit --ignoreConfig --strict --skipLibCheck false --module nodenext --types react declaration-consumer.ts`.
+### Reproduce
+
+Copy `adapter`, `tests` and each consumer to separate directories, as `compact` and `touch`. Place the two archives above as `adapter.tgz` and `theme.tgz` in each consumer and run `pnpm install --frozen-lockfile --ignore-scripts` in every directory. Build compact with `pnpm build`; in touch run `node generate-css.ts`, then `pnpm exec expo export --platform web --output-dir dist`. Then, from the `tests` copy:
+
+- `./matrix.sh <dir with compact/ and touch/>` runs every web probe in the three engines; `ENGINE=firefox ./run.sh <dir> 1 node pending-browser.ts` runs one.
+- `node package-checks.ts <adapter.tgz> <theme.tgz> <compact> <touch>` runs the package checks, and `node server-render.ts` inside compact renders on a server.
+- `ELECTRON=<binary> SPIKE_ROOT=<compact/dist> node electron-probe.ts` runs the desktop flow.
+
+For the declaration check, copy [declaration-consumer.ts.txt](evidence/0.0.3/declaration-consumer.ts.txt) into an installed consumer as `declaration-consumer.ts` and run `pnpm exec tsc --noEmit --ignoreConfig --strict --skipLibCheck false --module nodenext --types react declaration-consumer.ts`.
 
 ## History
 
-The commands in this part are records. `consumers/` has since moved to 0.0.3 and no longer builds against the 0.0.0 to 0.0.2 archives; the older consumer sources are not kept here, so those runs cannot be repeated from this repository alone.
+The commands in this part are records. `consumers/` has since moved on and no longer builds against the 0.0.0 to 0.0.2 archives; the older consumer sources are not kept here, so those runs cannot be repeated from this repository alone.
 
 ## Evidence and limits
 

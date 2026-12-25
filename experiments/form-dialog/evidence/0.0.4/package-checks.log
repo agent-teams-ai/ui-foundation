@@ -1,0 +1,25 @@
+$ node package-checks.ts <adapter.tgz> <theme.tgz> <compact> <touch>
+{"check":"archive","package":"ui-form-dialog-experiment@0.0.4","sha256":"a475de1ac24928b4a8101d2fba9d1bd730fcb8988f2154003beaf468aaad1b41","files":13,"externalLinks":0,"secrets":0,"result":"PASS"}
+{"check":"archive","package":"theme-contract-experiment@0.0.1","sha256":"f74c9c18734836aacef3b4b1a780d4aac20b35a56febf6aeb094e8fdf72bc71a","files":6,"externalLinks":0,"secrets":0,"result":"PASS"}
+{"check":"theme entries without a renderer","dependenciesInstalled":0,"result":"PASS"}
+{"check":"single instance","consumer":"compact","packages":["react","react-dom","react-native","react-native-web","tamagui","@tamagui/core","@tamagui/web","theme-contract-experiment","ui-form-dialog-experiment"],"result":"PASS"}
+{"check":"single instance","consumer":"touch","packages":["react","react-dom","react-native","react-native-web","tamagui","@tamagui/core","@tamagui/web","theme-contract-experiment","ui-form-dialog-experiment"],"result":"PASS"}
+exit=0
+$ node server-render.ts
+{"host":"node","version":"v26.15.1","themeAndComponents":"PASS","independentRequests":"PASS","linkedError":"PASS"}
+exit=0
+$ separate declaration consumer, skipLibCheck false
+exit=0
+$ adapter strict check, skipLibCheck false (expected to fail)
+diagnostics=80 in package source=0
+$ expo export --platform ios
+iOS Bundled 31554ms index.ts (1127 modules)
+_expo/static/js/ios/index-4b32968da1ac5744cdf1c65ae110e01e.hbc (2.9MB)
+exit=0
+$ expo export --platform android
+Android Bundled 38500ms index.ts (1125 modules)
+_expo/static/js/android/index-26db237aa997db4a214b1bbea3d3b91c.hbc (2.9MB)
+exit=0
+$ template-drift.ts <typescript-frontend-template 561dda9>
+{"roles":9,"themes":["oceanLight","oceanDark","forestLight","forestDark"],"drift":"none","negativeControls":"PASS"}
+exit=0
