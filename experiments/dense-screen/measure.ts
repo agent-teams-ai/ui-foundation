@@ -64,6 +64,8 @@ const percentile = (values: readonly number[], share: number) =>
   [...values].sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(values.length * share))] ?? Number.NaN;
 
 async function measure(page: Page, cdp: CDPSession, url: string, host: string, kit: string, slowdown: number): Promise<Run> {
+  // Other work on the machine takes the processor from the measured page, so a run waits for a free core.
+  while (loadavg()[0]! >= cpus().length) await new Promise((resolve) => setTimeout(resolve, 5000));
   const load = round(loadavg()[0]!);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await page.goto(`${url}?kit=${kit}`);
