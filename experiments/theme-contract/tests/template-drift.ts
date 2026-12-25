@@ -19,10 +19,11 @@ function generatorRoles(source: string): string[] {
 function checkRoles(roles: readonly string[]): void {
   assert.deepEqual([...roles].sort(), [...themeRoles].sort(), "the generator and the contract have different roles");
 }
-/** The generator writes plain data, so the module loads without the template's dependencies. */
-async function load(source: string): Promise<Record<string, Theme>> {
-  const module = (await import(`data:text/javascript,${encodeURIComponent(source.replaceAll("} as const;", "};"))}`)) as { themes: Record<string, Theme> };
-  return module.themes;
+/** Reads the generated literal as data; nothing from the checkout is executed. */
+function parseThemes(source: string): Record<string, Theme> {
+  const literal = /^export const themes = (\{.*?^\}) as const;$/msu.exec(source)?.[1];
+  assert.ok(literal, "the generated file no longer declares `themes`");
+  return JSON.parse(literal.replace(/^(\s*)(\w+):/gmu, '$1"$2":').replace(/,(\s*\})/gu, "$1")) as Record<string, Theme>;
 }
 function checkThemes(themes: Record<string, Theme>): void {
   assert.ok(Object.keys(themes).length > 0, "the template has no generated themes");
@@ -33,7 +34,7 @@ function checkThemes(themes: Record<string, Theme>): void {
 }
 
 const roles = generatorRoles(generator);
-const themes = await load(generated);
+const themes = parseThemes(generated);
 checkRoles(roles);
 checkThemes(themes);
 
@@ -41,6 +42,7 @@ checkThemes(themes);
 assert.throws(() => checkRoles(roles.slice(1)), /different roles/u);
 assert.throws(() => checkRoles([...roles, "warning"]), /different roles/u);
 assert.throws(() => generatorRoles(generator.replace("const keys", "const names")), /no longer declares/u);
+assert.throws(() => parseThemes(generated.replace("const themes", "const palettes")), /no longer declares/u);
 const [name, colors] = Object.entries(themes)[0]!;
 const { danger: _, ...incomplete } = colors;
 assert.throws(() => checkThemes({ [name]: incomplete as Theme }), /Missing base role: danger/u);

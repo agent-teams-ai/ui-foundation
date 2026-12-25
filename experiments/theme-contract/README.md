@@ -37,12 +37,12 @@ export TMPDIR="$PROOF" npm_config_cache="$PROOF/cache"
 "$TSC" --version
 "$TSC" -p experiments/theme-contract/tsconfig.json
 npm pack ./experiments/theme-contract --pack-destination "$PROOF" --ignore-scripts --json > "$PROOF/pack.json"
-shasum -a 256 "$PROOF/theme-contract-experiment-0.0.1.tgz"
+shasum -a 256 "$PROOF/theme-contract-experiment-0.0.2.tgz"
 for name in alpha beta; do
   mkdir -p "$PROOF/$name"
   cp "experiments/theme-contract/consumers/$name/main.ts" experiments/theme-contract/consumers/package.json experiments/theme-contract/consumers/tsconfig.json "$PROOF/$name/"
-  (cd "$PROOF/$name" && npm install --offline --no-audit --no-fund --ignore-scripts "$PROOF/theme-contract-experiment-0.0.1.tgz" && "$TSC" -p tsconfig.json && node dist/main.js)
-  for file in index.js index.d.ts contrast.js contrast.d.ts; do
+  (cd "$PROOF/$name" && npm install --offline --no-audit --no-fund --ignore-scripts "$PROOF/theme-contract-experiment-0.0.2.tgz" && "$TSC" -p tsconfig.json && node dist/main.js)
+  for file in index.js index.d.ts contrast.js contrast.d.ts theme.js theme.d.ts; do
     cmp "$ROOT/experiments/theme-contract/dist/$file" "$PROOF/$name/node_modules/theme-contract-experiment/dist/$file"
   done
 done

@@ -1,4 +1,4 @@
-import type { Theme } from "./index.js";
+import { createTheme, type Theme } from "./theme.js";
 
 /** Text and its background. Focus, borders and interaction states need a check of the rendered control. */
 const readablePairs = [
@@ -28,12 +28,14 @@ function luminance(hex: string): number {
 
 /**
  * Pairs that are too close to read, or an empty list. Call it on the result of `createTheme`,
- * after overrides, and keep the previous theme when the list is not empty.
+ * after overrides, and keep the previous theme when the list is not empty. Throws on malformed colors,
+ * which have no contrast to compare.
  */
 export function contrastFailures(theme: Theme): readonly ContrastFailure[] {
+  const colors = createTheme(theme);
   return readablePairs.flatMap(([foreground, background]) => {
-    const a = luminance(theme[foreground]);
-    const b = luminance(theme[background]);
+    const a = luminance(colors[foreground]);
+    const b = luminance(colors[background]);
     const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     return ratio < MINIMUM_RATIO ? [{ foreground, background, ratio }] : [];
   });
