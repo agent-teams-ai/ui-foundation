@@ -1,4 +1,4 @@
-import { createTheme, type Theme } from "theme-contract-experiment";
+import { contrastFailures, createTheme, type Theme } from "theme-contract-experiment";
 const brand: Theme = {
   surface: "#f3f8f3",
   panel: "#ffffff",
@@ -51,6 +51,17 @@ for (const [base, override] of [
   }
   if (!rejected) {
     throw Error("invalid input accepted");
+  }
+}
+for (const text of ["#12345g", "#fff", "black"]) {
+  let rejected = false;
+  try {
+    contrastFailures({ ...brand, text });
+  } catch (e) {
+    rejected = e instanceof TypeError;
+  }
+  if (!rejected) {
+    throw Error(`contrast of a malformed color accepted: ${text}`);
   }
 }
 console.log("beta: distinct brand, local corner, invalid input rejected");

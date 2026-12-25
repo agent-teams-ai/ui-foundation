@@ -1,4 +1,4 @@
-import { createTheme, type Theme } from "theme-contract-experiment";
+import { contrastFailures, createTheme, type Theme } from "theme-contract-experiment";
 const brand: Theme = {
   surface: "#f4f8fc",
   panel: "#ffffff",
@@ -25,6 +25,21 @@ if (
 ) {
   throw Error("alpha isolation");
 }
+// A host applies a runtime change only when the final colors stay readable.
+let applied = theme;
+function apply(overrides: Partial<Theme>): string[] {
+  const next = createTheme(brand, overrides);
+  const failures = contrastFailures(next);
+  if (failures.length === 0) applied = next;
+  return failures.map(({ foreground, background, ratio }) => `${foreground}/${background} ${ratio.toFixed(2)}`);
+}
+const rejected = apply({ text: brand.surface });
+if (rejected.join() !== "text/surface 1.00,text/panel 1.07" || applied !== theme) {
+  throw Error(`unreadable override: ${rejected.join()}`);
+}
+if (apply({ accent: "#0b3d75" }).length !== 0 || applied.accent !== "#0b3d75") {
+  throw Error("readable override refused");
+}
 try {
   (theme as { accent: string }).accent = "#000000";
   throw Error("mutation accepted");
@@ -42,4 +57,4 @@ if (false) {
   theme.text = "#000000";
   void missing;
 }
-console.log("alpha: isolated override, local inset, immutable");
+console.log("alpha: isolated override, local inset, immutable, unreadable override keeps the previous theme");
