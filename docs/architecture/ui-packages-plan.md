@@ -19,8 +19,10 @@ The decisions are in [ADR-0001](../decisions/0001-tamagui-as-the-single-ui-base.
 [ADR-0002](../decisions/0002-ui-packages-layers-and-plugin-boundary.md) and
 [ADR-0003](../decisions/0003-local-admission-for-0-x-packages.md).
 
-**Done:** stage 1 and the part of stage 0 that belongs to this repository.
-`ui-tamagui` does not exist yet, so its API below is a plan.
+**Done:** stage 1 and the part of stage 0 that belongs to this repository. Stage 2
+is implemented and waits for review; the
+[adoption record](../../packages/ui-tamagui/README.md#adoption-record) says what was
+checked.
 
 **Left of stage 0, in other repositories:**
 

@@ -29,8 +29,10 @@ Follow the [Universal SDK engineering standard](https://github.com/agent-teams-a
   Qualify the same packed neutral artifacts with independent consumers,
   including an application with no Agent Teams or Management code.
 - Follow BOOTSTRAP before production source or Docs adoption. No placeholder
-  packages, guessed version pins or invented qualification evidence. The theme
-  package keeps its own [adoption record](packages/theme/README.md#adoption-record).
+  packages, guessed version pins or invented qualification evidence. The
+  adoption records of the packages are in their README:
+  [theme](packages/theme/README.md#adoption-record) and
+  [components](packages/ui-tamagui/README.md#adoption-record).
 
 <!-- agent-teams-docs:route/v1 begin -->
 Use [.agents/skills/docs-authoring/SKILL.md](.agents/skills/docs-authoring/SKILL.md) for documentation.

@@ -38,7 +38,7 @@ Not covered: a real IME (the guard is tested with synthetic events), hydration a
 | Adapter's own strict check with `skipLibCheck: false` | FAIL: 80 diagnostics, none in this package's source (Tamagui 3.3.3, and React Native globals against DOM). The build still needs the skip. A separate consumer of the public declarations passes without it |
 | Strict `style-src` without the host setup below | The page is unstyled or the modal stops receiving clicks |
 | Vite development SSR (`ssrLoadModule`) of the components | FAIL: React Native Web's CommonJS dependencies are not evaluated. The production server build works |
-| Every focused control disabled at once, as during a save, then a press on the last disabled one | One Tab can land on the opener behind the dialog before the next Tab returns inside. The adapter does not prevent it yet; the consumers ignore the opener while a save runs |
+| Every focused control disabled at once, as during a save, then a press on the last disabled one | One Tab can land on the opener behind the dialog before the next Tab returns inside. The adapter does not prevent it; the consumers ignore the opener while a save runs. Fixed in [`ui-tamagui`](../../packages/ui-tamagui/README.md), where a test repeats this case |
 | A theme without all nine roles | Rejected by the theme contract. The adapter's `/theme` helper only checks types |
 
 ### What the adapter removes

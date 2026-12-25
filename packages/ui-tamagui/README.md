@@ -1,0 +1,210 @@
+# @agent-teams/ui-tamagui
+
+`TextField`, `Dialog` and `Button` for web, Electron and Expo, built on
+[Tamagui](https://tamagui.dev). One API on all platforms. Each product keeps its
+own colors, fonts, texts and icons.
+
+## Quick start
+
+The package works with one tested line: Tamagui 3.3, React 19.3 and, in native
+applications, React Native 0.88 with Expo 58. The peer dependencies refuse other
+versions.
+
+`ui.ts` builds the Tamagui config of the product:
+
+```tsx
+// ui.ts
+import { createUiConfig } from "@agent-teams/ui-tamagui/config";
+import { installThemeStyles } from "@agent-teams/ui-tamagui/styles";
+import { checkContrast, createTheme } from "@agent-teams/ui-theme";
+import { createTamagui } from "tamagui";
+
+const light = createTheme({
+  surface: "#f4f8fc",
+  panel: "#ffffff",
+  text: "#142538",
+  muted: "#52677d",
+  accent: "#0754a5",
+  onAccent: "#ffffff",
+  border: "#cbd9e7",
+  focus: "#0754a5",
+  danger: "#ae2537",
+});
+if (checkContrast(light).length > 0) throw new Error("The theme is not readable");
+
+export const config = createTamagui(
+  // `success` belongs to this product. It is passed through unchanged.
+  createUiConfig({ themes: { light: { ...light, success: "#17663a" } } }),
+);
+
+type Config = typeof config;
+declare module "tamagui" {
+  interface TamaguiCustomConfig extends Config {}
+}
+
+export const stylesInstalled = installThemeStyles(() => config.getCSS());
+```
+
+`Rename.tsx` uses the components:
+
+```tsx
+// Rename.tsx
+import { Button, Dialog, TextField } from "@agent-teams/ui-tamagui";
+import { useRef, useState } from "react";
+import { TamaguiProvider } from "tamagui";
+import { config, stylesInstalled } from "./ui";
+
+export function Rename({ save }: { readonly save: (name: string) => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string>();
+  const [pending, setPending] = useState(false);
+  const busy = useRef(false); // state is too late for the second of two quick presses
+
+  async function submit() {
+    if (busy.current) return;
+    if (!name.trim()) return setError("Enter a name");
+    busy.current = true;
+    setError(undefined);
+    setPending(true);
+    try {
+      await save(name.trim());
+      setOpen(false);
+    } catch {
+      setError("Could not save. Try again.");
+    } finally {
+      busy.current = false;
+      setPending(false);
+    }
+  }
+
+  return (
+    <TamaguiProvider config={config} defaultTheme="light" disableInjectCSS={stylesInstalled}>
+      <Dialog
+        open={open}
+        // A running save cannot be taken back, so the dialog stays open.
+        onOpenChange={(next) => (next || !busy.current) && setOpen(next)}
+        trigger={<Button label="Rename" />}
+        title="Rename project"
+        description="Everyone in the project sees the name."
+        actions={
+          <>
+            <Button label="Cancel" disabled={pending} onPress={() => setOpen(false)} />
+            <Button label="Save" tone="primary" pending={pending} onPress={() => void submit()} />
+          </>
+        }
+      >
+        <TextField label="Name" value={name} onChange={setName} error={error} readOnly={pending} onSubmit={() => void submit()} />
+      </Dialog>
+    </TamaguiProvider>
+  );
+}
+```
+
+## Components
+
+All texts come from the product. Styles cannot be passed in: change the look with
+the theme, then `size` and `tone`, then composition through `children`, `icon` and
+`actions`. For layout and plain text use Tamagui directly.
+
+`size` is `sm` (32), `md` (40, default) or `lg` (48). The spacing of the host
+config does not change these heights. Use `lg` on touch screens.
+
+| `Button` | |
+| --- | --- |
+| `label` | Required. Visible text and accessible name |
+| `onPress` | Optional, because a `Dialog` trigger gets it from the dialog |
+| `icon`, `iconOnly` | A ready element, hidden from assistive technology. With `iconOnly` the label is only the accessible name |
+| `tone` | `neutral` (default), `primary` or `danger` |
+| `pending` | Shows progress and ignores presses. Keeps focus and the name, sets `aria-busy` |
+| `disabled` | Loses focus on web. During a save prefer `pending` on the pressed button |
+| `size`, `testID`, `ref.focus()` | |
+| `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-describedby`, `aria-pressed` | Passed through |
+
+| `TextField` | |
+| --- | --- |
+| `label`, `value`, `onChange` | Required. `onChange` gets the text |
+| `hint`, `error` | Text below the field. The error replaces the hint and marks the field invalid |
+| `readOnly` | Use it while saving, because `disabled` loses focus |
+| `onSubmit` | Enter or the submit key of the keyboard. Ignores Enter that confirms IME input or is held down |
+| `placeholder`, `disabled`, `size`, `testID`, `ref.focus()` | |
+
+| `Dialog` | |
+| --- | --- |
+| `open`, `onOpenChange` | The product owns the state. A close request also comes from Escape, a press outside and Android Back. Keep `open` to refuse it |
+| `trigger` | Optional element that opens the dialog and gets focus back. Without it, focus returns to where it was |
+| `title`, `description`, `children`, `actions` | Required |
+
+## Other entries
+
+| Entry | Purpose |
+| --- | --- |
+| `/config` | `createUiConfig({ themes, fonts? })` returns the input for `createTamagui`. The components use the fonts `body` and `heading`, made with Tamagui's `createFont`; the system font is the default. The result can be extended before `createTamagui` |
+| `/theme` | `toTamaguiTheme(theme)` converts one theme. Throws a `TypeError` on a missing or malformed role, and when a product color takes a reserved name such as `background` |
+| `/styles` | `installThemeStyles(readCss)` installs the theme CSS under a strict content policy. On a server and in native it does nothing and returns `false` |
+
+## What the product must do
+
+1. Keep one copy of React and one of Tamagui.
+2. Build the config with `createUiConfig`. Without it the components do not find
+   their colors, and TypeScript does not report it.
+3. Call `checkContrast` after all color overrides.
+4. With a strict content policy, call `installThemeStyles` once before the first
+   render, pass the result as `disableInjectCSS`, and allow the hash of an empty
+   style: `style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='`.
+5. Own validation, the operation and its errors. Return focus to an invalid field
+   with `ref.focus()`, and guard against a second submit of the same operation.
+6. In React Native, wrap the application in its own safe area. The dialog keeps
+   itself above the keyboard.
+
+Bundlers choose the platform by the `react-native` condition of `exports`. Metro
+sets it for iOS and Android. A web build does not import `react-native`.
+
+`skipLibCheck: true` is needed where `/config` is imported, because the
+declarations of Tamagui do not pass a full check. The other entries do.
+
+## Development
+
+Run from this directory with the Node version from the repository root. The
+package and each fixture have their own lock file.
+
+```sh
+(cd ../theme && pnpm install --frozen-lockfile --ignore-scripts && pnpm build)
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm exec playwright install chromium firefox webkit
+pnpm sdk:check
+```
+
+`sdk:check` packs both UI packages, installs the archives in
+[`fixtures/compact`](https://github.com/agent-teams-ai/ui-foundation/tree/main/fixtures/compact)
+(Vite) and
+[`fixtures/touch`](https://github.com/agent-teams-ai/ui-foundation/tree/main/fixtures/touch)
+(Expo), then checks the archive, types, bundles and the browser scenarios.
+`ENGINES=chromium` limits the browsers. The Electron and simulator scenarios in
+`tests/electron` and `tests/native` are started by hand before a release.
+
+## Adoption record
+
+The package follows the [Universal SDK standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md),
+profile E (embedded library), and is admitted by
+[ADR-0003](https://github.com/agent-teams-ai/ui-foundation/blob/main/docs/decisions/0003-local-admission-for-0-x-packages.md).
+
+- **Public contract:** the root entry, `/config`, `/theme` and `/styles`. ESM with
+  type declarations. Only `/config` exposes Tamagui types.
+- **Checked in CI on every change:** one archive installed in both fixtures; its
+  file list, imports and closed internals; full declaration checking of every entry
+  except `/config`, with wrong props that must not compile; the examples above;
+  server rendering; which variant Vite and Metro take for web, iOS and Android. In
+  Chromium, Firefox and WebKit: validation, synthetic IME events, focus, axe, right
+  to left text, zoom of 200% and 400%, control heights under a changed host config,
+  and a strict content policy without violations.
+- **Checked by hand on 2026-12-25 on macOS:** the dialog scenario in Electron
+  45.8.2, and in Expo Go 58 on an Android 16 emulator and an iOS 26.3 simulator:
+  keyboard, rejected save, double press, theme switch, and Back on Android.
+- **Not checked:** physical devices, screen readers, a real IME, a native build
+  without Expo Go, older Android and iOS, landscape and large system text in
+  native, a packaged Electron application, Windows and Linux desktops.
+- **Known limits:** with the keyboard open on a phone, the actions of a tall dialog
+  can be below the visible part and need scrolling. While a native field is
+  read-only and keeps focus, a typed character can flash before it is refused.
+- **Status:** not published to npm and not yet used by a product.

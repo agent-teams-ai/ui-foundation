@@ -1,0 +1,31 @@
+{
+  "name": "touch-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Touch product on Expo for iOS, Android and web. `vendor` holds the unpacked archives of the two UI packages.",
+  "type": "module",
+  "main": "index.ts",
+  "packageManager": "pnpm@11.28.10",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "expo export --platform web --output-dir dist"
+  },
+  "dependencies": {
+    "@agent-teams/ui-tamagui": "file:./vendor/ui-tamagui",
+    "@agent-teams/ui-theme": "file:./vendor/ui-theme",
+    "@expo/metro-runtime": "58.0.19",
+    "@tamagui/config": "3.3.3",
+    "expo": "58.1.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-web": "0.21.4",
+    "tamagui": "3.3.3"
+  },
+  "devDependencies": {
+    "@react-native/metro-config": "0.88.2",
+    "@types/react": "19.3.4",
+    "typescript": "7.1.2"
+  }
+}
