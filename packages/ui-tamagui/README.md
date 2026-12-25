@@ -245,13 +245,15 @@ profile E (embedded library), and is admitted by
   Chromium, Firefox and WebKit: validation, synthetic IME events, focus, axe, right
   to left text, window sizes that match zoom of 200% and 400%, control heights
   under a changed host config, and a strict content policy without violations.
-- **Checked by hand on 2026-12-25 on macOS:** the dialog scenario in Electron
-  45.8.2, and in Expo Go 58 on an Android 16 emulator and an iOS 26.3 simulator:
+  Also the dialog scenario in `@agent-teams/electron-shell` with Electron 45.8.2 on
+  Linux. On macOS it was run by hand.
+- **Checked by hand on 2026-12-25 on macOS:** the dialog scenario in Expo Go 58 on an Android 16 emulator and an iOS 26.3 simulator:
   keyboard, rejected save, double press, theme switch, a press outside, and Back on
   Android. On the Android emulator also the return of focus to a field. With
   TalkBack on the emulator and VoiceOver on the simulator: moving to the title or
   to a focused field when the dialog opens, and back to the trigger.
-- **Not checked:** physical devices, screen readers beyond these steps, spoken
+- **Not checked:** in native, the announcement of an error and the fields for signing
+  in, which were added after these runs; physical devices, screen readers beyond these steps, spoken
   text, a real IME, a native build without Expo Go, older Android and iOS,
   landscape and large system text in native, a packaged Electron application,
   Windows and Linux desktops.
