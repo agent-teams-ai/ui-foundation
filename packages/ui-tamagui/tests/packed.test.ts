@@ -135,6 +135,8 @@ test("a server renders the components, and one request does not affect another",
   assert.doesNotMatch(light, /First|class="[^"]*t_compactDark/u);
   assert.doesNotMatch(dark, /role="dialog"/u);
   const field = renderInvalidField();
+  // This provider is an ordinary one, without `isSubtreeRoot`.
+  assert.match(field, /class="[^"]*t_compactLight/u, "the markup has its colors before JavaScript runs");
   const description = /<input[^>]*aria-describedby="([^"]+)"/u.exec(field)?.[1];
   assert.ok(description && field.includes(`id="${description}"`), "the error is linked in the server markup");
 });

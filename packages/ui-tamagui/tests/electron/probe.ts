@@ -1,11 +1,14 @@
-// The dialog scenario in Electron on the built compact fixture. Usage: ELECTRON=<binary> node tests/electron/probe.ts
+// The dialog scenario in the Electron shell, on the built compact fixture. Run it with `pnpm test:electron`.
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { _electron } from "playwright";
 
+// The version that the shell is checked with. In Node the package exports the path of the binary.
+const require = createRequire(path.resolve(import.meta.dirname, "../../../electron-shell/package.json"));
 const app = await _electron.launch({
-  executablePath: process.env["ELECTRON"]!,
-  args: [path.join(import.meta.dirname, "main.cjs")],
+  executablePath: require("electron") as string,
+  args: [path.join(import.meta.dirname, "main.mjs")],
   env: { ...process.env, FIXTURE_ROOT: path.resolve(import.meta.dirname, "../../../../fixtures/compact/dist") } as Record<string, string>,
 });
 try {
@@ -18,8 +21,8 @@ try {
   await page.addInitScript(() =>
     document.addEventListener("securitypolicyviolation", (event) => console.error(`CSP ${event.effectiveDirective}`)),
   );
-  const response = await page.reload({ waitUntil: "networkidle" });
-  assert.match((await response!.allHeaders())["content-security-policy"] ?? "", /style-src 'self'/u);
+  const response = await page.goto("app://local/?saveDelay=1000", { waitUntil: "networkidle" });
+  assert.match((await response!.allHeaders())["content-security-policy"] ?? "", /style-src 'self' .*form-action 'none'/u, "the policy of the shell");
   const focused = (name: string) =>
     page.waitForFunction(
       (expected) => (document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.tagName) === expected,

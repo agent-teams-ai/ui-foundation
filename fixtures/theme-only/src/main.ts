@@ -20,10 +20,11 @@ const brand: Theme = {
   surface: "#f4f8fc",
   panel: "#ffffff",
   text: "#142538",
-  muted: "#52677d",
+  muted: "#4b5f75",
   accent: "#0754a5",
   onAccent: "#ffffff",
   border: "#cbd9e7",
+  controlBorder: "#788a9e",
   focus: "#0754a5",
   danger: "#ae2537",
 };

@@ -27,7 +27,7 @@ export interface UiConfigOptions<ProductThemes extends Themes, ProductFonts exte
 export interface UiConfig<ProductThemes extends Themes, ProductFonts extends Fonts> {
   media: typeof media;
   shorthands: typeof shorthands;
-  settings: typeof settings;
+  settings: Omit<typeof settings, "addThemeClassName">;
   sizing: typeof defaultSizing;
   tokens: typeof tokens;
   themes: { [Name in keyof ProductThemes]: TamaguiTheme<ProductThemes[Name]> };
@@ -53,8 +53,14 @@ export function createUiConfig<ProductThemes extends Themes, ProductFonts extend
       return [name, { ...scaled, size: { ...scaled.size, ...font.size }, lineHeight: { ...scaled.lineHeight, ...font.lineHeight } }];
     }),
   );
+  const base = createV6Config({ themes: converted });
+  // With a theme class on the document the provider leaves it out of its own markup, so HTML from a
+  // server or a static export has no colors until JavaScript runs. An absent setting, unlike `false`,
+  // makes the provider render the class itself.
+  const { addThemeClassName: _documentClass, ...ownSettings } = base.settings;
   return {
-    ...createV6Config({ themes: converted }),
+    ...base,
+    settings: ownSettings,
     fonts: { ...systemFonts, ...productFonts },
   } as unknown as UiConfig<ProductThemes, ProductFonts>;
 }

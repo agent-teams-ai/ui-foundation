@@ -12,6 +12,7 @@ export const light = createTheme({
   accent: "#12643e",
   onAccent: "#ffffff",
   border: "#c8ddce",
+  controlBorder: "#748d7d",
   focus: "#12643e",
   danger: "#a4222e",
 });
@@ -19,10 +20,11 @@ export const dark = createTheme(light, {
   surface: "#10241a",
   panel: "#183426",
   text: "#ecfff2",
-  muted: "#b4ceba",
+  muted: "#cde4d3",
   accent: "#8fdaa9",
   onAccent: "#102619",
   border: "#426a51",
+  controlBorder: "#61866e",
   focus: "#8fdaa9",
   danger: "#ff9ea8",
 });

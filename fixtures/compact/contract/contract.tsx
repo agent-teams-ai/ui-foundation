@@ -22,6 +22,8 @@ export const accepted = [
   <TextField label="Name" value="" onChange={change} />,
   <TextField ref={field} label="Name" value="" onChange={change} hint="" error="" placeholder="" disabled readOnly onSubmit={() => {}} size="sm" testID="name" />,
   <TextField label="Name" value="" onChange={change} hint={undefined} error={undefined} placeholder={undefined} disabled={undefined} readOnly={undefined} onSubmit={undefined} size={undefined} testID={undefined} ref={undefined} />,
+  <TextField label="Password" value="" onChange={change} type="password" autoComplete="current-password" maxLength={64} onBlur={() => {}} />,
+  <TextField label="Name" value="" onChange={change} type={undefined} autoComplete={undefined} maxLength={undefined} onBlur={undefined} />,
   <Dialog open onOpenChange={(open: boolean) => void open} title="" description="" actions={null}>{null}</Dialog>,
   <Dialog open onOpenChange={() => {}} trigger={<Button label="Open" />} title="" description="" actions={null}>{null}</Dialog>,
 ];
@@ -51,6 +53,12 @@ export const rejected = [
   <TextField label="Name" value="" onChange={change} error />,
   // @ts-expect-error No such size.
   <TextField label="Name" value="" onChange={change} size={40} />,
+  // @ts-expect-error A number field changes what is typed, so it is not offered.
+  <TextField label="Name" value="" onChange={change} type="number" />,
+  // @ts-expect-error A misspelled name would be ignored by the browser.
+  <TextField label="Name" value="" onChange={change} autoComplete="password" />,
+  // @ts-expect-error No event is passed on.
+  <TextField label="Name" value="" onChange={change} onBlur={(event: string) => event} />,
   // @ts-expect-error The open state is required.
   <Dialog onOpenChange={() => {}} title="" description="" actions={null}>{null}</Dialog>,
   // @ts-expect-error The trigger is an element.

@@ -7,6 +7,7 @@ export const themeRoles = Object.freeze([
   "accent",
   "onAccent",
   "border",
+  "controlBorder",
   "focus",
   "danger",
 ] as const);

@@ -5,7 +5,8 @@ import { themeFromDtcg } from "../dist/dtcg.js";
 import { checkContrast, type Theme } from "../dist/index.js";
 
 type Tokens = Record<string, { $type?: string; $value: Record<string, unknown> }>;
-// Token sources and generated colors of typescript-frontend-template at 561dda9.
+// Token sources and generated colors of typescript-frontend-template at 561dda9, with `controlBorder` added
+// and `muted` moved towards `text` where it was below 4.5 on `border`.
 const read = async (name: string): Promise<unknown> =>
   JSON.parse(await readFile(new URL(`template/${name}.json`, import.meta.url), "utf8"));
 const expected = (await read("expected")) as Record<string, Theme>;
