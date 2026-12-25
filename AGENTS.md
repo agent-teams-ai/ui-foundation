@@ -4,8 +4,8 @@
 read the [organization rule and maintained executable examples](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md#live-update-first-start-here).
 Check their current source, contracts and qualification before using them.
 
-Read [README](README.md), [architecture](docs/architecture/vision.md),
-[research plan](docs/research/ui-foundation-plan.md) and
+Read [README](README.md), [decisions](docs/decisions/README.md),
+[UI packages plan](docs/architecture/ui-packages-plan.md) and
 [BOOTSTRAP](BOOTSTRAP.md). Follow the
 [organization Engineering Quality Standard](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md)
 and [ecosystem vision](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md).

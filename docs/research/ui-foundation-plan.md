@@ -1,17 +1,18 @@
 ---
 id: research.ui-foundation-plan
 type: study
-status: proposed
+status: superseded
 owner: "ui/maintainers"
 summary: Research and qualify independent UI mechanisms before selecting production packages.
 ---
 
 # UI Foundation research and qualification
 
-Status: research in progress. The independent owner boundary is accepted; no
-production UI framework, renderer, package design or implementation is selected.
-The private Combobox experiment below exercises one candidate with disposable
-consumers, independently of production admission and product integration.
+Status: history. The renderer and packages are selected in the
+[decisions](../decisions/README.md); current work follows the
+[UI packages plan](../architecture/ui-packages-plan.md). The text below records
+the state before that choice. The Combobox experiment on Zag stays as evidence
+and is not a candidate for the library.
 
 | Priority | Research | Required output |
 | --- | --- | --- |

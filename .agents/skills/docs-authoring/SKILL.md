@@ -8,7 +8,7 @@ description: Create and maintain UI Foundation documentation using the portable 
 Protocol declaration: agent-teams.docs-protocol/v1.
 
 Read `docs.config.yaml` and the local authority files before changing documentation.
-Read `pnpm docs:info` and choose the registered architecture, study, or index type. Product decisions remain in their owning repositories.
+Read `pnpm docs:info` and choose the registered architecture, study, adr, or index type. Product decisions remain in their owning repositories.
 
 1. Discover existing material with `docs-protocol find --consumer . --profile docs.config.yaml --text QUERY`.
 2. Preview creation with `docs-protocol new --consumer . --profile docs.config.yaml --type TYPE --id ID --title "TITLE" --owner OWNER_ID --summary "SUMMARY" --dry-run`.

@@ -37,3 +37,11 @@ authoring:
       heading: {kind: title}
       reachability: {kind: manual-fixed-index, indexPath: docs/research/README.md}
       ownerSetId: documentation
+    - type: adr
+      initialStatus: proposed
+      identity: {kind: explicit, format: adr-four-digits}
+      placement: {kind: collection, directory: docs/decisions, filename: numeric-id-slug}
+      template: {kind: fenced-markdown-body, path: .docs-protocol/templates/adr.md}
+      heading: {kind: id-colon-title}
+      reachability: {kind: manual-fixed-index, indexPath: docs/decisions/README.md}
+      ownerSetId: documentation

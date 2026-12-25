@@ -10,3 +10,4 @@ summary: Navigate UI Foundation architecture and research.
 
 - [Architecture](architecture/README.md)
 - [Research](research/README.md)
+- [Decisions](decisions/README.md)

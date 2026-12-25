@@ -9,7 +9,7 @@ agentWorkflow:
   adoption: portable-v1
 relations:
   blockers:
-    types: [architecture, study]
+    types: [architecture, study, adr]
     statuses: [proposed]
-    subjectIncompatibleStatuses: [active, deprecated, superseded]
+    subjectIncompatibleStatuses: [accepted, active, deprecated, superseded]
 semanticValidatorIds: []

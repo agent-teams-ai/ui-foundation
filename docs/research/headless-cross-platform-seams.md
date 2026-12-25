@@ -1,14 +1,16 @@
 ---
 id: research.headless-cross-platform-seams
 type: study
-status: proposed
+status: superseded
 owner: "ui/maintainers"
 summary: Qualify neutral UI behavior, web widget adapters, native presentation and plugin-compatible host surfaces without coupling product capabilities to React or inventing a universal renderer.
 ---
 
 # Framework-neutral UI Foundation and cross-platform presentation seams
 
-**Evidence review:** 2026-12-03. **Status:** proposed research/qualification design, **not** a framework decision, approved production package, implementation or plugin SDK. The accepted [UI Foundation ownership](../architecture/vision.md), [research plan](ui-foundation-plan.md), [organization ecosystem map](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md), [Get Modular](https://github.com/agent-teams-ai/get-modular/blob/main/docs/guides/consumer-quickstart.md), [Extension Foundation](https://github.com/agent-teams-ai/extension-foundation/blob/main/docs/architecture/extension-model.md) and [LMU headless UI direction](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/headless-plugins-and-ui.md) retain their owners and constraints.
+**Superseded on 2026-12-25.** [ADR-0001](../decisions/0001-tamagui-as-the-single-ui-base.md) selects Tamagui for web, desktop and mobile instead of Zag and Ark, and defines where `skipLibCheck` is allowed. [ADR-0002](../decisions/0002-ui-packages-layers-and-plugin-boundary.md) defines the packages and the plugin boundary. The recommendation and gates below are history.
+
+**Evidence review:** 2026-12-03. **Status at that time:** proposed research/qualification design, **not** a framework decision, approved production package, implementation or plugin SDK. The accepted [UI Foundation ownership](../architecture/vision.md), [research plan](ui-foundation-plan.md), [organization ecosystem map](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md), [Get Modular](https://github.com/agent-teams-ai/get-modular/blob/main/docs/guides/consumer-quickstart.md), [Extension Foundation](https://github.com/agent-teams-ai/extension-foundation/blob/main/docs/architecture/extension-model.md) and [LMU headless UI direction](https://github.com/agent-teams-ai/live-module-updates/blob/main/docs/architecture/headless-plugins-and-ui.md) retain their owners and constraints.
 
 ## Recommendation
 
