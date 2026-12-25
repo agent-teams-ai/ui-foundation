@@ -1,4 +1,5 @@
 // Drives the touch consumer in Expo Go on an emulator. Usage: ADB=/path/adb SERIAL=emulator-5580 node android-native.ts
+// Start Expo with EXPO_PUBLIC_SAVE_DELAY_MS=10000, so that Back in the last step arrives during the save.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 
@@ -112,3 +113,16 @@ if (has(dialogTitle)(tree())) adb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
 nodes = await waitFor('closed by Back', gone(dialogTitle));
 assert.ok(has('saved')(nodes) && has('Open editor')(nodes), 'Back closes only the dialog and discards the draft');
 result('Android Back closes without saving');
+
+tap(button(nodes, 'Open editor'));
+await waitFor('dialog', has(dialogTitle));
+await replace('held');
+tap(button(tree(), 'Save'));
+await waitFor('pending save', has('Saving…'));
+// The first Back may only hide the keyboard, the second then reaches the dialog.
+for (let press = 0; press < 2; press++) { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await sleep(500); }
+nodes = tree();
+assert.ok(has(dialogTitle)(nodes) && has('Saving…')(nodes), 'Back during a save keeps the dialog');
+nodes = await waitFor('settled save', gone(dialogTitle));
+assert.ok(has('held')(nodes) && has('3')(nodes), 'the pending save still settles once');
+result('Android Back during a save does not close or repeat it');

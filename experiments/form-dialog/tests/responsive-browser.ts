@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { chromium, type Locator } from 'playwright';
-const executablePath = process.env.BROWSER_EXECUTABLE;
-const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+import type { Locator } from 'playwright';
+import { engine, launch } from './support.ts';
+
+const browser = await launch();
 async function insideViewport(locator: Locator) {
   return locator.evaluate(element => {
     const rect = element.getBoundingClientRect();
@@ -31,7 +32,8 @@ try {
       if (actionable) errorVisible = await dialog.getByText('A value is required').isVisible();
       const error = dialog.getByText('A value is required');
       const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
-      console.log(JSON.stringify({ consumer: spec.name, viewport, before, actionable, errorVisible, after: { field: await insideViewport(field), save: await insideViewport(save), cancel: await insideViewport(cancel), error: errorVisible ? await insideViewport(error) : null } }));
+      assert.ok(actionable && errorVisible, `Save is not usable at ${viewport.width}x${viewport.height}`);
+      console.log(JSON.stringify({ engine, consumer: spec.name, viewport, before, actionable, errorVisible, after: { field: await insideViewport(field), save: await insideViewport(save), cancel: await insideViewport(cancel), error: errorVisible ? await insideViewport(error) : null } }));
       await context.close();
     }
   }
