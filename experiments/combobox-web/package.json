@@ -14,7 +14,7 @@
     "refresh:consumer-locks": "pnpm typecheck && pnpm build && node scripts/qualify.ts --refresh-consumer-locks"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "esbuild": "0.28.2",
     "typescript": "7.0.2"
