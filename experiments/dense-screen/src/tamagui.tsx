@@ -25,15 +25,16 @@ const Pane = styled(View, {
 const Splitter = styled(View, { w: 6, cursor: "web:col-resize", backgroundColor: "border hover:focus" });
 const Scroll = styled(View, { h: "100%", overflow: "auto" });
 const Spacer = styled(View, { position: "relative" });
+// Rows are placed with `top`: Tamagui turns a `transform` in `style` into a new CSS rule for each position.
 const Row = styled(View, {
   position: "absolute",
-  t: 0,
   l: 0,
   r: 0,
   flexDirection: "row",
   items: "center",
   gap: 8,
   px: 8,
+  borderWidth: 0,
   borderBottomWidth: 1,
   borderStyle: "solid",
   borderColor: "border",

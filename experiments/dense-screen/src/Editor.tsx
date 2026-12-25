@@ -12,7 +12,7 @@ export const Editor = memo(function Editor() {
       doc: source,
       root,
       parent: root,
-      extensions: [basicSetup, javascript(), EditorView.theme({ "&": { height: "100%", background: "#fff", fontSize: "12px" } })],
+      extensions: [basicSetup, javascript(), EditorView.theme({ "&": { height: "100%", color: "#142538", background: "#fff", fontSize: "12px" } })],
     });
     return () => view.destroy();
   }, []);

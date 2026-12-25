@@ -3,8 +3,12 @@ import { createRoot } from "react-dom/client";
 import type { Kit } from "./kit";
 import { Screen } from "./Screen";
 
-const kit: Kit =
-  new URLSearchParams(location.search).get("kit") === "dom" ? (await import("./dom")).kit : (await import("./tamagui")).kit;
+const variants: Record<string, () => Promise<{ kit: Kit }>> = {
+  dom: () => import("./dom"),
+  tamagui: () => import("./tamagui"),
+  mixed: () => import("./mixed"),
+};
+const { kit } = await variants[new URLSearchParams(location.search).get("kit") ?? "tamagui"]!();
 
 /** Opens and closes the whole screen, as a product does when it changes a tab. */
 function App() {

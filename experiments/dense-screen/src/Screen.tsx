@@ -20,7 +20,7 @@ interface RowProps {
 
 const TableRow = memo(function TableRow({ kit, item, top, selected, pinned, onSelect, onPin }: RowProps) {
   return (
-    <kit.Row selected={selected} onPress={() => onSelect(item.id)} style={{ height: ROW_HEIGHT, transform: `translateY(${top}px)` }}>
+    <kit.Row selected={selected} onPress={() => onSelect(item.id)} style={{ height: ROW_HEIGHT, top }}>
       <kit.Badge state={item.state} />
       <kit.Cell column="sm" muted>{`#${item.id}`}</kit.Cell>
       <kit.Cell column="grow">{item.title}</kit.Cell>
@@ -49,7 +49,7 @@ const TreeLine = memo(function TreeLine({ kit, node, top, onToggle }: { kit: Kit
       leaf={node.leaf}
       testID={node.key}
       onPress={() => onToggle(node.group)}
-      style={{ height: TREE_ROW_HEIGHT, transform: `translateY(${top}px)` }}
+      style={{ height: TREE_ROW_HEIGHT, top }}
     >
       <kit.Cell column="sm" muted>{node.leaf ? "–" : node.collapsed ? "▸" : "▾"}</kit.Cell>
       <kit.Cell column="grow">{node.leaf ? `Task ${node.key}` : `Team ${node.group}`}</kit.Cell>
@@ -76,7 +76,9 @@ function List({ kit, testID, count, size, getKey, onVisible, children }: {
     overscan: 6,
   });
   const items = virtualizer.getVirtualItems();
-  useEffect(() => onVisible?.(items.map(({ index }) => index)));
+  useEffect(() => {
+    onVisible?.(items.map(({ index }) => index));
+  });
   return (
     <kit.Scroll ref={scroller} testID={testID}>
       <kit.Spacer style={{ height: virtualizer.getTotalSize() }}>{items.map(({ index, start }) => children(index, start))}</kit.Spacer>

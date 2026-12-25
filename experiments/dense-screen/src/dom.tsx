@@ -5,7 +5,7 @@ import "./dom.css";
 import type { Kit } from "./kit";
 
 const variables = (theme: object) => Object.fromEntries(Object.entries(theme).map(([role, color]) => [`--${role}`, color])) as CSSProperties;
-const themes = { light: variables(light), dark: variables(dark) };
+export const themes = { light: variables(light), dark: variables(dark) };
 
 export const kit: Kit = {
   Root: ({ theme, children }) => <div className="page" style={themes[theme]}>{children}</div>,

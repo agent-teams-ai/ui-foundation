@@ -1,6 +1,6 @@
-// Usage: node measure.ts [runs]. Needs `pnpm build`. Prints the tables and writes results.json.
+// Usage: node measure.ts [runs] [web] [electron]. Needs `pnpm build`. Prints the tables and writes `results`.
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { cpus, loadavg } from "node:os";
 import path from "node:path";
@@ -134,7 +134,7 @@ async function measure(page: Page, cdp: CDPSession, url: string, host: string, k
   await page.getByTestId("editor").click({ position: { x: 200, y: 100 } });
   const code = [..."const next = value + 1;"].map((key) => (key === " " ? "Space" : key));
   await inputs("type in the editor", "keydown", code.length, () => type(code));
-  assert.ok((await page.getByTestId("editor").textContent())!.length > 0);
+  assert.ok(await page.getByTestId("editor").evaluate((host) => host.shadowRoot!.textContent.includes("const next = value + 1;")), "the editor has the typed text");
 
   await inputs("switch the theme", "click", 10, async () => {
     for (let index = 0; index < 10; index++) await click("theme").then(() => wait(310));
@@ -177,6 +177,7 @@ async function measure(page: Page, cdp: CDPSession, url: string, host: string, k
 async function open(host: string) {
   // Another window in front of the measured one must not slow it down.
   const args = ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
+  if (process.platform === "linux") args.push("--no-sandbox"); // servers often restrict the namespaces it needs
   if (host === "electron") {
     const executablePath = createRequire(import.meta.url)("electron") as string;
     const app = await _electron.launch({ executablePath, args: [...args, path.join(import.meta.dirname, "electron-main.mjs")] });
@@ -198,12 +199,15 @@ async function open(host: string) {
   };
 }
 
-const count = Number(process.argv[2] ?? 5);
+const [runCount = "5", ...chosen] = process.argv.slice(2);
+const count = Number(runCount);
+const hosts = chosen.length > 0 ? chosen : ["web", "electron"];
+const kits = ["dom", "tamagui", "mixed"];
 const runs: Run[] = [];
-const versions: string[] = [];
-for (const host of ["web", "electron"]) {
+const results = path.join(import.meta.dirname, "results");
+mkdirSync(results, { recursive: true });
+for (const host of hosts) {
   const { page, url, version, close } = await open(host);
-  versions.push(version);
   try {
     page.on("pageerror", (error) => assert.fail(error));
     page.on("console", (message) => message.type() === "error" && assert.fail(message.text()));
@@ -212,7 +216,7 @@ for (const host of ["web", "electron"]) {
     // The variants alternate, so a change of the load of the machine reaches both.
     for (let index = 0; index < count; index++) {
       for (const slowdown of [SLOWDOWN, 1]) {
-        for (const kit of index % 2 === 0 ? ["dom", "tamagui"] : ["tamagui", "dom"]) {
+        for (const kit of [...kits.slice(index % 3), ...kits.slice(0, index % 3)]) {
           runs.push(await measure(page, cdp, url, host, kit, slowdown));
         }
       }
@@ -220,9 +224,12 @@ for (const host of ["web", "electron"]) {
   } finally {
     await close();
   }
+  const about = { date: new Date().toISOString(), cpu: cpus()[0]!.model, version };
+  const lines = runs.filter((run) => run.host === host).map((run) => JSON.stringify(run));
+  writeFileSync(path.join(results, `${process.platform}-${host}.json`), `{"about":${JSON.stringify(about)},"runs":[\n${lines.join(",\n")}\n]}\n`);
 }
 
-for (const host of ["web", "electron"]) {
+for (const host of hosts) {
   for (const slowdown of [SLOWDOWN, 1]) {
     const of = (kit: string) => runs.filter((run) => run.host === host && run.kit === kit && run.slowdown === slowdown);
     const rows: [string, (runs: Run[]) => number, number | undefined][] = [
@@ -247,17 +254,11 @@ for (const host of ["web", "electron"]) {
       ["elements", (list) => percentile(list.map((run) => run.elements), 0.5), undefined],
       ["load of the machine", (list) => percentile(list.map((run) => run.load), 0.5), undefined],
     ];
-    console.log(`\n${host}, CPU slowed down ${slowdown}x\n\n| | Limit | DOM | Tamagui | |\n| --- | ---: | ---: | ---: | --- |`);
+    console.log(`\n${host}, CPU slowed down ${slowdown}x\n\n| | Limit | DOM | Tamagui | Rows on DOM |\n| --- | ---: | ---: | ---: | ---: |`);
     for (const [name, value, limit] of rows) {
-      const [dom, tamagui] = [value(of("dom")), value(of("tamagui"))];
-      const verdict = limit === undefined || slowdown !== SLOWDOWN ? "" : tamagui <= limit ? "pass" : dom <= limit ? "FAIL" : "both fail";
-      console.log(`| ${name} | ${limit ?? ""} | ${round(dom)} | ${round(tamagui)} | ${verdict} |`);
+      // Bold is over the limit.
+      const cells = kits.map((kit) => value(of(kit))).map((number) => (limit !== undefined && number > limit ? `**${round(number)}**` : round(number)));
+      console.log(`| ${name} | ${limit ?? ""} | ${cells.join(" | ")} |`);
     }
   }
 }
-const machine = `${cpus()[0]!.model}, ${process.platform}`;
-const date = new Date().toISOString();
-writeFileSync(
-  path.join(import.meta.dirname, "results.json"),
-  `{"date":${JSON.stringify(date)},"machine":${JSON.stringify(machine)},"versions":${JSON.stringify(versions)},"runs":[\n${runs.map((run) => JSON.stringify(run)).join(",\n")}\n]}\n`,
-);
