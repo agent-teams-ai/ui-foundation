@@ -1,0 +1,112 @@
+# @agent-teams/electron-shell
+
+Serves a built web app in Electron over `app://local/` with a strict Content
+Security Policy, and opens it in a locked-down window. It has no runtime
+dependencies. Electron 45 is the only peer.
+
+## Quick start
+
+`main.ts`, compiled as ESM:
+
+```ts
+import path from "node:path";
+import { createAppWindow, registerAppScheme, serveApp } from "@agent-teams/electron-shell";
+import { app, BrowserWindow } from "electron";
+
+registerAppScheme(); // before the application is ready
+
+function fail(error: unknown): void {
+  console.error("Startup failed", error);
+  app.exit(1);
+}
+
+async function start(): Promise<void> {
+  await app.whenReady();
+  serveApp({ root: path.join(import.meta.dirname, "../web") });
+  await createAppWindow({ width: 1200, height: 800 });
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createAppWindow({ width: 1200, height: 800 }).catch(fail);
+    }
+  });
+}
+
+start().catch(fail);
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});
+```
+
+## API
+
+| Export | Purpose |
+| --- | --- |
+| `registerAppScheme()` | Registers `app://`. Call it once while the main module loads. Electron keeps only one such registration, so do not call `protocol.registerSchemesAsPrivileged` elsewhere |
+| `serveApp(options)` | Serves files and sets the policy and permission rules on the default session. Call it once after the application is ready and before the first window |
+| `createAppWindow(options?)` | Opens `app://local/` and returns the `BrowserWindow`. If loading fails, it destroys the window and rejects |
+
+`serveApp` options:
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `root` | required | Absolute directory with `index.html`. The page can read every file in it, so keep only the web build there |
+| `connectSrc` | none | Exact `https` and `wss` origins, for example `https://api.example.com`. Paths, wildcards, default ports and other schemes are refused. The server must also allow the `app://local` origin through CORS |
+| `permissions` | none | Any of `clipboard-read`, `clipboard-sanitized-write`, `fullscreen`, `notifications` |
+
+`createAppWindow` takes the usual `BrowserWindow` options. In `webPreferences`
+only `preload`, `devTools` and `spellcheck` are accepted. Invalid options throw
+a `TypeError`.
+
+## What is enforced
+
+- **Files:** requests cannot leave `root` through `..`, encoded separators,
+  absolute paths or symbolic links. Only `GET` on `app://local` is answered. A
+  missing file is a 404. Only page routes without an extension fall back to
+  `index.html`.
+- **Content policy:** scripts, styles, fonts and connections come from the app
+  itself. Inline scripts and `eval` are refused. Inline styles work only if they
+  are part of the packaged HTML. Frames, plugins and form submissions are off.
+- **Window:** `sandbox`, `contextIsolation` and `webSecurity` are on, Node
+  integration and `<webview>` are off, and no option changes that.
+- **Navigation:** the page cannot navigate to another origin, follow a redirect
+  there or open a window.
+- **Permissions:** everything not listed in `permissions` is refused. Electron
+  itself would grant every request.
+
+These rules cover windows made by `createAppWindow` in the default session. The
+returned `BrowserWindow` is a normal Electron object: calling
+`setWindowOpenHandler` or the session permission setters again replaces the
+rules, so the product must not do that.
+
+IPC, preload code, menus, keys, updates, signing, Electron fuses and the
+application lifecycle stay with the product.
+
+## Development
+
+Run from this directory with the Node version from the repository root. The
+package has its own lock file.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm sdk:check
+pnpm sdk:pack
+```
+
+`sdk:check` runs the types, the tests, and the packed archive in a disposable
+project with real Electron. The first run downloads Electron and needs a
+desktop session.
+
+## Adoption record
+
+The package follows the [Universal SDK standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md),
+profile E (embedded library).
+
+- **Public contract:** the single root entry point. ESM with type declarations.
+- **Checked:** macOS arm64, Electron 45.8.2. An unpacked application directory
+  with default options and an `app.asar` archive with `connectSrc`,
+  `permissions` and `webPreferences` set, both using the packed library.
+- **Not checked:** a packaged, signed or notarized application, Windows, Linux,
+  macOS on Intel, other Electron versions, and a grant of each separate
+  permission (only `notifications` was exercised).
+- **Status:** not published to npm and not yet used by a product.
