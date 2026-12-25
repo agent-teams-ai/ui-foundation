@@ -7,10 +7,12 @@ export type AppWebPreferences = Readonly<Pick<WebPreferences, (typeof configurab
 
 export type AppWindowOptions = Readonly<Omit<BrowserWindowConstructorOptions, "webPreferences">> & {
   readonly webPreferences?: AppWebPreferences | undefined;
+  /** Opens `https` links that ask for a new window in the default browser. Off by default. */
+  readonly openExternalLinks?: boolean | undefined;
 };
 
 /** Refuses unknown web preferences instead of ignoring them, so new Electron options stay closed. */
-export function secureWindowOptions(options: AppWindowOptions = {}): BrowserWindowConstructorOptions {
+export function secureWindowOptions(options: Omit<AppWindowOptions, "openExternalLinks"> = {}): BrowserWindowConstructorOptions {
   const { webPreferences = {}, ...windowOptions } = options;
   // Electron adopts existing contents from this untyped option and ignores the preferences below.
   if ("webContents" in windowOptions) {

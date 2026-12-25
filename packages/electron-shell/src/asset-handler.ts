@@ -1,5 +1,7 @@
-import { readFile, realpath } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { resolveRoute } from "./routes.js";
 
 const contentTypes: Readonly<Record<string, string>> = {
@@ -19,6 +21,18 @@ const contentTypes: Readonly<Record<string, string>> = {
   ".woff": "font/woff",
   ".woff2": "font/woff2",
   ".ttf": "font/ttf",
+  ".wasm": "application/wasm",
+  ".mp4": "video/mp4",
+  ".m4v": "video/mp4",
+  ".webm": "video/webm",
+  ".mov": "video/quicktime",
+  ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
+  ".aac": "audio/aac",
+  ".ogg": "audio/ogg",
+  ".opus": "audio/ogg",
+  ".wav": "audio/wav",
+  ".flac": "audio/flac",
 };
 
 function assertInside(root: string, target: string): void {
@@ -31,21 +45,35 @@ function assertInside(root: string, target: string): void {
  * Checks the boundary twice: before touching the file system, so an outside path is never looked up,
  * and after resolving symbolic links, so a link cannot lead outside the root.
  */
-async function readAsset(root: string, relativePath: string): Promise<Buffer> {
+async function resolveAsset(root: string, relativePath: string): Promise<string> {
   const realRoot = await realpath(root);
   const requested = path.resolve(realRoot, relativePath);
   assertInside(realRoot, requested);
   const target = await realpath(requested);
   assertInside(realRoot, target);
-  return readFile(target);
+  return target;
+}
+
+/** One byte range, inclusive. `undefined` means that the header is ignored and the whole file is sent. */
+function parseRange(header: string | null, size: number): { start: number; end: number } | "unsatisfiable" | undefined {
+  const [, first = "", last = ""] = /^bytes=(\d*)-(\d*)$/u.exec(header ?? "") ?? [];
+  if (!first && !last) {
+    return undefined;
+  }
+  if (first && last && Number(first) > Number(last)) {
+    return undefined;
+  }
+  const start = first ? Number(first) : Math.max(0, size - Number(last));
+  const end = first && last ? Math.min(Number(last), size - 1) : size - 1;
+  return start > end ? "unsatisfiable" : { start, end };
 }
 
 export function createAssetHandler(
   root: string,
   contentPolicy: (html?: string) => string,
 ): (request: Request) => Promise<Response> {
-  const refuse = (status: number) =>
-    new Response(null, { status, headers: { "Content-Security-Policy": contentPolicy() } });
+  const refuse = (status: number, headers: Record<string, string> = {}) =>
+    new Response(null, { status, headers: { ...headers, "Content-Security-Policy": contentPolicy() } });
 
   return async (request) => {
     if (request.method !== "GET") {
@@ -57,30 +85,48 @@ export function createAssetHandler(
     if (route.kind === "reject") {
       return refuse(400);
     }
-    let name = route.relativePath;
-    let data: Buffer;
+    const respond = async (name: string): Promise<Response> => {
+      const target = await resolveAsset(root, name);
+      const extension = path.extname(name).toLowerCase();
+      const headers = {
+        "Content-Type": contentTypes[extension] ?? "application/octet-stream",
+        "X-Content-Type-Options": "nosniff",
+      };
+      if (extension === ".html") {
+        const html = await readFile(target);
+        return new Response(new Uint8Array(html), {
+          headers: { ...headers, "Content-Security-Policy": contentPolicy(html.toString("utf8")) },
+        });
+      }
+      const common = { ...headers, "Accept-Ranges": "bytes", "Content-Security-Policy": contentPolicy() };
+      if (request.headers.has("range")) {
+        const file = await stat(target);
+        const range = file.isFile() ? parseRange(request.headers.get("range"), file.size) : undefined;
+        if (range === "unsatisfiable") {
+          return refuse(416, { "Content-Range": `bytes */${file.size}` });
+        }
+        if (range) {
+          // Media players ask for "the rest of the file" on every seek, so it is not read into memory.
+          const body = Readable.toWeb(createReadStream(target, range)) as ReadableStream<Uint8Array>;
+          return new Response(body, {
+            status: 206,
+            headers: {
+              ...common,
+              "Content-Length": String(range.end - range.start + 1),
+              "Content-Range": `bytes ${range.start}-${range.end}/${file.size}`,
+            },
+          });
+        }
+      }
+      return new Response(new Uint8Array(await readFile(target)), { headers: common });
+    };
     try {
-      data = await readAsset(root, name);
+      return await respond(route.relativePath);
     } catch (error) {
       if (!route.fallback || (error as NodeJS.ErrnoException).code !== "ENOENT") {
         return refuse(404);
       }
-      name = "index.html";
-      try {
-        data = await readAsset(root, name);
-      } catch {
-        return refuse(404);
-      }
+      return respond("index.html").catch(() => refuse(404));
     }
-    const extension = path.extname(name).toLowerCase();
-    return new Response(new Uint8Array(data), {
-      headers: {
-        "Content-Type": contentTypes[extension] ?? "application/octet-stream",
-        "Content-Security-Policy": contentPolicy(
-          extension === ".html" ? data.toString("utf8") : undefined,
-        ),
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
   };
 }

@@ -3,6 +3,31 @@
 While the version is `0.x`, a breaking change is a minor release with a
 migration note here.
 
+## 0.2.0
+
+Breaking change:
+
+- `createAppWindow` returns `BrowserWindow | undefined`. It is `undefined` when the
+  window was closed before the page loaded. Before, the promise was rejected, and
+  the documented `catch` ended the application with "Startup failed".
+  **Migration:** if you use the returned window, check it first:
+  `const window = await createAppWindow(); if (!window) return;`
+
+Fixed:
+
+- `<audio>` and `<video>` load from `app://local` and can be sought.
+- A root whose `index.html` cannot be served, for example a link to a file outside,
+  rejects instead of showing an empty window.
+- `.wasm`, audio and video files have their content type.
+- The README says that `style` attributes are refused.
+
+Added, all off by default:
+
+- `openExternalLinks` for `createAppWindow`: `https` links that ask for a new window
+  open in the default browser.
+- `blobImages` and `webAssembly` for `serveApp`.
+- `connectSrc` accepts `http` and `ws` on `127.0.0.1` with a port.
+
 ## 0.1.0
 
 First version, extracted from the desktop host of the TypeScript frontend

@@ -20,6 +20,15 @@ export function isLocalUrl(input: string): boolean {
   }
 }
 
+/** The address the system browser may get. Credentials can disguise the host, so they are refused. */
+export function isExternalLink(input: string): boolean {
+  if (!URL.canParse(input)) {
+    return false;
+  }
+  const { protocol, username, password } = new URL(input);
+  return protocol === "https:" && !username && !password;
+}
+
 /** A download may only save the application's own files or data the page generated itself. */
 export function isLocalDownload(urlChain: readonly string[]): boolean {
   return (

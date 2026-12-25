@@ -49,33 +49,57 @@ app.on("window-all-closed", () => {
 | --- | --- |
 | `registerAppScheme()` | Registers `app://`. Call it once while the main module loads. Electron keeps only one such registration, so do not call `protocol.registerSchemesAsPrivileged` elsewhere |
 | `serveApp(options)` | Serves files and sets the policy and permission rules on the default session. Call it once after the application is ready and before the first window |
-| `createAppWindow(options?)` | Opens `app://local/` and returns the `BrowserWindow`. If loading fails, it destroys the window and rejects |
+| `createAppWindow(options?)` | Opens `app://local/` and returns the `BrowserWindow`, or `undefined` if the window was closed before the page loaded. If loading fails or `index.html` cannot be served, it destroys the window and rejects |
 
 `serveApp` options:
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `root` | required | Absolute directory with `index.html`. The page can read every file in it, so keep only the web build there |
-| `connectSrc` | none | Exact `https` and `wss` origins, for example `https://api.example.com`. Paths, wildcards, default ports and other schemes are refused. An `https` server must allow the `app://local` origin through CORS, a `wss` server receives it in the `Origin` header |
+| `root` | required | Absolute directory with `index.html`, which must not be a link to a file outside. The page can read every file in it, so keep only the web build there |
+| `connectSrc` | none | Exact `https` and `wss` origins, for example `https://api.example.com`. Paths, wildcards, default ports and other schemes are refused. For a [local service](#local-services) also `http` and `ws` on `127.0.0.1` with a port. An `https` server must allow the `app://local` origin through CORS, a `wss` server receives it in the `Origin` header |
+| `blobImages` | `false` | The page can show images it made itself, for example a preview from `URL.createObjectURL(file)` |
+| `webAssembly` | `false` | The page can compile WebAssembly (`'wasm-unsafe-eval'`). JavaScript `eval` stays refused |
 | `permissions` | none | Any of `clipboard-read`, `clipboard-sanitized-write`, `fullscreen`, `notifications` |
 
 `createAppWindow` takes the usual `BrowserWindow` options. In `webPreferences`
 only `preload`, `devTools` and `spellcheck` are accepted. Invalid options throw
-a `TypeError`.
+a `TypeError`. One option is added:
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `openExternalLinks` | `false` | A link with `target="_blank"` or a `window.open` call opens an `https` address in the default browser. Other schemes and addresses with a user name or password are ignored. An ordinary link to another site still does nothing |
+
+With `openExternalLinks` any script of the page can open any `https` address, also
+without a click. Leave it off if the page shows content you do not trust.
+
+### Local services
+
+A page can talk to a service on the same computer when its exact origin is in
+`connectSrc`, for example `ws://127.0.0.1:4100`. Only the address `127.0.0.1` is
+accepted, not `localhost`, IPv6 or a wildcard port. If the port is chosen at
+startup, start the service before `serveApp`.
+
+Other programs and sites can reach such a port too, so the service must check that
+`Origin` is `app://local` and require a secret, for example one passed through the
+preload script. Use IPC when the page only needs the main process.
 
 ## What is enforced
 
 - **Files:** requests cannot leave `root` through `..`, encoded separators,
   absolute paths or symbolic links. Only `GET` on `app://local` is answered. A
   missing file is a 404. Only page routes without an extension fall back to
-  `index.html`.
-- **Content policy:** scripts, styles and fonts come from the app itself, and
-  connections go only to it and to `connectSrc`. Inline scripts and `eval` are refused. Inline styles work only if they
-  are part of the packaged HTML. Frames, plugins and form submissions are off.
+  `index.html`. Range requests are answered, so audio and video can be sought.
+- **Content policy:** scripts, styles, fonts, audio and video come from the app
+  itself, and connections go only to it and to `connectSrc`. Inline scripts and
+  `eval` are refused. `<style>` elements work only if they are part of the packaged
+  HTML. `style` attributes in HTML are refused, also in the packaged one; a script
+  can set `element.style.color` and other properties. Frames, plugins and form
+  submissions are off.
 - **Window:** `sandbox`, `contextIsolation` and `webSecurity` are on, Node
   integration and `<webview>` are off, and no option changes that.
 - **Navigation:** the page cannot navigate to another origin, follow a redirect
-  there or open a window.
+  there or open a window. `openExternalLinks` only passes `https` links to the
+  default browser.
 - **Downloads:** a page can save only files from `app://local` and data it
   generated itself. A foreign file is not saved, but its server still receives
   the request, for example after Alt+click on a link. The main process can
@@ -117,9 +141,10 @@ profile E (embedded library).
 
 - **Public contract:** the single root entry point. ESM with type declarations.
 - **Checked:** macOS arm64, Electron 45.8.2. An unpacked application directory
-  with default options and an `app.asar` archive with `connectSrc`,
-  `permissions` and `webPreferences` set, both using the packed library.
+  with default options and an `app.asar` archive with every option set, both using
+  the packed library. Seeking is checked with a WAV file. MP4 and WebM video were
+  checked by hand.
 - **Not checked:** a packaged, signed or notarized application, Windows, Linux,
   macOS on Intel, other Electron versions, and a grant of each separate
   permission (only `notifications` was exercised).
-- **Status:** `0.1.0` is the first version. Not yet used by a product.
+- **Status:** published on npm. Not yet used by a product.
