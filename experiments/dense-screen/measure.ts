@@ -1,0 +1,263 @@
+// Usage: node measure.ts [runs]. Needs `pnpm build`. Prints the tables and writes results.json.
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { cpus, loadavg } from "node:os";
+import path from "node:path";
+import { _electron, chromium, type CDPSession, type Page } from "playwright";
+import { preview } from "vite";
+import { latencyLimits, scrollLimits, SLOWDOWN, updateLimit } from "./thresholds.ts";
+
+type Action = keyof typeof latencyLimits;
+interface Run {
+  readonly host: string;
+  readonly kit: string;
+  readonly slowdown: number;
+  readonly load: number;
+  /** Frame intervals of the empty page: what the machine itself adds. */
+  readonly emptyFrames: number[];
+  readonly latency: Record<Action, number[]>;
+  /** Main thread time per input, which does not depend on other processes. */
+  readonly cpu: Record<Action, number>;
+  readonly scrollFrames: number[];
+  readonly scrollBusy: number;
+  readonly updateBusy: number;
+  readonly heap: number;
+  readonly elements: number;
+}
+declare global {
+  interface Window {
+    probe: { event: string; samples: number[]; frames: number[] | undefined };
+  }
+}
+
+/** Runs in the page before its scripts. */
+function installProbe() {
+  const probe: Window["probe"] = { event: "", samples: [], frames: undefined };
+  window.probe = probe;
+  for (const type of ["keydown", "click", "pointermove"]) {
+    addEventListener(
+      type,
+      (event) => {
+        if (probe.event !== type) return;
+        // The message arrives after the frame that has the result of this event was produced.
+        requestAnimationFrame(() => {
+          const channel = new MessageChannel();
+          channel.port1.onmessage = () => probe.samples.push(performance.now() - event.timeStamp);
+          channel.port2.postMessage(0);
+        });
+      },
+      { capture: true },
+    );
+  }
+  let last = 0;
+  requestAnimationFrame(function frame(now) {
+    probe.frames?.push(now - last);
+    last = now;
+    requestAnimationFrame(frame);
+  });
+  document.addEventListener("securitypolicyviolation", (event) => console.error(`CSP ${event.effectiveDirective}`));
+}
+
+const round = (value: number) => Math.round(value * 10) / 10;
+const percentile = (values: readonly number[], share: number) =>
+  [...values].sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(values.length * share))] ?? Number.NaN;
+
+async function measure(page: Page, cdp: CDPSession, url: string, host: string, kit: string, slowdown: number): Promise<Run> {
+  const load = round(loadavg()[0]!);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  await page.goto(`${url}?kit=${kit}`);
+  const opener = page.getByTestId("open");
+  await opener.waitFor();
+  await cdp.send("Performance.enable", { timeDomain: "threadTicks" });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
+
+  const metrics = async () =>
+    Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map(({ name, value }) => [name, value]));
+  const wait = (ms: number) => page.waitForTimeout(ms);
+  async function frames(work: () => Promise<unknown>) {
+    await page.evaluate(() => (window.probe.frames = []));
+    const before = (await metrics())["TaskDuration"]!;
+    const start = performance.now();
+    await work();
+    const busy = (((await metrics())["TaskDuration"]! - before) * 1000) / (performance.now() - start);
+    return { busy: round(busy * 100), frames: (await page.evaluate(() => window.probe.frames!.splice(0))).slice(1).map(round) };
+  }
+  const latency = {} as Record<Action, number[]>;
+  const cpu = {} as Record<Action, number>;
+  async function inputs(action: Action, event: string, count: number, work: () => Promise<unknown>) {
+    await page.evaluate((type) => Object.assign(window.probe, { event: type, samples: [] }), event);
+    const before = (await metrics())["TaskDuration"]!;
+    await work();
+    await wait(300);
+    cpu[action] = round((((await metrics())["TaskDuration"]! - before) * 1000) / count);
+    latency[action] = (await page.evaluate(() => (window.probe.event = "", window.probe.samples))).map(round);
+    assert.ok(latency[action].length >= count * 0.9, `${action}: ${latency[action].length} samples of ${count}`);
+  }
+  async function click(testID: string) {
+    const box = (await page.getByTestId(testID).boundingBox())!;
+    await page.mouse.click(box.x + 20, box.y + box.height / 2);
+  }
+  /** Uneven pauses, so the keys do not follow the frames or the updates. About 100 words per minute. */
+  async function type(keys: readonly string[]) {
+    for (const [index, key] of keys.entries()) {
+      await page.keyboard.press(key);
+      await wait(100 + ((index * 37) % 50));
+    }
+  }
+
+  const empty = await frames(() => wait(1000));
+
+  // Only the opening clicks are recorded.
+  latency["open the screen"] = [];
+  const opened: number[] = [];
+  let openCpu = 0;
+  for (let index = 0; index < 5; index++) {
+    await inputs("open the screen", "click", 1, () => click("open").then(() => wait(700)));
+    opened.push(...latency["open the screen"]);
+    openCpu += cpu["open the screen"];
+    if (index < 4) await click("open").then(() => wait(300));
+  }
+  latency["open the screen"] = opened;
+  cpu["open the screen"] = round(openCpu / 5); // with 10 updates after each opening
+  await page.getByTestId("table").getByText("#5", { exact: true }).waitFor();
+  const elements = await page.evaluate(() => document.querySelectorAll("*").length);
+
+  const updates = await frames(() => wait(4000));
+
+  await page.getByTestId("filter").click();
+  const words = ["review", "agent", "project 12"];
+  const keys = words.flatMap((word) => [...[...word].map((key) => (key === " " ? "Space" : key)), ...[...word].map(() => "Backspace")]);
+  await inputs("type in the filter", "keydown", keys.length, () => type(keys));
+  assert.equal(await page.getByTestId("filter").inputValue(), "");
+
+  await page.getByTestId("editor").click({ position: { x: 200, y: 100 } });
+  const code = [..."const next = value + 1;"].map((key) => (key === " " ? "Space" : key));
+  await inputs("type in the editor", "keydown", code.length, () => type(code));
+  assert.ok((await page.getByTestId("editor").textContent())!.length > 0);
+
+  await inputs("switch the theme", "click", 10, async () => {
+    for (let index = 0; index < 10; index++) await click("theme").then(() => wait(310));
+  });
+  await inputs("collapse or expand a tree node", "click", 10, async () => {
+    for (let index = 0; index < 10; index++) await click("group-0").then(() => wait(310));
+  });
+
+  const splitter = (await page.getByTestId("splitter").boundingBox())!;
+  await page.mouse.move(splitter.x + 3, splitter.y + 300);
+  await page.mouse.down();
+  await inputs("drag the splitter", "pointermove", 60, async () => {
+    for (let index = 1; index <= 60; index++) {
+      await page.mouse.move(splitter.x + 3 - (index <= 30 ? index : 60 - index) * 6, splitter.y + 300);
+      await wait(17);
+    }
+  });
+  await page.mouse.up();
+
+  const table = (await page.getByTestId("table").boundingBox())!;
+  const scroll = await frames(() =>
+    cdp.send("Input.synthesizeScrollGesture", {
+      x: table.x + 200,
+      y: table.y + 300,
+      yDistance: -12_000,
+      speed: 3000,
+      gestureSourceType: "mouse",
+    }),
+  );
+  assert.ok((await page.getByTestId("table").evaluate((element) => element.scrollTop)) > 11_000, "the table scrolled");
+
+  await cdp.send("HeapProfiler.collectGarbage");
+  const heap = round((await metrics())["JSHeapUsedSize"]! / 1e6);
+  return {
+    host, kit, slowdown, load, heap, elements, latency, cpu,
+    emptyFrames: empty.frames, scrollFrames: scroll.frames, scrollBusy: scroll.busy, updateBusy: updates.busy,
+  };
+}
+
+async function open(host: string) {
+  // Another window in front of the measured one must not slow it down.
+  const args = ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
+  if (host === "electron") {
+    const executablePath = createRequire(import.meta.url)("electron") as string;
+    const app = await _electron.launch({ executablePath, args: [...args, path.join(import.meta.dirname, "electron-main.mjs")] });
+    const version = `Electron ${await app.evaluate(() => process.versions.electron)}`;
+    return { page: await app.firstWindow(), url: "app://local/", version, close: () => app.close() };
+  }
+  const server = await preview({ root: import.meta.dirname, preview: { port: 0 }, logLevel: "warn" });
+  // The full browser in its headless mode, not the reduced headless shell.
+  const browser = await chromium.launch({ channel: "chromium", args });
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  return {
+    page,
+    url: server.resolvedUrls!.local[0]!,
+    version: `Chromium ${browser.version()}`,
+    close: async () => {
+      await browser.close();
+      await server.close();
+    },
+  };
+}
+
+const count = Number(process.argv[2] ?? 5);
+const runs: Run[] = [];
+const versions: string[] = [];
+for (const host of ["web", "electron"]) {
+  const { page, url, version, close } = await open(host);
+  versions.push(version);
+  try {
+    page.on("pageerror", (error) => assert.fail(error));
+    page.on("console", (message) => message.type() === "error" && assert.fail(message.text()));
+    await page.addInitScript(installProbe);
+    const cdp = await page.context().newCDPSession(page);
+    // The variants alternate, so a change of the load of the machine reaches both.
+    for (let index = 0; index < count; index++) {
+      for (const slowdown of [SLOWDOWN, 1]) {
+        for (const kit of index % 2 === 0 ? ["dom", "tamagui"] : ["tamagui", "dom"]) {
+          runs.push(await measure(page, cdp, url, host, kit, slowdown));
+        }
+      }
+    }
+  } finally {
+    await close();
+  }
+}
+
+for (const host of ["web", "electron"]) {
+  for (const slowdown of [SLOWDOWN, 1]) {
+    const of = (kit: string) => runs.filter((run) => run.host === host && run.kit === kit && run.slowdown === slowdown);
+    const rows: [string, (runs: Run[]) => number, number | undefined][] = [
+      ...(Object.entries(latencyLimits) as [Action, number][]).flatMap(([action, limit]): [string, (runs: Run[]) => number, number | undefined][] => [
+        [`${action}, p95 ms`, (list) => percentile(list.flatMap((run) => run.latency[action]), 0.95), limit],
+        [`${action}, median ms`, (list) => percentile(list.flatMap((run) => run.latency[action]), 0.5), undefined],
+        [`${action}, CPU ms per input`, (list) => percentile(list.map((run) => run.cpu[action]), 0.5), undefined],
+      ]),
+      ["scroll, p95 frame, ms", (list) => percentile(list.flatMap((run) => run.scrollFrames), 0.95), scrollLimits["p95 frame, ms"]],
+      [
+        "scroll, frames over 50 ms, %",
+        (list) => {
+          const frames = list.flatMap((run) => run.scrollFrames);
+          return (frames.filter((frame) => frame > 50).length / frames.length) * 100;
+        },
+        scrollLimits["frames over 50 ms, %"],
+      ],
+      ["scroll, main thread busy, %", (list) => percentile(list.map((run) => run.scrollBusy), 0.5), undefined],
+      ["updates, main thread busy, %", (list) => percentile(list.map((run) => run.updateBusy), 0.5), updateLimit],
+      ["empty page, p95 frame, ms", (list) => percentile(list.flatMap((run) => run.emptyFrames), 0.95), undefined],
+      ["heap, MB", (list) => percentile(list.map((run) => run.heap), 0.5), undefined],
+      ["elements", (list) => percentile(list.map((run) => run.elements), 0.5), undefined],
+      ["load of the machine", (list) => percentile(list.map((run) => run.load), 0.5), undefined],
+    ];
+    console.log(`\n${host}, CPU slowed down ${slowdown}x\n\n| | Limit | DOM | Tamagui | |\n| --- | ---: | ---: | ---: | --- |`);
+    for (const [name, value, limit] of rows) {
+      const [dom, tamagui] = [value(of("dom")), value(of("tamagui"))];
+      const verdict = limit === undefined || slowdown !== SLOWDOWN ? "" : tamagui <= limit ? "pass" : dom <= limit ? "FAIL" : "both fail";
+      console.log(`| ${name} | ${limit ?? ""} | ${round(dom)} | ${round(tamagui)} | ${verdict} |`);
+    }
+  }
+}
+const machine = `${cpus()[0]!.model}, ${process.platform}`;
+const date = new Date().toISOString();
+writeFileSync(
+  path.join(import.meta.dirname, "results.json"),
+  `{"date":${JSON.stringify(date)},"machine":${JSON.stringify(machine)},"versions":${JSON.stringify(versions)},"runs":[\n${runs.map((run) => JSON.stringify(run)).join(",\n")}\n]}\n`,
+);
