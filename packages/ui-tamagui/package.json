@@ -51,7 +51,7 @@
     "@agent-teams/ui-theme": "0.1.0",
     "@tamagui/config": "~3.3.3",
     "react": "~19.3.0",
-    "react-native": "~0.88.2",
+    "react-native": "~0.88.2 || ~0.89.0",
     "tamagui": "~3.3.3"
   },
   "peerDependenciesMeta": {
@@ -69,7 +69,7 @@
     "playwright": "1.66.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-native": "0.88.2",
+    "react-native": "0.89.1",
     "tamagui": "3.3.3",
     "typescript": "7.1.2"
   }
