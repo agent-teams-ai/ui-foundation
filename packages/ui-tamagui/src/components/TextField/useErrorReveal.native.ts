@@ -1,0 +1,54 @@
+import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { Keyboard, TextInput, type HostInstance, type ScrollViewInstance } from "react-native";
+
+// Space between the error and the keyboard.
+const GAP = 8;
+// The error, a dialog and, on Android, the whole window get their new layout some frames after the event.
+const LAYOUT_DELAY_MS = 100;
+
+/** The closest vertical scroll view. React Native adds its methods to the element itself. */
+function scrollerOf(element: HostInstance): ScrollViewInstance | null {
+  for (let parent = element.parentElement; parent !== null; parent = parent.parentElement) {
+    if ("scrollTo" in parent && parent.scrollWidth <= parent.clientWidth) return parent as ScrollViewInstance;
+  }
+  return null;
+}
+
+function scrollToError(field: HostInstance): void {
+  const scroller = scrollerOf(field);
+  if (scroller === null) return;
+  const box = field.getBoundingClientRect();
+  const area = scroller.getBoundingClientRect();
+  const bottom = Math.min(area.bottom, Keyboard.metrics()?.screenY ?? Infinity);
+  const above = box.top - area.top;
+  // Down to the error, but the top of the field stays visible when there is no room for all of it.
+  const distance = above < 0 ? above : Math.max(0, Math.min(box.bottom + GAP - bottom, above));
+  if (distance !== 0) scroller.scrollTo({ y: scroller.scrollTop + distance, animated: true });
+}
+
+/**
+ * Keeps the error of a focused field above the keyboard. The system scrolls only to the caret and only when
+ * the keyboard moves, so the text below the input would stay covered. `field` is the `ref` for the label,
+ * the input and the error; `reveal` belongs to the focus event.
+ */
+export function useErrorReveal(error: string | undefined): { readonly field: RefObject<HostInstance | null>; readonly reveal: () => void } {
+  const field = useRef<HostInstance | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const reveal = useCallback(() => {
+    clearTimeout(timer.current);
+    if (!error) return;
+    timer.current = setTimeout(() => {
+      const focused = TextInput.State.currentlyFocusedInput() ?? null;
+      if (focused !== null && field.current?.contains(focused)) scrollToError(field.current);
+    }, LAYOUT_DELAY_MS);
+  }, [error]);
+  useEffect(() => {
+    reveal();
+    const shown = Keyboard.addListener("keyboardDidShow", reveal);
+    return () => {
+      clearTimeout(timer.current);
+      shown.remove();
+    };
+  }, [reveal]);
+  return { field, reveal };
+}

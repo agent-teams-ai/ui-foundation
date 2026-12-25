@@ -1,5 +1,5 @@
-import { Button, Dialog, TextField, type ControlSize } from "@agent-teams/ui-tamagui";
-import { useState } from "react";
+import { Button, Dialog, TextField, type ControlSize, type TextFieldHandle } from "@agent-teams/ui-tamagui";
+import { useRef, useState } from "react";
 import { Button as PlainButton, ScrollView, Text, YStack } from "tamagui";
 
 const sizes: readonly ControlSize[] = ["sm", "md", "lg"];
@@ -13,15 +13,19 @@ export default function Gallery() {
   const [left, setLeft] = useState(0);
   const [open, setOpen] = useState(false);
   const [noting, setNoting] = useState(false);
+  const [bold, setBold] = useState(false);
+  const [codeError, setCodeError] = useState("");
+  const code = useRef<TextFieldHandle>(null);
   // An argument, such as an event, would show up in the count.
   const press = (...unexpected: unknown[]) => setPresses((count) => count + 1 + 100 * unexpected.length);
   const icon = <Text color="text">+</Text>;
   return (
-    <ScrollView flex={1} backgroundColor="surface" keyboardShouldPersistTaps="handled">
+    <ScrollView flex={1} backgroundColor="surface" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
       <YStack role="main" p={16} gap={12}>
         <Text render="h1" color="text">Controls</Text>
         <Button size="lg" label="Delete" tone="danger" onPress={() => setOpen(true)} />
         <Button size="lg" label="Add note" onPress={() => setNoting(true)} />
+        <Button size="lg" label="Bold" aria-pressed={bold} onPress={() => setBold(!bold)} />
         <Text testID="presses" color="text">{presses}</Text>
         {sizes.map((size) => (
           <YStack key={size} gap={12}>
@@ -48,6 +52,16 @@ export default function Gallery() {
           onBlur={() => setLeft((count) => count + 1)}
         />
         <Text testID="left" color="text">{left}</Text>
+        {/* As the README asks: the error first, then focus. The keyboard must not cover the error. */}
+        <Button
+          size="lg"
+          label="Check code"
+          onPress={() => {
+            setCodeError("Enter the code");
+            code.current?.focus();
+          }}
+        />
+        <TextField ref={code} label="Code" value="" onChange={() => setCodeError("")} error={codeError} />
         <TextField label="Locked" value="Read only" readOnly onChange={press} />
         <TextField label="Off" value="Disabled" disabled onChange={press} />
         {/* No trigger: the first button only sets the state. */}

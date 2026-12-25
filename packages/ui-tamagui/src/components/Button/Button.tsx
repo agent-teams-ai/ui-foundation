@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode, Ref } from "react";
-import { Spinner, styled, Text, View } from "tamagui";
+import { isWeb, Spinner, styled, Text, View } from "tamagui";
 import { roleToken } from "../../theme/roleToken.js";
+import { semibold } from "../../theme/semibold.js";
 import { controlSizes, DISABLED_OPACITY, OUTLINE_OFFSET, OUTLINE_WIDTH, type ControlSize } from "../controlSizes.js";
 
 export interface ButtonHandle {
@@ -93,6 +94,8 @@ export function Button({
     <Frame
       // First, so nothing a trigger adds can replace the properties below.
       {...slot}
+      // React Native ignores `aria-pressed`. Its state for a chosen control is `selected`.
+      {...(isWeb || slot["aria-pressed"] === undefined ? {} : { "aria-selected": slot["aria-pressed"] })}
       ref={ref as Ref<never>}
       testID={testID}
       tone={tone}
@@ -100,7 +103,11 @@ export function Button({
       aria-busy={pending}
       aria-disabled={disabled || pending}
       {...(disabled
-        ? { render: <button type="button" disabled />, tabIndex: -1 as const, pointerEvents: "none" as const, opacity: DISABLED_OPACITY }
+        ? {
+            opacity: DISABLED_OPACITY,
+            // In native these would hide the button from VoiceOver. It ignores presses without them.
+            ...(isWeb ? { render: <button type="button" disabled />, tabIndex: -1 as const, pointerEvents: "none" as const } : {}),
+          }
         : pending
           ? {}
           : { onPress: onPress && (() => onPress()) })}
@@ -117,10 +124,9 @@ export function Button({
         <Text
           flexShrink={1}
           color={color}
-          fontFamily="body"
+          {...semibold("body")}
           fontSize={metrics.fontSize}
           lineHeight={metrics.lineHeight}
-          fontWeight="600"
           textAlign="center"
           userSelect="none"
         >
