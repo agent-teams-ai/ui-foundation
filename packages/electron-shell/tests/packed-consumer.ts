@@ -1,9 +1,12 @@
 // Packs the library, installs the archive into a disposable project and runs it in real Electron.
+// CHECKED_ARCHIVE_DIR keeps the checked archive. After a release, the version on npm is checked instead:
+//   node tests/packed-consumer.ts <name@version> <integrity>
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cp, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { createPackage, listPackage } from "@electron/asar";
 
 const library = path.dirname(import.meta.dirname);
@@ -21,7 +24,8 @@ const run = (cwd: string, command: string, args: string[], env: Record<string, s
     timeout: 300_000,
   });
 
-try {
+/** Returns what to install and its expected integrity. */
+async function packLibrary(): Promise<[specifier: string, integrity: string]> {
   const [archive] = JSON.parse(
     run(library, "npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", work]),
   ) as [{ filename: string; integrity: string; files: { path: string }[] }];
@@ -32,6 +36,13 @@ try {
   for (const required of ["README.md", "CHANGELOG.md", "LICENSE", "dist/index.js", "dist/index.d.ts"]) {
     assert.ok(archive.files.some((file) => file.path === required), `${required} is packed`);
   }
+  return [path.join(work, archive.filename), archive.integrity];
+}
+
+try {
+  const [published, publishedIntegrity] = process.argv.slice(2);
+  assert.equal(published === undefined, publishedIntegrity === undefined, "a published version needs its integrity");
+  const [specifier, integrity] = published && publishedIntegrity ? [published, publishedIntegrity] : await packLibrary();
 
   const consumer = path.join(work, "consumer");
   await cp(path.join(import.meta.dirname, "consumer"), consumer, { recursive: true });
@@ -45,10 +56,23 @@ try {
   const tools = ["electron", "typescript", "@types/node"].map(
     (name) => `${name}@${manifest.devDependencies[name]}`,
   );
-  run(consumer, "npm", [
-    "install", "--ignore-scripts", "--no-audit", "--no-fund", "--save-exact",
-    path.join(work, archive.filename), ...tools,
+  const install = () => run(consumer, "npm", [
+    "install", "--ignore-scripts", "--no-audit", "--no-fund", "--save-exact", "--prefer-online", specifier, ...tools,
   ]);
+  // npm can show a new version to clients a few minutes after the upload.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      install();
+      break;
+    } catch (error) {
+      if (!published || attempt === 10) throw error;
+      await setTimeout(30_000);
+    }
+  }
+  const lock = JSON.parse(await readFile(path.join(consumer, "package-lock.json"), "utf8")) as {
+    packages: Record<string, { integrity?: string }>;
+  };
+  assert.equal(lock.packages[`node_modules/${manifest.name}`]?.integrity, integrity, "the expected bytes are installed");
   run(consumer, "npx", ["--no-install", "tsc"]);
   run(consumer, "npx", ["--no-install", "install-electron"]);
   const distribution = path.join(consumer, "node_modules/electron");
@@ -73,7 +97,12 @@ try {
     run(work, electron, [consumer], { SHELL_CASE: "defaults", SHELL_SYMLINK: "outside.txt" }),
   );
   process.stdout.write(run(work, electron, [asar], { SHELL_CASE: "configured" }));
-  console.log(`PASS packed archive ${archive.filename} ${archive.integrity}`);
+  const keep = process.env["CHECKED_ARCHIVE_DIR"];
+  if (keep && !published) {
+    await mkdir(keep, { recursive: true });
+    await copyFile(specifier, path.join(keep, path.basename(specifier)));
+  }
+  console.log(`PASS ${path.basename(specifier)} ${integrity}`);
 } finally {
   await rm(work, { recursive: true, force: true });
 }

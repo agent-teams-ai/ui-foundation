@@ -3,10 +3,10 @@ name: Electron shell
 on:
   pull_request:
     branches: [main]
-    paths: [packages/electron-shell/**, .github/workflows/electron-shell.yml, .node-version]
+    paths: [packages/electron-shell/**, .github/workflows/electron-shell.yml, .github/workflows/npm-release.yml, .github/scripts/release*, .node-version]
+  # Every main commit has a checked archive, because a release takes it from the same commit.
   push:
     branches: [main]
-    paths: [packages/electron-shell/**, .github/workflows/electron-shell.yml, .node-version]
 
 permissions:
   contents: read
@@ -32,3 +32,11 @@ jobs:
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm sdk:check
+        env:
+          CHECKED_ARCHIVE_DIR: ${{ runner.temp }}/packages
+      - run: node --test ../../.github/scripts/release.test.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/packages/*.tgz
+          if-no-files-found: error

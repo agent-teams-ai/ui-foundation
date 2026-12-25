@@ -3,7 +3,7 @@
 While the version is `0.x`, a breaking change is a minor release with a
 migration note here.
 
-## 0.1.0 - unreleased
+## 0.1.0
 
 First version, extracted from the desktop host of the TypeScript frontend
 template.

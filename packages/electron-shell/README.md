@@ -6,6 +6,11 @@ dependencies. Electron 45 is the only peer.
 
 ## Quick start
 
+```sh
+npm install --save-exact @agent-teams/electron-shell
+npm install --save-dev electron@45
+```
+
 `main.ts`, compiled as ESM:
 
 ```ts
@@ -117,4 +122,4 @@ profile E (embedded library).
 - **Not checked:** a packaged, signed or notarized application, Windows, Linux,
   macOS on Intel, other Electron versions, and a grant of each separate
   permission (only `notifications` was exercised).
-- **Status:** not published to npm and not yet used by a product.
+- **Status:** `0.1.0` is the first version. Not yet used by a product.

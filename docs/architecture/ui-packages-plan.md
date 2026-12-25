@@ -178,6 +178,7 @@ library.
 - That workflow needs an existing package. For the first version of each package
   the owner publishes the archive built and checked in CI and sets up trusted
   publishing, then a manual run confirms the version. Later releases are automatic.
+  The steps are in [Package releases](releases.md).
 - While versions are `0.x`, a breaking change is a minor release with a changelog
   and a migration guide. Automatic code changes are written only for large
   mechanical replacements.

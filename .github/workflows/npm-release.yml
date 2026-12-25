@@ -1,0 +1,136 @@
+name: npm release
+
+# Releases the archives that a package workflow checked for the same main commit.
+# See docs/architecture/releases.md.
+on:
+  workflow_run:
+    workflows: [Electron shell]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Workflow that checked the packages
+        type: choice
+        options: [Electron shell]
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  # Runs that cannot release must not replace a waiting release.
+  group: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_sha == github.sha)) && 'npm-release' || format('npm-release-skipped-{0}', github.run_id) }}
+  cancel-in-progress: false
+  queue: max
+
+env:
+  RELEASE: ${{ inputs.release || github.event.workflow_run.name }}
+
+jobs:
+  prepare:
+    # If main has moved on, the run for the newer commit releases instead.
+    if: >-
+      github.repository == 'agent-teams-ai/ui-foundation' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_sha == github.sha))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      publish: ${{ steps.prepare.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Download the archives checked for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$RELEASE" --branch main --event push --commit "$GITHUB_SHA" \
+            --limit 1 --json databaseId,conclusion --jq '.[] | select(.conclusion == "success") | .databaseId')
+          if [[ -z "$run" ]]; then
+            echo "::error::$RELEASE has no successful run for $GITHUB_SHA"
+            exit 1
+          fi
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name npm-packages --dir "$RUNNER_TEMP/packages"
+      - id: prepare
+        name: Compare the archives with npm
+        run: node .github/scripts/release.ts prepare "$RUNNER_TEMP/packages" "$RUNNER_TEMP/release"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: npm-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+
+  publish:
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
+    permissions:
+      contents: read
+      actions: write
+      id-token: write
+    uses: agent-teams-ai/.github/.github/workflows/npm-publish.yml@ff94f77116923d7842a37a8004a5f4e31d65201e
+    with:
+      phase: publish
+      artifact-name: npm-release-${{ github.run_id }}-${{ github.run_attempt }}
+
+  verify:
+    needs: publish
+    # The Electron check needs a desktop session.
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          run_install: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: npm-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: npm-release-${{ github.run_id }}-${{ github.run_attempt }}-registry
+          path: ${{ runner.temp }}/registry
+      - name: Require the complete npm receipt for the prepared archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -e --slurpfile manifest "$RUNNER_TEMP/release/release.json" --arg run "$GITHUB_RUN_ID" '
+            .complete == true and .runId == $run and .repository == $manifest[0].repository and
+            .source == $manifest[0].source and .packages == $manifest[0].packages
+          ' "$RUNNER_TEMP/registry/receipt.json" > /dev/null
+          jq -r '.packages[].file' "$RUNNER_TEMP/release/release.json" | while read -r file; do
+            cmp "$RUNNER_TEMP/release/$file" "$RUNNER_TEMP/registry/$file"
+          done
+      - name: Install the version from npm and run the consumer
+        run: node .github/scripts/release.ts verify "$RUNNER_TEMP/release/release.json"
+
+  promote:
+    needs: verify
+    permissions:
+      contents: read
+      actions: write
+      id-token: write
+    uses: agent-teams-ai/.github/.github/workflows/npm-publish.yml@ff94f77116923d7842a37a8004a5f4e31d65201e
+    with:
+      phase: promote
+      artifact-name: npm-release-${{ github.run_id }}-${{ github.run_attempt }}
