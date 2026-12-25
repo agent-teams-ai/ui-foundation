@@ -247,8 +247,8 @@ profile E (embedded library), and is admitted by
   under a changed host config, and a strict content policy without violations.
   Also the dialog scenario in `@agent-teams/electron-shell` with Electron 45.8.2 on
   Linux. On macOS it was run by hand.
-- **Checked by hand on 2026-12-25 on macOS:** the dialog scenario in Expo Go 58 on an Android 16 emulator and an iOS 26.3 simulator:
-  keyboard, rejected save, double press, theme switch, a press outside, and Back on
+- **Checked by hand on 2026-12-25 on macOS:** the dialog scenario in Expo Go 58 on an
+  Android 16 emulator and an iOS 26.3 simulator: keyboard, rejected save, double press, theme switch, a press outside, and Back on
   Android. On the Android emulator also the return of focus to a field. With
   TalkBack on the emulator and VoiceOver on the simulator: moving to the title or
   to a focused field when the dialog opens, and back to the trigger.
