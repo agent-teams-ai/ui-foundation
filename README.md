@@ -28,7 +28,9 @@ renderer adapter.
 
 - [`@agent-teams/ui-theme`](packages/theme/README.md): color roles, validation,
   contrast check and DTCG conversion in plain TypeScript. Not published yet.
-
+- [`@agent-teams/electron-shell`](packages/electron-shell/README.md): serves a
+  packaged web app in Electron with a strict content policy and a locked-down
+  window. It has no UI dependencies and its own version. Not published yet.
 - [`@agent-teams/ui-tamagui`](packages/ui-tamagui/README.md): text field, dialog
   and button for web, Electron and Expo, built on Tamagui. Not published yet.
 
@@ -49,7 +51,7 @@ The [UI packages plan](docs/architecture/ui-packages-plan.md) describes the rest
 
 ## SDK engineering
 
-The UI packages follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), embedded profile. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence; no production SDK package or supported runtime profile is released or qualified.
+The packages follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), embedded profile. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence; no production SDK package or supported runtime profile is released or qualified. The Electron shell keeps its own [adoption record](packages/electron-shell/README.md#adoption-record).
 
 ## Start here
 
@@ -60,5 +62,5 @@ The UI packages follow the [Universal SDK engineering standard](https://github.c
 - [Central ecosystem map](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md)
 
 **Status:** Tamagui, the packages and the Apache-2.0 license are selected
-(2026-12-25). The theme package is merged and the component package is ready
-for review. No package is published yet.
+(2026-12-25). The theme and Electron shell packages are merged, and the component
+package is ready for review. No package is published yet.
