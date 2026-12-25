@@ -51,7 +51,7 @@ app.on("window-all-closed", () => {
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `root` | required | Absolute directory with `index.html`. The page can read every file in it, so keep only the web build there |
-| `connectSrc` | none | Exact `https` and `wss` origins, for example `https://api.example.com`. Paths, wildcards, default ports and other schemes are refused. The server must also allow the `app://local` origin through CORS |
+| `connectSrc` | none | Exact `https` and `wss` origins, for example `https://api.example.com`. Paths, wildcards, default ports and other schemes are refused. An `https` server must allow the `app://local` origin through CORS, a `wss` server receives it in the `Origin` header |
 | `permissions` | none | Any of `clipboard-read`, `clipboard-sanitized-write`, `fullscreen`, `notifications` |
 
 `createAppWindow` takes the usual `BrowserWindow` options. In `webPreferences`
@@ -64,8 +64,8 @@ a `TypeError`.
   absolute paths or symbolic links. Only `GET` on `app://local` is answered. A
   missing file is a 404. Only page routes without an extension fall back to
   `index.html`.
-- **Content policy:** scripts, styles, fonts and connections come from the app
-  itself. Inline scripts and `eval` are refused. Inline styles work only if they
+- **Content policy:** scripts, styles and fonts come from the app itself, and
+  connections go only to it and to `connectSrc`. Inline scripts and `eval` are refused. Inline styles work only if they
   are part of the packaged HTML. Frames, plugins and form submissions are off.
 - **Window:** `sandbox`, `contextIsolation` and `webSecurity` are on, Node
   integration and `<webview>` are off, and no option changes that.

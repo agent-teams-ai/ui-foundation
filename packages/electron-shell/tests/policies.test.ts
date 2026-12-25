@@ -39,6 +39,7 @@ void test("the content policy is exactly the expected one", () => {
   const policy = createContentPolicy();
   assert.equal(policy(), expected());
   assert.equal(policy("<style>p{}</style>"), expected(` ${hash("p{}")}`));
+  assert.equal(policy('<STYLE media="all">p{}</Style >'), expected(` ${hash("p{}")}`));
   // Browsers hash the parsed text, where every line break is a single LF.
   assert.equal(policy("<style>a{}\r\nb{}\rc{}</style>"), expected(` ${hash("a{}\nb{}\nc{}")}`));
   assert.equal(

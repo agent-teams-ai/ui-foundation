@@ -35,7 +35,7 @@ export function createContentPolicy(connectSrc: readonly string[] = []): (html?:
   origins.forEach(assertExactOrigin);
   const connect = ["'self'", ...origins].join(" ");
   return (html = "") => {
-    const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gu)].map((match) =>
+    const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/giu)].map((match) =>
       styleHash(match[1] ?? ""),
     );
     return [
