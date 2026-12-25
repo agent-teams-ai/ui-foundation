@@ -79,7 +79,7 @@ export function decide(packages: readonly RegistryState[], manual: boolean): Dec
   }
   return packages.every((item) => item.registry?.latest === item.version)
     ? { action: "none", message: `${list(packages)} is already published and latest.` }
-    : { action: "none", message: `${list(packages)} is partly released. Only a manual run can finish it.` };
+    : { action: "none", message: `${list(packages)} is on npm, at least in part, but is not latest. Only a manual run can change that.` };
 }
 
 function releaseRoots(): readonly string[] {
@@ -94,7 +94,7 @@ async function readManifest(packageRoot: string): Promise<{ name: string; versio
 }
 
 async function readRegistry(name: string, version: string): Promise<RegistryState["registry"]> {
-  const response = await fetch(`https://registry.npmjs.org/${name.replace("/", "%2f")}`, { signal: AbortSignal.timeout(60_000) });
+  const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(60_000) });
   if (response.status === 404) return undefined;
   assert.equal(response.status, 200, `npm answered ${String(response.status)} for ${name}`);
   const document = (await response.json()) as {
@@ -120,7 +120,7 @@ async function prepare(input: string, output: string): Promise<void> {
   for (const packageRoot of releaseRoots()) {
     const { name, version } = await readManifest(packageRoot);
     assert.match(version, /^\d+\.\d+\.\d+$/u, `${name} has a stable version`);
-    const file = `${name.replace("@", "").replace("/", "-")}-${version}.tgz`;
+    const file = `${name.slice(1).replaceAll("/", "-")}-${version}.tgz`;
     const bytes = await readFile(path.join(input, file));
     const integrity = `sha512-${createHash("sha512").update(bytes).digest("base64")}`;
     await copyFile(path.join(input, file), path.join(output, file));
@@ -131,6 +131,10 @@ async function prepare(input: string, output: string): Promise<void> {
   await writeFile(path.join(output, "release.json"), `${JSON.stringify({ schemaVersion: 1, repository, source, packages }, null, 2)}\n`);
 
   const manual = GITHUB_EVENT_NAME === "workflow_dispatch";
+  if (manual) {
+    const expected = process.env["EXPECTED_VERSION"];
+    assert.equal(packages[0]?.version, expected, `The requested version ${String(expected)} is not the one on main`);
+  }
   const { action, message } = decide(states, manual);
   const checksums = packages.map((item) => `- \`${item.sha256}\` ${item.file}`).join("\n");
   console.log(`${message}\n${checksums}`);

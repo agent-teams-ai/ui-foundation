@@ -30,7 +30,8 @@ Releases do not wait for each other.
    it again. Then merge.
 3. After the package workflow passes on `main`, the release starts by itself. It
    uploads the version under a temporary tag, installs it from npm, runs the same
-   consumer as in CI, and only then moves `latest`.
+   consumer as in CI, and only then moves `latest`. The temporary
+   `candidate-run-<run id>` tag stays as a record.
 
 A commit that changes the package without a new version publishes nothing. The run
 summary says so. An automatic run only uploads new versions. Moving `latest` to a
@@ -44,11 +45,11 @@ done once for each package by an owner of the `agent-teams` npm organization.
 
 1. The repository has an `npm` environment that allows only the `main` branch.
 2. Run `npm release` on `main`. It stops after `prepare`, with the SHA-256 of the
-   archive in the summary. Until step 6, do not merge changes to the package: they
-   change the archive.
+   archive in the summary. Until step 6, do not merge changes to the package or to
+   `.node-version`: they change the archive.
 
    ```sh
-   gh workflow run npm-release.yml --ref main -f release="Electron shell"
+   gh workflow run npm-release.yml --ref main -f release="Electron shell" -f version=0.1.0
    ```
 
 3. Download the archive of that run and compare its checksum with the summary:
@@ -59,7 +60,7 @@ done once for each package by an owner of the `agent-teams` npm organization.
    shasum -a 256 ./*.tgz
    ```
 
-4. Publish exactly this file:
+4. Publish exactly this file. A local `npm pack` can give other bytes:
 
    ```sh
    npm login
@@ -89,6 +90,8 @@ expect to create it again just before the next version.
   check itself was at fault, a manual run repeats it and moves `latest`.
   After a first publication, `latest` can already point to the bad version. Remove
   it with `npm dist-tag rm <package> latest`.
+- A manual run releases only the version it names. If `main` already has another
+  version, release that one instead.
 - Use a new manual run, not "Re-run failed jobs", because artifact names include
   the attempt.
 
@@ -103,4 +106,6 @@ They are released after the [template has moved to the archives](ui-packages-pla
 3. The workflow name is added to `releases` in
    [release.ts](../../.github/scripts/release.ts) with both package directories,
    and to both lists in `npm-release.yml`.
-4. The first version of each package is published as above, `ui-theme` first.
+4. For the first version, steps 4 and 5 are done for both packages, `ui-theme`
+   first. Then one manual run checks both, and only after it the temporary tags are
+   removed.
