@@ -21,13 +21,22 @@ const contentTypes: Readonly<Record<string, string>> = {
   ".ttf": "font/ttf",
 };
 
-/** Resolves symbolic links before the boundary check, so a link cannot lead outside the root. */
-async function readAsset(root: string, relativePath: string): Promise<Buffer> {
-  const realRoot = await realpath(root);
-  const target = await realpath(path.resolve(realRoot, relativePath));
-  if (!target.startsWith(realRoot + path.sep)) {
+function assertInside(root: string, target: string): void {
+  if (!target.startsWith(root + path.sep)) {
     throw new Error("Outside asset root");
   }
+}
+
+/**
+ * Checks the boundary twice: before touching the file system, so an outside path is never looked up,
+ * and after resolving symbolic links, so a link cannot lead outside the root.
+ */
+async function readAsset(root: string, relativePath: string): Promise<Buffer> {
+  const realRoot = await realpath(root);
+  const requested = path.resolve(realRoot, relativePath);
+  assertInside(realRoot, requested);
+  const target = await realpath(requested);
+  assertInside(realRoot, target);
   return readFile(target);
 }
 

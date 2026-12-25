@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 
+/** The HTML parser turns CRLF and CR into LF, and the browser hashes the parsed text. */
 function styleHash(text: string): string {
-  return `'sha256-${createHash("sha256").update(text).digest("base64")}'`;
+  const parsed = text.replace(/\r\n?/gu, "\n");
+  return `'sha256-${createHash("sha256").update(parsed).digest("base64")}'`;
 }
 
 /** Empty style elements stay harmless: only already trusted scripts can fill them through CSSOM. */

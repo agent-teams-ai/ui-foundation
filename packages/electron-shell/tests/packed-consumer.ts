@@ -39,6 +39,9 @@ try {
   const example = /```ts\n([\s\S]*?)```/u.exec(await readFile(path.join(library, "README.md"), "utf8"));
   assert.ok(example?.[1], "README has a quick start");
   await writeFile(path.join(consumer, "src/quick-start.ts"), example[1]);
+  // Windows line endings must not break the hash of a packaged inline style.
+  const page = path.join(consumer, "web/index.html");
+  await writeFile(page, (await readFile(page, "utf8")).replace(/\r?\n/gu, "\r\n"));
   const tools = ["electron", "typescript", "@types/node"].map(
     (name) => `${name}@${manifest.devDependencies[name]}`,
   );

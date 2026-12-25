@@ -59,6 +59,7 @@ void test("never leaves the root", async () => {
     "app://local/..%5csecret.txt",
     "app://local/app.js%00.txt",
     "app://local/%zz",
+    "app://local/C:/secret.txt",
     `app://local/${encodeURIComponent(path.join(base, "secret.txt"))}`,
     "app://local/outer-link.txt",
     "app://local/outer-directory/secret.txt",

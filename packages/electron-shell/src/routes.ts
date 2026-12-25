@@ -20,7 +20,18 @@ export function isLocalUrl(input: string): boolean {
   }
 }
 
-/** Decodes the path once. Reading the asset separately proves that it stays inside the root. */
+/** A download may only save the application's own files or data the page generated itself. */
+export function isLocalDownload(urlChain: readonly string[]): boolean {
+  return (
+    urlChain.length > 0 &&
+    urlChain.every((url) => url.startsWith("data:") || isLocalUrl(url.replace(/^blob:/u, "")))
+  );
+}
+
+/**
+ * Decodes the path once and refuses names that could change the directory, including Windows drive
+ * letters. Reading the asset separately proves that it stays inside the root.
+ */
 export function resolveRoute(input: string, documentRequest: boolean): Route {
   if (!isLocalUrl(input)) {
     return { kind: "reject" };
@@ -35,6 +46,9 @@ export function resolveRoute(input: string, documentRequest: boolean): Route {
       return { kind: "reject" };
     }
     const relativePath = pathname.replace(/^\/+/, "") || "index.html";
+    if (/^[a-z]:/iu.test(relativePath)) {
+      return { kind: "reject" };
+    }
     return {
       kind: "asset",
       relativePath,

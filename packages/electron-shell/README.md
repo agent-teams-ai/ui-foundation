@@ -71,6 +71,10 @@ a `TypeError`.
   integration and `<webview>` are off, and no option changes that.
 - **Navigation:** the page cannot navigate to another origin, follow a redirect
   there or open a window.
+- **Downloads:** a page can save only files from `app://local` and data it
+  generated itself. A foreign file is not saved, but its server still receives
+  the request, for example after Alt+click on a link. The main process can
+  download with `session.downloadURL`.
 - **Permissions:** everything not listed in `permissions` is refused. Electron
   itself would grant every request.
 
@@ -78,6 +82,10 @@ These rules cover windows made by `createAppWindow` in the default session. The
 returned `BrowserWindow` is a normal Electron object: calling
 `setWindowOpenHandler` or the session permission setters again replaces the
 rules, so the product must not do that.
+
+The policy does not limit WebRTC: `connect-src` does not apply to it, so page
+scripts can reach other hosts through `RTCPeerConnection`. Treat the packaged
+scripts as trusted code.
 
 IPC, preload code, menus, keys, updates, signing, Electron fuses and the
 application lifecycle stay with the product.

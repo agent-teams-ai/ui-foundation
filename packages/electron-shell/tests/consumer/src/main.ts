@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { createAppWindow, registerAppScheme, serveApp } from "@agent-teams/electron-shell";
-import { app, BrowserWindow, type WebContents } from "electron";
+import { app, BrowserWindow, type DownloadItem, type Event, type WebContents } from "electron";
 
 /** "defaults" passes only the root, "configured" also uses every product option. */
 const configured = process.env["SHELL_CASE"] === "configured";
@@ -75,11 +75,57 @@ async function checkPage(contents: WebContents): Promise<void> {
   const permission = (name: string) =>
     run(`navigator.permissions.query({ name: "${name}" }).then(({ state }) => state)`);
   assert.equal(await permission("notifications"), configured ? "granted" : "denied");
+  assert.equal(await run("Notification.requestPermission()"), configured ? "granted" : "denied");
   assert.equal(await permission("geolocation"), "denied");
   assert.equal(
     await run(`navigator.mediaDevices.getUserMedia({ audio: true }).then(() => "granted", ({ name }) => name)`),
     "NotAllowedError",
   );
+}
+
+/** Performs the action and returns the resulting download with the decision of the shell. */
+async function downloadAfter(contents: WebContents, action: () => Promise<void>) {
+  const { promise, resolve, reject } = Promise.withResolvers<{ url: string; blocked: boolean }>();
+  contents.session.once("will-download", (event: Event, item: DownloadItem) => {
+    resolve({ url: item.getURL(), blocked: event.defaultPrevented });
+    event.preventDefault();
+  });
+  const timer = setTimeout(() => reject(new Error("No download started")), 15_000);
+  try {
+    await action();
+    return await promise;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function checkDownloads(contents: WebContents, foreign: string): Promise<void> {
+  // Alt+click saves a link without any navigation event. Only trusted input triggers it.
+  await contents.executeJavaScript(`{
+    const link = document.createElement("a");
+    link.href = "${foreign}/download";
+    link.style.cssText = "position: fixed; inset: 0; display: block";
+    document.body.replaceChildren(link);
+  }`);
+  await delay(500);
+  const click = { x: 50, y: 50, button: "left", clickCount: 1 } as const;
+  assert.deepEqual(
+    await downloadAfter(contents, async () => {
+      contents.sendInputEvent({ ...click, modifiers: ["alt"], type: "mouseDown" });
+      contents.sendInputEvent({ ...click, modifiers: ["alt"], type: "mouseUp" });
+    }),
+    { url: `${foreign}/download`, blocked: true },
+  );
+  const generated = await downloadAfter(contents, () =>
+    contents.executeJavaScript(`{
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob(["generated"]));
+      link.download = "generated.txt";
+      link.click();
+    }`, true),
+  );
+  assert.match(generated.url, /^blob:app:\/\/local\//u);
+  assert.equal(generated.blocked, false, "generated files can be saved");
 }
 
 async function checkNavigation(contents: WebContents): Promise<void> {
@@ -113,6 +159,9 @@ async function checkNavigation(contents: WebContents): Promise<void> {
     assert.equal(contents.getURL(), "app://local/");
     assert.equal(BrowserWindow.getAllWindows().length, 1);
 
+    await checkDownloads(contents, foreign);
+    requests.length = 0;
+
     await contents.loadURL("app://local/settings");
     assert.equal(await contents.executeJavaScript("globalThis.moduleRan"), true, "route fallback");
 
@@ -137,7 +186,10 @@ async function start(): Promise<void> {
   assert.equal(BrowserWindow.getAllWindows().length, 0);
   const preload = path.join(import.meta.dirname, "../preload.cjs");
   const window = await createAppWindow({
-    show: false,
+    x: 0,
+    y: 0,
+    width: 640,
+    height: 480,
     ...(configured ? { webPreferences: { preload, devTools: false, spellcheck: false } } : {}),
   });
   await checkPage(window.webContents);
