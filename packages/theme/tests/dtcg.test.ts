@@ -26,6 +26,10 @@ void test("group metadata and an inherited type are accepted", () => {
   );
   const theme = themeFromDtcg({ $type: "color", $description: "Ocean", ...untyped });
   assert.deepEqual({ ...theme }, expected["oceanLight"]);
+  assert.throws(
+    () => themeFromDtcg(Object.assign(Object.create({ $type: "color" }), untyped)),
+    /Token type is not color: surface/u,
+  );
   assert.throws(() => themeFromDtcg(untyped), /Token type is not color: surface/u);
 });
 

@@ -26,6 +26,11 @@ Public npm packages under Apache-2.0, all in this repository:
 | `@agent-teams/ui-tamagui` | Components, Tamagui config and theme styles | `ui-theme`, React, Tamagui, optionally React Native |
 | `@agent-teams/electron-shell` | `app://` protocol, content policy, safe window | Electron only |
 
+The first product consumer of all three is the TypeScript frontend template.
+Independent consumers here are `fixtures/theme-only` for `ui-theme`, and later
+`fixtures/compact` and `fixtures/touch` for both UI packages. The Electron shell
+is checked by the consumer in its own tests.
+
 The two UI packages are released together with the same version. The Electron
 shell has its own version.
 

@@ -25,8 +25,10 @@ targets, within the limits listed there.
   UI library. If a dense desktop screen turns out too slow, the web part of that
   component uses the DOM inside this library.
 - **One tested version line.** For `0.1` it is Expo 58: React `~19.3.0`, React
-  Native `~0.88.2`, `tamagui` and `@tamagui/config` `~3.3.3`. A range is widened
-  only after the full check matrix passes. The library does not support several
+  Native `~0.88.2`, `tamagui` and `@tamagui/config` `~3.3.3`. The matrix runs
+  on the exact versions in the lock files. The ranges also accept later patch
+  releases, which are not tested one by one, so that products can take fixes. A
+  range is widened only after the full matrix passes. The library does not support several
   Expo versions at once. Expo 59 follows as a minor release once it is `latest`
   on npm.
 - **Public types** contain no Tamagui or React Native types. The only exception

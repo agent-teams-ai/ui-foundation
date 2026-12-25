@@ -13,6 +13,10 @@ function containsToken(value: unknown): boolean {
   return isFields(value) && (Object.hasOwn(value, "$value") || Object.values(value).some(containsToken));
 }
 
+function ownType(value: Fields): unknown {
+  return Object.hasOwn(value, "$type") ? value["$type"] : undefined;
+}
+
 function toHex(value: unknown, role: string): string {
   if (!isFields(value) || Object.hasOwn(value, "$ref")) {
     throw new TypeError(`Unresolved or unsupported color: ${role}`);
@@ -56,7 +60,7 @@ export function themeFromDtcg(tokens: unknown): Theme {
     if (Object.entries(token).some(([key, value]) => !key.startsWith("$") && key !== "original" && containsToken(value))) {
       throw new TypeError(`Nested token: ${name}`);
     }
-    if ((token["$type"] ?? tokens["$type"]) !== "color") {
+    if ((ownType(token) ?? ownType(tokens)) !== "color") {
       throw new TypeError(`Token type is not color: ${name}`);
     }
     colors[name] = toHex(token["$value"], name);

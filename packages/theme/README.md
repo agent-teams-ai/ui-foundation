@@ -9,7 +9,7 @@ DOM or Node APIs. Each product keeps its own colors.
 ```ts
 import { checkContrast, createTheme, type Theme, type ThemeOverrides } from "@agent-teams/ui-theme";
 
-const brand = createTheme({
+export const brand = createTheme({
   surface: "#f4f8fc",
   panel: "#ffffff",
   text: "#142538",
@@ -23,7 +23,7 @@ const brand = createTheme({
 
 /** Returns the current theme when the change makes something unreadable. */
 export function customize(current: Theme, overrides: ThemeOverrides): Theme {
-  const next = createTheme(brand, overrides);
+  const next = createTheme(current, overrides);
   return checkContrast(next).length === 0 ? next : current;
 }
 ```
