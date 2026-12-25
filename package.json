@@ -4,7 +4,7 @@
   "private": true,
   "description": "Shared UI packages, documentation and private UI research.",
   "type": "module",
-  "packageManager": "pnpm@11.28.10",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=24.22.3 <25 || >=26.12.1 <27"
   },
