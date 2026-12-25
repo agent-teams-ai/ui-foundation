@@ -1,4 +1,7 @@
-const roles = [
+export { contrastFailures, type ContrastFailure } from "./contrast.js";
+
+/** The only list of roles; generators and types follow it. */
+export const themeRoles = Object.freeze([
   "surface",
   "panel",
   "text",
@@ -8,12 +11,12 @@ const roles = [
   "border",
   "focus",
   "danger",
-] as const;
-export type Theme = { readonly [Role in (typeof roles)[number]]: string };
+] as const);
+export type Theme = { readonly [Role in (typeof themeRoles)[number]]: string };
 
 /** Copy validated flat roles and freeze the independent result. */
 export function createTheme(base: Theme, overrides: Readonly<Partial<Theme>> = {}): Theme {
-  const allowed = new Set<string>(roles);
+  const allowed = new Set<string>(themeRoles);
   // Each value is read once, so the color returned is the color validated.
   const colors: Record<string, string> = {};
   for (const [label, value] of [
@@ -34,12 +37,12 @@ export function createTheme(base: Theme, overrides: Readonly<Partial<Theme>> = {
       colors[key] = color;
     }
   }
-  for (const role of roles) {
+  for (const role of themeRoles) {
     if (!Object.hasOwn(base, role)) {
       throw new TypeError(`Missing base role: ${role}`);
     }
   }
   return Object.freeze(
-    Object.fromEntries(roles.map((role) => [role, colors[role]])) as Theme,
+    Object.fromEntries(themeRoles.map((role) => [role, colors[role]])) as Theme,
   );
 }
