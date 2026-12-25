@@ -9,19 +9,26 @@ function styleHash(text: string): string {
 /** Empty style elements stay harmless: only already trusted scripts can fill them through CSSOM. */
 const emptyStyle = styleHash("");
 
+export interface ContentPolicyOptions {
+  readonly connectSrc?: readonly string[] | undefined;
+  readonly blobImages?: boolean | undefined;
+  readonly webAssembly?: boolean | undefined;
+}
+
 /**
- * Accepts only what a URL parser returns unchanged as an https or wss origin. The host character
- * list matters: URL hosts may contain `*`, `;` and `'`, which would change the meaning of the policy.
+ * Accepts only what a URL parser returns unchanged as an https or wss origin, or as http or ws on
+ * 127.0.0.1 with a port. The host character list matters: URL hosts may contain `*`, `;` and `'`,
+ * which would change the meaning of the policy.
  */
 function assertExactOrigin(value: unknown): asserts value is string {
   if (
     typeof value !== "string" ||
-    !/^(?:https|wss):\/\/[a-z0-9.-]+(?::\d+)?$/u.test(value) ||
+    !/^(?:(?:https|wss):\/\/[a-z0-9.-]+(?::\d+)?|(?:http|ws):\/\/127\.0\.0\.1:\d+)$/u.test(value) ||
     !URL.canParse(value) ||
     new URL(value).origin !== value
   ) {
     throw new TypeError(
-      `connectSrc accepts exact https and wss origins such as "https://api.example.com", received ${JSON.stringify(value)}`,
+      `connectSrc accepts exact https and wss origins such as "https://api.example.com", and http and ws on 127.0.0.1 with a port, received ${JSON.stringify(value)}`,
     );
   }
 }
@@ -30,19 +37,25 @@ function assertExactOrigin(value: unknown): asserts value is string {
  * Validates the extra origins once and returns the policy factory. The factory allows exactly the
  * inline styles of the given packaged page. Any other style text is refused.
  */
-export function createContentPolicy(connectSrc: readonly string[] = []): (html?: string) => string {
+export function createContentPolicy({
+  connectSrc = [],
+  blobImages,
+  webAssembly,
+}: ContentPolicyOptions = {}): (html?: string) => string {
   const origins = [...connectSrc];
   origins.forEach(assertExactOrigin);
   const connect = ["'self'", ...origins].join(" ");
+  const scripts = webAssembly === true ? "'self' 'wasm-unsafe-eval'" : "'self'";
+  const images = blobImages === true ? "'self' data: blob:" : "'self' data:";
   return (html = "") => {
     const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/giu)].map((match) =>
       styleHash(match[1] ?? ""),
     );
     return [
       "default-src 'self'",
-      "script-src 'self'",
+      `script-src ${scripts}`,
       `style-src ${["'self'", emptyStyle, ...inlineStyles].join(" ")}`,
-      "img-src 'self' data:",
+      `img-src ${images}`,
       "font-src 'self'",
       `connect-src ${connect}`,
       "object-src 'none'",

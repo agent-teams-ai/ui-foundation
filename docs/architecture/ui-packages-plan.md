@@ -81,8 +81,10 @@ them to an `exports` entry or to internal imports that end in `.js`.
 ## `electron-shell`
 
 - Its only peer is `electron`, within the tested major version, now 45.
-- `connectSrc` accepts exact `https` and `wss` origins only. `unsafe-inline` and
-  `unsafe-eval` cannot be enabled. Browser permissions are refused by default, and
+- `connectSrc` accepts exact `https` and `wss` origins, and `http` and `ws` on
+  `127.0.0.1` with a port for a local service. `unsafe-inline` and `unsafe-eval`
+  cannot be enabled. WebAssembly, `blob:` images and `https` links in the default
+  browser are separate options, off by default. Browser permissions are refused by default, and
   a product lists the needed ones from a short closed list.
 - IPC, user permissions, keys, menus, application updates and signing stay in the
   product.

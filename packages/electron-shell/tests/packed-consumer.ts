@@ -24,6 +24,25 @@ const run = (cwd: string, command: string, args: string[], env: Record<string, s
     timeout: 300_000,
   });
 
+/** A sound file long enough to seek in: 8-bit mono at 8000 samples per second. */
+function silence(seconds: number): Buffer {
+  const rate = 8000;
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + seconds * rate, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate, 28);
+  header.writeUInt16LE(1, 32);
+  header.writeUInt16LE(8, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(seconds * rate, 40);
+  return Buffer.concat([header, Buffer.alloc(seconds * rate, 128)]);
+}
+
 /** Returns what to install and its expected integrity. */
 async function packLibrary(): Promise<[specifier: string, integrity: string]> {
   const [archive] = JSON.parse(
@@ -53,6 +72,7 @@ try {
   // Windows line endings must not break the hash of a packaged inline style.
   const page = path.join(consumer, "web/index.html");
   await writeFile(page, (await readFile(page, "utf8")).replace(/\r?\n/gu, "\r\n"));
+  await writeFile(path.join(consumer, "web/silence.wav"), silence(60));
   const tools = ["electron", "typescript", "@types/node"].map(
     (name) => `${name}@${manifest.devDependencies[name]}`,
   );

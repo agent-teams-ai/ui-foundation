@@ -40,6 +40,38 @@ void test("serves files inside the root with type, policy and nosniff", async ()
   assert.equal(await (await get("app://local/inner-link.js")).text(), "script");
 });
 
+void test("a byte range returns exactly that part, from inside the root only", async () => {
+  const range = (value: string, url = "app://local/app.js") => handle(new Request(url, { headers: { range: value } }));
+  for (const [value, body, contentRange] of [
+    ["bytes=0-", "script", "bytes 0-5/6"],
+    ["bytes=1-3", "cri", "bytes 1-3/6"],
+    ["bytes=4-99", "pt", "bytes 4-5/6"],
+    ["bytes=-2", "pt", "bytes 4-5/6"],
+    ["bytes=-99", "script", "bytes 0-5/6"],
+  ] as const) {
+    const response = await range(value);
+    assert.equal(response.status, 206, value);
+    assert.equal(await response.text(), body, value);
+    assert.equal(response.headers.get("content-range"), contentRange);
+    assert.equal(response.headers.get("content-length"), String(body.length));
+    assert.match(response.headers.get("content-security-policy") ?? "", /default-src 'self'/u);
+  }
+  for (const value of ["bytes=6-", "bytes=-0"]) {
+    const response = await range(value);
+    assert.equal(response.status, 416, value);
+    assert.equal(response.headers.get("content-range"), "bytes */6");
+  }
+  // Malformed and multiple ranges are ignored, as HTTP allows.
+  for (const value of ["bytes=-", "bytes=3-1", "bytes=0-1,3-4", "items=0-1"]) {
+    const response = await range(value);
+    assert.equal(response.status, 200, value);
+    assert.equal(await response.text(), "script");
+  }
+  for (const name of ["outer-link.txt", "outer-directory/secret.txt", "%2e%2e%2fsecret.txt", "nested"]) {
+    assert.ok([400, 404].includes((await range("bytes=0-", `app://local/${name}`)).status), name);
+  }
+});
+
 void test("returns the page for unknown document routes only", async () => {
   const page = await get("app://local/settings", "text/html");
   assert.equal(await page.text(), "<style>p{}</style>home");

@@ -1,17 +1,32 @@
 // A real Electron main process that installs the packed archive and checks it from the inside.
 import assert from "node:assert/strict";
+import { rename, symlink, unlink } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { createAppWindow, registerAppScheme, serveApp } from "@agent-teams/electron-shell";
-import { app, BrowserWindow, type DownloadItem, type Event, type WebContents } from "electron";
+import { app, BrowserWindow, shell, type DownloadItem, type Event, type WebContents } from "electron";
 
 /** "defaults" passes only the root, "configured" also uses every product option. */
 const configured = process.env["SHELL_CASE"] === "configured";
 const allowedOrigin = "https://allowed.invalid";
 
+/** The local service of a product. The port is known before the policy is built. */
+let localOrigin = "";
+const localRequests: (string | undefined)[] = [];
+/** Replaces the system browser, which must not open during a check. */
+const opened: string[] = [];
+shell.openExternal = (url) => {
+  opened.push(url);
+  return Promise.resolve();
+};
+
 registerAppScheme();
+// Chromium suspends media in a window that another application covers.
+app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
+// Without a listener Electron quits when a check closes its window.
+app.on("window-all-closed", () => {});
 
 async function checkPage(contents: WebContents): Promise<void> {
   const run = (code: string): Promise<unknown> => contents.executeJavaScript(code, true);
@@ -38,6 +53,12 @@ async function checkPage(contents: WebContents): Promise<void> {
   }`);
   assert.equal(await run("getComputedStyle(document.body).color"), "rgb(1, 2, 3)", "new style is refused");
 
+  // The policy allows packaged style elements, not style attributes. Trusted scripts can set properties.
+  const styled = "getComputedStyle(document.getElementById('styled')).color";
+  assert.equal(await run(styled), "rgb(1, 2, 3)", "a style attribute is refused");
+  await run("document.getElementById('styled').style.color = 'rgb(7, 8, 9)'");
+  assert.equal(await run(styled), "rgb(7, 8, 9)", "a style property set by a script works");
+
   /** Runs the code and reports which directives refused something. */
   const violations = (code: string) =>
     run(`(async () => {
@@ -61,6 +82,62 @@ async function checkPage(contents: WebContents): Promise<void> {
       document.body.append(frame);
     }`),
     ["frame-src"],
+  );
+
+  assert.deepEqual(
+    await violations(`await fetch("${localOrigin}/").then((response) => response.text())`),
+    configured ? [] : ["connect-src"],
+  );
+  assert.deepEqual(
+    await violations(`await new Promise((resolve) => {
+      new WebSocket("${localOrigin.replace("http", "ws")}/socket").onerror = resolve;
+    })`),
+    configured ? [] : ["connect-src"],
+  );
+  assert.deepEqual(localRequests, configured ? ["app://local", "app://local"] : []);
+  assert.deepEqual(
+    await violations(`{
+      const canvas = document.createElement("canvas");
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve));
+      const image = new Image();
+      image.src = URL.createObjectURL(blob);
+      await image.decode();
+      globalThis.blobWidth = image.naturalWidth;
+    }`),
+    configured ? [] : ["img-src"],
+  );
+  assert.equal(await run("globalThis.blobWidth"), configured ? 300 : undefined, "blob image");
+  assert.deepEqual(
+    await violations(`{
+      await WebAssembly.compile(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+      globalThis.wasmRan = true;
+    }`),
+    configured ? [] : ["script-src"],
+  );
+  assert.equal(await run("globalThis.wasmRan"), configured ? true : undefined, "WebAssembly");
+
+  // Loading needs the stream privilege, seeking needs range responses.
+  assert.deepEqual(
+    await run(`(async () => {
+      const audio = new Audio("/silence.wav");
+      const event = (name) => new Promise((resolve, reject) => {
+        audio.addEventListener(name, resolve, { once: true });
+        audio.addEventListener("error", () => reject(new Error(audio.error?.message)), { once: true });
+        setTimeout(() => reject(new Error("No " + name)), 10_000);
+      });
+      audio.preload = "auto";
+      await event("canplay");
+      const positions = [audio.duration];
+      for (const time of [45, 5, 59, 30]) {
+        const seeked = event("seeked");
+        audio.currentTime = time;
+        await seeked;
+        positions.push(audio.currentTime);
+      }
+      return positions;
+    })()`),
+    [60, 45, 5, 59, 30],
+    "media loads and seeks",
   );
 
   const status = (url: string) => run(`fetch(${JSON.stringify(url)}).then(({ status }) => status)`);
@@ -174,25 +251,81 @@ async function checkNavigation(contents: WebContents): Promise<void> {
   }
 }
 
+/** Links that ask for a new window. `window.open` calls the same handler as a click with target="_blank". */
+async function checkExternalLinks(contents: WebContents, allowed: boolean): Promise<void> {
+  opened.length = 0;
+  const windows = BrowserWindow.getAllWindows().length;
+  for (const url of ["https://docs.example.com/a?b=1", "http://docs.example.com/", "file:///etc/hosts", "mailto:a@example.com", "app://local/"]) {
+    await contents.executeJavaScript(`window.open(${JSON.stringify(url)}); undefined`, true);
+  }
+  await delay(300);
+  assert.deepEqual(opened, allowed ? ["https://docs.example.com/a?b=1"] : []);
+  assert.equal(BrowserWindow.getAllWindows().length, windows, "no window opens in the application");
+}
+
+/** A person can close the window at any moment, and a broken page must not leave an empty window. */
+async function checkOpening(root: string): Promise<void> {
+  for (const leave of ["close", "destroy"] as const) {
+    const opening = createAppWindow();
+    BrowserWindow.getAllWindows()[0]?.[leave]();
+    assert.equal(await opening, undefined, `${leave} during loading is not a failure`);
+  }
+  if (!configured) {
+    const page = path.join(root, "index.html");
+    await rename(page, `${page}.kept`);
+    await symlink(path.join(import.meta.dirname, "../package.json"), page);
+    await assert.rejects(createAppWindow(), /answered 404/u);
+    await unlink(page);
+    await rename(`${page}.kept`, page);
+  }
+  assert.equal(BrowserWindow.getAllWindows().length, 0);
+}
+
+async function startLocalService(): Promise<void> {
+  const service = createServer((request, response) => {
+    localRequests.push(request.headers.origin);
+    response.setHeader("Access-Control-Allow-Origin", "app://local");
+    response.end("local");
+  });
+  service.on("upgrade", (request, socket) => {
+    localRequests.push(request.headers.origin);
+    socket.destroy();
+  });
+  await new Promise<void>((resolve) => service.listen(0, "127.0.0.1", resolve));
+  localOrigin = `http://127.0.0.1:${(service.address() as AddressInfo).port}`;
+}
+
 async function start(): Promise<void> {
   await app.whenReady();
+  await startLocalService();
   assert.throws(() => serveApp({ root: "relative" }), TypeError);
   assert.throws(() => serveApp({ root: import.meta.dirname }), TypeError, "no index.html");
   const root = path.join(import.meta.dirname, "../web");
   serveApp(
-    configured ? { root, connectSrc: [allowedOrigin], permissions: ["notifications"] } : { root },
+    configured
+      ? {
+          root,
+          connectSrc: [allowedOrigin, localOrigin, localOrigin.replace("http", "ws")],
+          permissions: ["notifications"],
+          blobImages: true,
+          webAssembly: true,
+        }
+      : { root },
   );
   await assert.rejects(createAppWindow({ webPreferences: { sandbox: false } as never }), TypeError);
   assert.equal(BrowserWindow.getAllWindows().length, 0);
+  await checkOpening(root);
   const preload = path.join(import.meta.dirname, "../preload.cjs");
   const window = await createAppWindow({
     x: 0,
     y: 0,
     width: 640,
     height: 480,
-    ...(configured ? { webPreferences: { preload, devTools: false, spellcheck: false } } : {}),
+    ...(configured ? { openExternalLinks: true, webPreferences: { preload, devTools: false, spellcheck: false } } : {}),
   });
+  assert.ok(window);
   await checkPage(window.webContents);
+  await checkExternalLinks(window.webContents, configured);
   await checkNavigation(window.webContents);
   console.log(
     `PASS electron ${process.versions.electron} ${process.platform}-${process.arch} ${process.env["SHELL_CASE"]} ${app.getAppPath().endsWith(".asar") ? "asar" : "directory"}`,
