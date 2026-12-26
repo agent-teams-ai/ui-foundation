@@ -8,6 +8,7 @@ import { scenario } from "./scenario";
 import { config, dark, light, stylesInstalled } from "./ui";
 
 const text = messages[scenario.locale];
+const gallery = scenario.view === "gallery";
 
 function Sample({ onSwitchTheme }: { readonly onSwitchTheme: () => void }) {
   const [open, setOpen] = useState(false);
@@ -98,8 +99,9 @@ export default function App() {
   return (
     <TamaguiProvider config={config} disableInjectCSS={stylesInstalled} defaultTheme={theme} isSubtreeRoot>
       <SafeAreaProvider>
-        <SafeAreaView style={{ flex: 1, backgroundColor: surface }}>
-          {scenario.view === "gallery" ? (
+        {/* The gallery scrolls behind the bottom bar and the keyboard, so nothing makes it shorter for them. */}
+        <SafeAreaView edges={gallery ? ["top", "left", "right"] : ["top", "right", "bottom", "left"]} style={{ flex: 1, backgroundColor: surface }}>
+          {gallery ? (
             <Gallery />
           ) : (
             <Sample onSwitchTheme={() => setTheme(theme === "touchLight" ? "touchDark" : "touchLight")} />

@@ -1,6 +1,7 @@
 import { useEffect, type ComponentProps, type ReactElement, type Ref, type RefObject } from "react";
 import { Dialog as Primitive, ScrollView, YStack } from "tamagui";
 import { roleToken } from "../../theme/roleToken.js";
+import { semibold } from "../../theme/semibold.js";
 import { OUTLINE_OFFSET, OUTLINE_WIDTH } from "../controlSizes.js";
 import type { DialogProps } from "./dialogProps.js";
 
@@ -49,10 +50,9 @@ export function DialogFrame({
               <YStack gap={12} padding={OUTLINE_ROOM}>
                 <Primitive.Title
                   ref={titleRef ?? null}
-                  fontFamily="heading"
+                  {...semibold("heading")}
                   fontSize={20}
                   lineHeight="28px"
-                  fontWeight="600"
                   color={roleToken("text")}
                 >
                   {title}

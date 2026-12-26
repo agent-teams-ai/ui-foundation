@@ -138,7 +138,8 @@ config does not change these heights. Use `lg` on touch screens.
 | `pending` | Shows progress and ignores presses. Keeps focus and the name, sets `aria-busy` and `aria-disabled` |
 | `disabled` | Loses focus on web. During a save prefer `pending` on the pressed button |
 | `size`, `testID`, `ref.focus()` | |
-| `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-describedby`, `aria-pressed` | Passed through |
+| `aria-pressed` | For a button that stays chosen. In native it is reported as "selected". The look does not change, so choose another `tone` or `icon` for it |
+| `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-describedby` | Passed through. Native has only `aria-expanded` |
 
 | `TextField` | |
 | --- | --- |
@@ -173,7 +174,7 @@ in the product.
 
 | Entry | Purpose |
 | --- | --- |
-| `/config` | `createUiConfig({ themes, fonts? })` returns the input for `createTamagui`. The components use the fonts `body` and `heading`, made with Tamagui's `createFont`; the system font is the default. The result can be extended before `createTamagui`. The provider renders the theme class itself, not on `<html>`, so a page background from the theme belongs on an element inside the provider |
+| `/config` | `createUiConfig({ themes, fonts? })` returns the input for `createTamagui`. The components use the fonts `body` and `heading`, made with Tamagui's `createFont`; the system font is the default. A font file loaded in native needs a `face` with a file for weight 600, otherwise labels and titles look regular on Android. The result can be extended before `createTamagui`. The provider renders the theme class itself, not on `<html>`, so a page background from the theme belongs on an element inside the provider |
 | `/theme` | `toTamaguiTheme(theme)` converts one theme. Throws a `TypeError` on a missing or malformed role, and when a product color takes a reserved name such as `background` |
 | `/styles` | `installThemeStyles(readCss)` installs the theme CSS under a strict content policy. On a server and in native it does nothing and returns `false` |
 
@@ -192,7 +193,14 @@ in the product.
 5. Own validation, the operation and its errors. Return focus to an invalid field
    with `ref.focus()`, and guard against a second submit of the same operation.
 6. In React Native, wrap the application in its own safe area. The dialog keeps
-   itself above the keyboard.
+   itself above the keyboard. Put fields of a page in a `ScrollView`, on iOS with
+   `automaticallyAdjustKeyboardInsets`. A field with an error then scrolls so that
+   the keyboard does not cover the error.
+7. In native, the dialog is part of the root view of the application. On iOS a
+   screen with native modal presentation covers it, so give that screen its own place:
+   `<PortalProvider shouldAddRootHost={false}>…<PortalHost name="root" /></PortalProvider>`
+   from `tamagui` around its content. An open dialog also stays above a screen that is opened over
+   it, for example by a deep link, so close it when the route changes.
 
 Bundlers choose the platform by the `react-native` condition of `exports`. Metro
 sets it for iOS and Android. A web build does not import `react-native`. The
@@ -247,14 +255,20 @@ profile E (embedded library), and is admitted by
   under a changed host config, and a strict content policy without violations.
   Also the dialog scenario in `@agent-teams/electron-shell` with Electron 45.8.2 on
   Linux. On macOS it was run by hand.
-- **Checked by hand on 2026-12-25 on macOS:** the dialog scenario in Expo Go 58 on an
-  Android 16 emulator and an iOS 26.3 simulator: keyboard, rejected save, double press, theme switch, a press outside, and Back on
-  Android. On the Android emulator also the return of focus to a field. With
-  TalkBack on the emulator and VoiceOver on the simulator: moving to the title or
-  to a focused field when the dialog opens, and back to the trigger.
-- **Not checked:** in native, the announcement of an error and the fields for signing
-  in, which were added after these runs; physical devices, screen readers beyond these steps, spoken
-  text, a real IME, a native build without Expo Go, older Android and iOS,
+- **Checked by hand on 2026-12-25 on macOS:** in Expo Go 58 on an Android 16
+  emulator and an iOS 26.3 simulator. The dialog scenario: keyboard, rejected save,
+  double press, theme switch, a press outside, and Back on Android. The keyboard,
+  hidden password, `maxLength` and `onBlur` of the fields for signing in, and the
+  offer of saved passwords on iOS. The error of a focused field stays above the
+  keyboard on a page, also on a page behind the bottom bar, and on iOS in the dialog.
+  `ref.focus()` works in the update that ends `readOnly`. Labels and titles are bold on Android with
+  the system font and with `serif`. With TalkBack and VoiceOver: moving to the title
+  or to a focused field when the dialog opens and back to the trigger, the
+  announcement of an error, and the selected state of a button (on iOS read from the
+  accessibility tree, not heard).
+- **Not checked:** in native, `type="tel"`, filling from a password manager and
+  `autoComplete` on Android; physical devices, screen readers beyond these steps,
+  a real IME, a native build without Expo Go, older Android and iOS,
   landscape and large system text in native, a packaged Electron application,
   Windows and Linux desktops.
 - **Known limits:** in native, a screen reader starts in the dialog but can leave

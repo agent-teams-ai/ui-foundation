@@ -1,6 +1,6 @@
 // The touch fixture in Expo Go on an Android emulator. Usage: ADB=<adb> SERIAL=emulator-5554 node tests/native/android.ts
 // Start Expo with EXPO_PUBLIC_SAVE_DELAY_MS=10000, so that Back in the last step arrives during the save.
-// With EXPO_PUBLIC_VIEW=gallery it checks a dialog without a trigger instead.
+// With EXPO_PUBLIC_VIEW=gallery it checks single controls and a dialog without a trigger instead.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
@@ -25,6 +25,7 @@ interface Node {
   readonly text: string;
   readonly label: string;
   readonly focused: boolean;
+  readonly selected: boolean;
   readonly box: readonly number[];
 }
 
@@ -37,6 +38,7 @@ function tree(): Node[] {
       text: get("text"),
       label: get("content-desc"),
       focused: get("focused") === "true",
+      selected: get("selected") === "true",
       box: get("bounds").match(/\d+/g)!.map(Number),
     };
   });
@@ -115,10 +117,31 @@ async function reach(text: string): Promise<Node> {
   }
   throw new Error(`cannot reach ${text}`);
 }
+function keyboardTop(): number {
+  const frame = /type=ime[^\n]*?frame=\[\d+,(\d+)\]\[\d+,\d+\][^\n]*?visible=true/.exec(adb("shell", "dumpsys", "window"));
+  assert.ok(frame, "the software keyboard is shown");
+  return Number(frame[1]);
+}
 const result = (step: string) => console.log(JSON.stringify({ step, result: "PASS" }));
 
 let nodes = await waitFor("home", (items) => has("Open editor")(items) || has("Controls")(items));
 if (has("Controls")(nodes)) {
+  tap(button(nodes, "Bold"));
+  await waitFor("selected button", (items) => button(items, "Bold").selected);
+  tap(button(tree(), "Bold"));
+  await waitFor("button that is not selected", (items) => !button(items, "Bold").selected);
+  result("a pressed button is reported as selected");
+
+  // Without real focus there is no keyboard, even when React Native believes that the field has focus.
+  tap(button(tree(), "Unlock"));
+  await waitFor("focus of the unlocked field", (items) => items.some((node) => node.label === "Draft" && node.focused));
+  await sleep(1500);
+  keyboardTop();
+  adb("shell", "input", "keyevent", "KEYCODE_BACK"); // hides the keyboard
+  await sleep(1000);
+  result("a field gets focus in the update that ends readOnly");
+
+  nodes = tree();
   const pageField = (items: Node[]) => items.find((node) => node.type === "EditText" && node.label === "Field sm");
   tap(pageField(nodes)!);
   await waitFor("page field focus", (items) => pageField(items)?.focused === true);
@@ -130,6 +153,25 @@ if (has("Controls")(nodes)) {
   nodes = await waitFor("closed", (items) => !has("Note")(items));
   assert.ok(pageField(nodes)?.focused, "focus is back in the field of the page");
   result("without a trigger focus returns to the field that had it");
+
+  adb("shell", "input", "keyevent", "KEYCODE_BACK"); // hides the keyboard
+  const field = (label: string) => (items: Node[]) => items.find((node) => node.type === "EditText" && node.label === label);
+  for (let attempt = 0; attempt < 6; attempt++) adb("shell", "input", "swipe", "500", "1500", "500", "500", "300");
+  await sleep(1000);
+  tap(button(tree(), "Check code"));
+  nodes = await waitFor("error of the code", (items) => has("Enter the code")(items) && field("Code")(items)?.focused === true);
+  await sleep(1500);
+  const error = tree().find((node) => node.text === "Enter the code")!;
+  assert.ok(error.box[3]! <= keyboardTop() && error.box[3]! - error.box[1]! > 15 * density, "the keyboard covers the error");
+  result("the error of a focused field is above the keyboard");
+
+  tap(field("Password")(tree())!);
+  await sleep(1500);
+  adb("shell", "input", "text", "Abcdefghij");
+  tap(field("Email")(tree())!);
+  nodes = await waitFor("one blur", has("1"));
+  assert.equal(field("Password")(nodes)?.text.length, 8, "maxLength limits typing");
+  result("a password is limited by maxLength, and leaving it calls onBlur once");
   process.exit();
 }
 const opener = button(nodes, "Open editor");
@@ -146,11 +188,8 @@ tap(await reach("Save"));
 nodes = await waitFor("validation", has("A value is required"));
 assert.ok(input(nodes).focused, "field is focused after a validation error");
 assert.ok(has("0")(nodes), "no operation for invalid input");
-const keyboardTop = Number(
-  /type=ime[^\n]*?frame=\[\d+,(\d+)\]\[\d+,\d+\][^\n]*?visible=true/.exec(adb("shell", "dumpsys", "window"))?.[1] ?? 0,
-);
-assert.ok(keyboardTop > 0, "the software keyboard is shown");
-for (const name of ["Cancel", "Save"]) assert.ok((await reach(name)).box[3]! <= keyboardTop, `${name} is under the keyboard`);
+const keyboard = keyboardTop();
+for (const name of ["Cancel", "Save"]) assert.ok((await reach(name)).box[3]! <= keyboard, `${name} is under the keyboard`);
 result("validation keeps the dialog and focuses the field");
 
 await replace("pending");

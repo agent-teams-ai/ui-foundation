@@ -3,6 +3,15 @@
 While the version is `0.x`, a breaking change is a minor release with a
 migration note here.
 
+## Unreleased
+
+Fixed:
+
+- A range request for a file that cannot be opened is a 404, like a request without a
+  range. Before, it was a 206 that broke off.
+- `createAppWindow` rejects when loading fails after the page refused to close in
+  `beforeunload`. Before, it returned `undefined`, as if the window had been closed.
+
 ## 0.2.0
 
 Breaking change:
