@@ -132,6 +132,16 @@ if (has("Controls")(nodes)) {
   await waitFor("button that is not selected", (items) => !button(items, "Bold").selected);
   result("a pressed button is reported as selected");
 
+  // Without real focus there is no keyboard, even when React Native believes that the field has focus.
+  tap(button(tree(), "Unlock"));
+  await waitFor("focus of the unlocked field", (items) => items.some((node) => node.label === "Unlocked" && node.focused));
+  await sleep(1500);
+  keyboardTop();
+  adb("shell", "input", "keyevent", "KEYCODE_BACK"); // hides the keyboard
+  await sleep(1000);
+  result("a field gets focus in the update that ends readOnly");
+
+  nodes = tree();
   const pageField = (items: Node[]) => items.find((node) => node.type === "EditText" && node.label === "Field sm");
   tap(pageField(nodes)!);
   await waitFor("page field focus", (items) => pageField(items)?.focused === true);

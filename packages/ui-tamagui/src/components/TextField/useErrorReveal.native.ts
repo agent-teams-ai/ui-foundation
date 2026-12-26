@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type RefObject } from "react";
-import { Keyboard, TextInput, type HostInstance, type ScrollViewInstance } from "react-native";
+import { Keyboard, Platform, TextInput, type HostInstance, type ScrollViewInstance } from "react-native";
 
 // Space between the error and the keyboard.
 const GAP = 8;
@@ -14,12 +14,25 @@ function scrollerOf(element: HostInstance): ScrollViewInstance | null {
   return null;
 }
 
+/**
+ * Top of the keyboard in the coordinates of `getBoundingClientRect()`. On Android these start below the
+ * status bar, while the keyboard is measured on the screen. An edge-to-edge root starts at the top of the
+ * screen, so its negative `top` is the difference. Without edge-to-edge the system resizes the window, and
+ * the scroll view itself ends above the keyboard.
+ */
+function keyboardTop(element: HostInstance): number {
+  const keyboard = Keyboard.metrics();
+  if (keyboard == null) return Infinity;
+  if (Platform.OS !== "android") return keyboard.screenY;
+  return keyboard.screenY + (element.ownerDocument?.documentElement.getBoundingClientRect().top ?? 0);
+}
+
 function scrollToError(field: HostInstance): void {
   const scroller = scrollerOf(field);
   if (scroller === null) return;
   const box = field.getBoundingClientRect();
   const area = scroller.getBoundingClientRect();
-  const bottom = Math.min(area.bottom, Keyboard.metrics()?.screenY ?? Infinity);
+  const bottom = Math.min(area.bottom, keyboardTop(field));
   const above = box.top - area.top;
   // Down to the error, but the top of the field stays visible when there is no room for all of it.
   const distance = above < 0 ? above : Math.max(0, Math.min(box.bottom + GAP - bottom, above));

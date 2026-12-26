@@ -1,5 +1,6 @@
 import { Button, Dialog, TextField, type ControlSize, type TextFieldHandle } from "@agent-teams/ui-tamagui";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button as PlainButton, ScrollView, Text, YStack } from "tamagui";
 
 const sizes: readonly ControlSize[] = ["sm", "md", "lg"];
@@ -16,16 +17,25 @@ export default function Gallery() {
   const [bold, setBold] = useState(false);
   const [codeError, setCodeError] = useState("");
   const code = useRef<TextFieldHandle>(null);
+  const [locked, setLocked] = useState(true);
+  const unlocked = useRef<TextFieldHandle>(null);
+  // Focus in the same update that makes the field editable, as after a rejected save.
+  useEffect(() => {
+    if (!locked) unlocked.current?.focus();
+  }, [locked]);
   // An argument, such as an event, would show up in the count.
   const press = (...unexpected: unknown[]) => setPresses((count) => count + 1 + 100 * unexpected.length);
+  const { bottom } = useSafeAreaInsets();
   const icon = <Text color="text">+</Text>;
   return (
     <ScrollView flex={1} backgroundColor="surface" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-      <YStack role="main" p={16} gap={12}>
+      <YStack role="main" p={16} pb={16 + bottom} gap={12}>
         <Text render="h1" color="text">Controls</Text>
         <Button size="lg" label="Delete" tone="danger" onPress={() => setOpen(true)} />
         <Button size="lg" label="Add note" onPress={() => setNoting(true)} />
         <Button size="lg" label="Bold" aria-pressed={bold} onPress={() => setBold(!bold)} />
+        <Button size="lg" label="Unlock" onPress={() => setLocked(false)} />
+        <TextField ref={unlocked} label="Unlocked" value="" onChange={press} readOnly={locked} />
         <Text testID="presses" color="text">{presses}</Text>
         {sizes.map((size) => (
           <YStack key={size} gap={12}>
