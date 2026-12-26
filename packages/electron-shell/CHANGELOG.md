@@ -3,7 +3,7 @@
 While the version is `0.x`, a breaking change is a minor release with a
 migration note here.
 
-## Unreleased
+## 0.2.1
 
 Fixed:
 
