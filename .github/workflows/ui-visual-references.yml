@@ -1,0 +1,48 @@
+name: UI visual reference candidates
+
+# This workflow proposes images for review. It never commits or accepts a reference.
+# gh workflow run ui-visual-references.yml --repo agent-teams-ai/ui-foundation --ref main
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: Four gallery reference candidates
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    env:
+      UI_VISUAL_MODE: capture
+    defaults:
+      run:
+        working-directory: packages/ui-tamagui
+    steps:
+      # Default checkout is the exact SHA selected by workflow_dispatch --ref.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          run_install: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: packages/theme
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node tests/install-fixtures.ts
+      - run: pnpm exec tsc -p tests/visual/tsconfig.json
+      - run: pnpm exec playwright test --config tests/visual/playwright.config.ts
+        env:
+          UI_VISUAL_ARTIFACT_DIR: ${{ runner.temp }}/ui-visual
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-visual-candidates-${{ github.sha }}
+          path: ${{ runner.temp }}/ui-visual
+          if-no-files-found: error
+          retention-days: 14
