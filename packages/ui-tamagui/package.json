@@ -1,6 +1,6 @@
 {
   "name": "@agent-teams/ui-tamagui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared text field, dialog and button for web, Electron and Expo, built on Tamagui.",
   "license": "Apache-2.0",
   "repository": {
@@ -48,7 +48,7 @@
     "sdk:pack": "pnpm build && pnpm pack"
   },
   "peerDependencies": {
-    "@agent-teams/ui-theme": "0.1.0",
+    "@agent-teams/ui-theme": "0.1.1",
     "@tamagui/config": "~3.3.3",
     "react": "~19.3.0",
     "react-native": "~0.88.2",

@@ -277,4 +277,4 @@ profile E (embedded library), and is admitted by
   scrolling. While a native field is read-only and keeps focus, a typed character
   can flash before it is refused. Two dialogs that open in the same update start
   with focus in the wrong one, so open them one after the other.
-- **Status:** `0.1.0` is the first version. Not yet used by a product.
+- **Status:** published on npm. Not yet used by a product.
