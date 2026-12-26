@@ -106,8 +106,9 @@ the first opening has to be measured again in the real application.
   Electron ran under a load up to 29, so it was repeated. It is kept in
   [linux-electron-busy.json](results/linux-electron-busy.json): the filter took 29.3,
   **83.7** and 33.3 ms, and the opening 154.1, **334.1** and **208.9**.
-- The limits were committed before any run and have not changed. One short trial run
-  in Electron came before the full runs. The variant with rows on DOM was added after it.
+  In that pass Tamagui was over the limit for opening even without the slowdown, 238 ms.
+- The limits were committed before any run and have not changed. Short trial
+  runs came before the full ones, and the variant with rows on DOM was added after them.
 
 ### Not measured
 
