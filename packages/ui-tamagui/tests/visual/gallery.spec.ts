@@ -89,7 +89,13 @@ test.afterAll(async () => {
     servers.map(
       (server) =>
         new Promise<void>((resolve, reject) => {
-          server.close((error) => (error ? reject(error) : resolve()));
+          server.close((error) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve();
+            }
+          });
         }),
     ),
   );
