@@ -134,7 +134,7 @@ if (has("Controls")(nodes)) {
 
   // Without real focus there is no keyboard, even when React Native believes that the field has focus.
   tap(button(tree(), "Unlock"));
-  await waitFor("focus of the unlocked field", (items) => items.some((node) => node.label === "Unlocked" && node.focused));
+  await waitFor("focus of the unlocked field", (items) => items.some((node) => node.label === "Draft" && node.focused));
   await sleep(1500);
   keyboardTop();
   adb("shell", "input", "keyevent", "KEYCODE_BACK"); // hides the keyboard

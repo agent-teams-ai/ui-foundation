@@ -35,7 +35,7 @@ export default function Gallery() {
         <Button size="lg" label="Add note" onPress={() => setNoting(true)} />
         <Button size="lg" label="Bold" aria-pressed={bold} onPress={() => setBold(!bold)} />
         <Button size="lg" label="Unlock" onPress={() => setLocked(false)} />
-        <TextField ref={unlocked} label="Unlocked" value="" onChange={press} readOnly={locked} />
+        <TextField ref={unlocked} label="Draft" value="" onChange={press} readOnly={locked} />
         <Text testID="presses" color="text">{presses}</Text>
         {sizes.map((size) => (
           <YStack key={size} gap={12}>
