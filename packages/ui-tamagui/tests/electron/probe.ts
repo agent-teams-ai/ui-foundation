@@ -13,6 +13,10 @@ const app = await _electron.launch({
 });
 try {
   const page = await app.firstWindow();
+  // The window exists before its own load ends, and that load and `goto` would abort each other.
+  await app.evaluate(async () => {
+    await (globalThis as { windowLoaded?: Promise<unknown> }).windowLoaded;
+  });
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(error.message));
   page.on("console", (message) => {

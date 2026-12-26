@@ -7,7 +7,9 @@ registerAppScheme();
 async function start() {
   await app.whenReady();
   serveApp({ root: process.env.FIXTURE_ROOT });
-  await createAppWindow({ width: 900, height: 700 });
+  // The probe waits for this load, because a second navigation during it aborts one of the two.
+  globalThis.windowLoaded = createAppWindow({ width: 900, height: 700 });
+  await globalThis.windowLoaded;
 }
 
 start().catch((error) => {
