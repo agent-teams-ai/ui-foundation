@@ -1,9 +1,0 @@
-Captured terminal excerpt; macOS, Node 26.15.1, pnpm 11.28.10, exact original compact-editor manifest and lock, strict peers, lifecycle scripts disabled, external store.
-Command: pnpm install --frozen-lockfile --ignore-scripts --strict-peer-dependencies
-Lockfile is up to date, resolution step is skipped
-Progress: resolved 439, reused 431, downloaded 8, added 439, done
-[ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION] 1 lockfile entries failed verification:
-  vite@8.4.5 was published at 2026-12-21T08:22:13.000Z, within the minimumReleaseAge cutoff (2026-12-20T09:52:59.584Z)
-The lockfile contains entries that the active policies reject.
-Exit: 1
-The lock and policy were not edited to claim this as a pass. A separately resolved 8.4.4 comparison graph, if successful, is distinct evidence.

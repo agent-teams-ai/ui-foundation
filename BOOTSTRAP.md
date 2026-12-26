@@ -1,11 +1,12 @@
 # Repository bootstrap and documentation
 
 UI Foundation contains architecture and research documents, private
-experiments, the [theme package](packages/theme/README.md) and the
-[Electron shell package](packages/electron-shell/README.md). The [Combobox study](docs/research/ui-foundation-plan.md#private-combobox-experiment)
-examines interactions. The
-[form dialog](experiments/form-dialog/README.md) qualifies one packed adapter in two consumers. Follow each experiment's
-own reproduction instructions. The root `pnpm check` validates documentation
+experiments and three packages: [theme](packages/theme/README.md),
+[components](packages/ui-tamagui/README.md) and
+[Electron shell](packages/electron-shell/README.md). The [Combobox study](docs/research/ui-foundation-plan.md#private-combobox-experiment)
+examines interactions. The [dense screen stand](experiments/dense-screen/README.md)
+measures Tamagui against plain DOM. Follow each experiment's own reproduction
+instructions. The root `pnpm check` validates documentation
 only. Each package has its own lock file, `pnpm sdk:check` and workflow.
 New packages follow [package admission](#package-admission).
 

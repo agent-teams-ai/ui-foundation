@@ -20,8 +20,9 @@ The decisions are in [ADR-0001](../decisions/0001-tamagui-as-the-single-ui-base.
 [ADR-0003](../decisions/0003-local-admission-for-0-x-packages.md).
 
 **Done:** the part of stage 0 that belongs to this repository, `electron-shell`,
-which is on npm, and stages 1 and 2. Stage 3 is done except for the screenshots.
-Neither UI package is published. The
+and stages 1, 2, 4 and 5: all three packages are on npm, and the template installs
+them from there. Stage 3 is done except for the screenshots. In stage 6 only the
+dense screen stand is left. The
 [adoption record](../../packages/ui-tamagui/README.md#adoption-record) says what was
 checked.
 
@@ -32,8 +33,6 @@ checked.
 - Organization Renovate preset: two groups, `ui-theme` with `ui-tamagui`, and Expo,
   React, React Native and Tamagui. Otherwise React Native 0.89 arrives as a separate
   update and breaks the installation.
-- Frontend template: `expo` 58.1.4 to 58.1.5 and `expo-router` 58.1.1 to 58.1.2,
-  with its CI passing.
 
 ## API of `ui-theme`
 
@@ -123,12 +122,14 @@ them to an `exports` entry or to internal imports that end in `.js`.
 | 3. Automatic checks | The [checks](#stage-3-checks) and the web matrix run on each pull request |
 | 4. Template on archives | The template installs the archives and its own role list, contrast check, color conversion, `SubmitInput` and `themeStyles` are deleted; its themes are compared again with the current token files; its CI passes, including focus after Enter; a project created from it builds |
 | 5. Release `0.1.0` | The packages install from npm in a clean project, and the template's CI passes on the published version |
-| 6. Cleanup | `experiments/form-dialog` and the dense screen stand are deleted, with the conclusions of the stand kept in the documentation. `experiments/combobox-web` stays as history, and its workflow is started by hand |
+| 6. Cleanup | `experiments/form-dialog` is deleted. The dense screen stand is deleted after it was repeated on a Mac, with its conclusions kept in the documentation. `experiments/combobox-web` stays as history, and its workflow is started by hand |
 
 `experiments/theme-contract` was planned for deletion in stage 6. It was deleted in
 stage 1, because its code moved to `packages/theme`. The check of template themes
 there compared a live checkout; `packages/theme` compares a saved copy, so stage 4
-repeats the comparison with the current files.
+repeats the comparison with the current files. `experiments/form-dialog` was deleted
+after the release of `0.1.0`. Its code moved to `packages/ui-tamagui`, and its records
+stay [in the history](https://github.com/agent-teams-ai/ui-foundation/blob/5ac2089f1eb64ccc4e61e913aed4b6966c5df6b8/experiments/form-dialog/README.md).
 
 ### Stage 2 matrix
 

@@ -9,7 +9,7 @@ Read [README](README.md), [decisions](docs/decisions/README.md),
 [BOOTSTRAP](BOOTSTRAP.md). Follow the
 [organization Engineering Quality Standard](https://github.com/agent-teams-ai/.github/blob/main/docs/engineering-quality-standard.md)
 and [ecosystem vision](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md).
-Follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md) when defining independently consumable UI packages. Keep private experimental evidence distinct from production SDK admission; of the packages here only the Electron shell is on npm. The [Electron shell](packages/electron-shell/README.md#adoption-record) keeps its own adoption record and checks.
+Follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md) when defining independently consumable UI packages. Keep private experimental evidence distinct from production SDK admission; all three packages here are on npm as `0.x`. The [Electron shell](packages/electron-shell/README.md#adoption-record) keeps its own adoption record and checks.
 
 - UI Foundation is product-neutral. No dependency on Agent Teams Frontend,
   Management, Identity, Platform, Orchestrator or Runtime; no product resource
