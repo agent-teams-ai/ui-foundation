@@ -49,14 +49,14 @@
   "devDependencies": {
     "@agent-teams/ui-theme": "link:../theme",
     "@axe-core/playwright": "4.14.1",
-    "@react-native/metro-config": "0.88.2",
+    "@react-native/metro-config": "0.89.1",
     "@tamagui/config": "3.3.3",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "playwright": "1.66.1",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "react-native": "0.88.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native": "0.89.1",
     "tamagui": "3.3.3",
     "typescript": "7.1.2"
   },
@@ -64,7 +64,7 @@
     "@agent-teams/ui-theme": "0.1.1",
     "@tamagui/config": "~3.3.3",
     "react": "~19.3.0",
-    "react-native": "~0.88.2",
+    "react-native": "~0.88.2 || ~0.89.0",
     "tamagui": "~3.3.3"
   },
   "peerDependenciesMeta": {
