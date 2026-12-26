@@ -1,6 +1,6 @@
 {
   "name": "@agent-teams/ui-tamagui",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Shared text field, dialog and button for web, Electron and Expo, built on Tamagui.",
   "license": "Apache-2.0",
   "repository": {
@@ -53,22 +53,28 @@
     "@tamagui/config": "3.3.3",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "playwright": "1.66.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-safe-area-context": "5.11.1",
     "tamagui": "3.3.3",
     "typescript": "7.1.2"
   },
   "peerDependencies": {
-    "@agent-teams/ui-theme": "0.1.1",
+    "@agent-teams/ui-theme": "0.2.0",
     "@tamagui/config": "~3.3.3",
     "react": "~19.3.0",
     "react-native": "~0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
     "tamagui": "~3.3.3"
   },
   "peerDependenciesMeta": {
     "react-native": {
+      "optional": true
+    },
+    "react-native-safe-area-context": {
       "optional": true
     }
   },

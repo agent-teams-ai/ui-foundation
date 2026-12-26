@@ -75,4 +75,4 @@ declare module "tamagui" {
   interface TamaguiCustomConfig extends Config {}
 }
 
-export const stylesInstalled = installThemeStyles(() => config.getCSS());
+export const stylesInstalled = installThemeStyles("touch", () => config.getCSS());

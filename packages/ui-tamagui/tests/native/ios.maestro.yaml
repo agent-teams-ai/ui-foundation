@@ -8,7 +8,7 @@ appId: host.exp.Exponent
 - tapOn: "Open editor"
 - extendedWaitUntil: { visible: "Edit record label", timeout: 20000 }
 - takeScreenshot: ios-dialog
-- tapOn: { text: "Initial value", index: 1 } # the first one is behind the dialog
+- tapOn: "Initial value" # the background is excluded by the native modal
 - eraseText: 30
 - swipe: { from: "Switch theme", direction: UP, duration: 600 } # the keyboard leaves less room than the dialog needs
 - tapOn: "Save"
@@ -33,7 +33,7 @@ appId: host.exp.Exponent
       - inputText: "reject"
 - pressKey: Enter
 - assertVisible: "Saving…"
-- takeScreenshot: ios-saving # look at it: the caret and the keyboard stay (iOS does not report focus)
+- takeScreenshot: ios-saving # native read-only can release focus and close the keyboard
 - extendedWaitUntil: { visible: "Save failed. Try again.", timeout: 30000 }
 - tapOn: "reject"
 - repeat:

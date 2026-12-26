@@ -4,13 +4,16 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@expo/fingerprint>minimatch': 11.0.21
+
 importers:
 
   .:
     dependencies:
       '@agent-teams/ui-tamagui':
         specifier: file:./vendor/ui-tamagui
-        version: file:vendor/ui-tamagui(40b182c7410efea25a455db60030d574)
+        version: file:vendor/ui-tamagui(f3203db35fd15dd8192886babbd6be34)
       '@agent-teams/ui-theme':
         specifier: file:./vendor/ui-theme
         version: file:vendor/ui-theme
@@ -66,13 +69,16 @@ packages:
   '@agent-teams/ui-tamagui@file:vendor/ui-tamagui':
     resolution: {directory: vendor/ui-tamagui, type: directory}
     peerDependencies:
-      '@agent-teams/ui-theme': 0.1.1
+      '@agent-teams/ui-theme': 0.2.0
       '@tamagui/config': ~3.3.3
       react: ~19.3.0
       react-native: ~0.88.2
+      react-native-safe-area-context: ~5.11.1
       tamagui: ~3.3.3
     peerDependenciesMeta:
       react-native:
+        optional: true
+      react-native-safe-area-context:
         optional: true
 
   '@agent-teams/ui-theme@file:vendor/ui-theme':
@@ -686,6 +692,9 @@ packages:
 
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
+
+  '@isaacs/nonrecursive-glob-match@1.1.11':
+    resolution: {integrity: sha512-sOusAQgGncjOTVw+B4F9fZOiyW4Azu+iMCg7zGOSCCUE6G3NgYL7FITkl2vb1sKbSTbZq+7vbd9OYqcGi4ls2g==}
 
   '@isaacs/ttlcache@1.4.1':
     resolution: {integrity: sha512-RQgQ4uQ+pLbqXfOmieB91ejmLwvSgv9nLx6sT6sD83s7umBypgg+OIBOBbEUiJXrfpnp9j0mRhYYdzp9uqq3lA==}
@@ -2494,9 +2503,9 @@ packages:
     resolution: {integrity: sha512-jf84uxzwiuiIVKiOLpfYk7N46TSy8ubTonmneY9vrpHNAnp0QBt2BxWV9dO3/j+BoVAb+a5G6YDPW3M5HOdMWQ==}
     engines: {node: '>=4'}
 
-  minimatch@10.2.6:
-    resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
-    engines: {node: 18 || 20 || >=22}
+  minimatch@11.0.21:
+    resolution: {integrity: sha512-MhIDAXkYLC3dd86HJ0tXjjwa1f0KqNG9God8K4clEF1RoSPN2ewMH9qbglXX2r/ik/S1ihBgFUWYVre2jwTpVg==}
+    engines: {node: 20 || >=22}
 
   motion-dom@15.0.3:
     resolution: {integrity: sha512-eqM+FHP/Xs49ZkeDbb6FTUeq/XETWiUgKESk5eMRhPYU2F0rg9plGEjMDw9q6+5GNSHjtl8VeOVJdCfHF5qsRQ==}
@@ -3113,7 +3122,7 @@ snapshots:
     optionalDependencies:
       typescript: 7.1.2
 
-  '@agent-teams/ui-tamagui@file:vendor/ui-tamagui(40b182c7410efea25a455db60030d574)':
+  '@agent-teams/ui-tamagui@file:vendor/ui-tamagui(f3203db35fd15dd8192886babbd6be34)':
     dependencies:
       '@agent-teams/ui-theme': file:vendor/ui-theme
       '@tamagui/config': 3.3.3(66de80a1d1ec491555aaeecd30a18206)
@@ -3121,6 +3130,7 @@ snapshots:
       tamagui: 3.3.3(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/babel-preset@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(react-dom@19.3.0(react@19.3.0))(react-native-safe-area-context@5.11.1(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0))(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
     optionalDependencies:
       react-native: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1)
+      react-native-safe-area-context: 5.11.1(react-native@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
 
   '@agent-teams/ui-theme@file:vendor/ui-theme': {}
 
@@ -3765,7 +3775,7 @@ snapshots:
       chalk: 4.1.2
       debug: 4.4.3(supports-color@8.1.1)
       ignore: 5.3.2
-      minimatch: 10.2.6
+      minimatch: 11.0.21
       resolve-from: 5.0.0
       semver: 7.8.6
     transitivePeerDependencies:
@@ -4015,6 +4025,8 @@ snapshots:
       react-native: 0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.21(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.4)(react@19.3.0)(supports-color@8.1.1)
 
   '@floating-ui/utils@0.2.13': {}
+
+  '@isaacs/nonrecursive-glob-match@1.1.11': {}
 
   '@isaacs/ttlcache@1.4.1': {}
 
@@ -7349,8 +7361,9 @@ snapshots:
 
   mimic-fn@1.2.0: {}
 
-  minimatch@10.2.6:
+  minimatch@11.0.21:
     dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.11
       brace-expansion: 5.1.6
 
   motion-dom@15.0.3:

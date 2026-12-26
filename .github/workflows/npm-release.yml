@@ -33,7 +33,7 @@ env:
 
 jobs:
   prepare:
-    # If main has moved on, the run for the newer commit releases instead.
+    # A newer main needs its own successful package run before it can release.
     if: >-
       github.repository == 'agent-teams-ai/ui-foundation' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
@@ -49,7 +49,7 @@ jobs:
     steps:
       - id: prepare
         name: Retain the archives checked for this exact commit and compare them with npm
-        uses: agent-teams-ai/.github/.github/actions/prepare-npm-release@2e23f7b2f4f72d6f20ebd66bdf8d856f170cfa4b
+        uses: agent-teams-ai/.github/.github/actions/prepare-npm-release@fe4c60239e8ae056e15f7dea0b7b5b6797683ffa
         with:
           ci-workflow: ${{ env.RELEASE == 'Electron shell' && '.github/workflows/electron-shell.yml' || '.github/workflows/ui-tamagui.yml' }}
           # In the order of publication: the components need the theme.
@@ -63,7 +63,7 @@ jobs:
       contents: read
       actions: write
       id-token: write
-    uses: agent-teams-ai/.github/.github/workflows/npm-publish.yml@ff94f77116923d7842a37a8004a5f4e31d65201e
+    uses: agent-teams-ai/.github/.github/workflows/npm-publish.yml@fe4c60239e8ae056e15f7dea0b7b5b6797683ffa
     with:
       phase: publish
       artifact-name: npm-release-${{ github.run_id }}-${{ github.run_attempt }}
@@ -110,7 +110,7 @@ jobs:
       contents: read
       actions: write
       id-token: write
-    uses: agent-teams-ai/.github/.github/workflows/npm-publish.yml@ff94f77116923d7842a37a8004a5f4e31d65201e
+    uses: agent-teams-ai/.github/.github/workflows/npm-publish.yml@fe4c60239e8ae056e15f7dea0b7b5b6797683ffa
     with:
       phase: promote
       artifact-name: npm-release-${{ github.run_id }}-${{ github.run_attempt }}

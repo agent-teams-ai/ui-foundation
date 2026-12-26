@@ -19,7 +19,8 @@ Ordinary documentation work does not require a managed Cohort, an organization
 admission receipt or an update in another repository.
 
 Use Node from `.node-version` (the manifest also permits the patched Node 24
-line) and `pnpm@11.28.10`:
+line) and the exact pnpm version in the root [packageManager field](package.json).
+Use each fixture’s own pin when working inside it.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --engine-strict

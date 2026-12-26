@@ -1,0 +1,38 @@
+# EXPO_PUBLIC_VIEW=native-dialog, Expo Go on an iOS test simulator. Reader speech remains a manual check.
+appId: host.exp.Exponent
+---
+- stopApp
+- openLink: exp://127.0.0.1:8098?__expo_disable_onboarding=1
+- extendedWaitUntil: { visible: "Native modal checks", timeout: 180000 }
+- tapOn: "Open modal checks"
+- assertVisible: "Review change"
+- assertNotVisible: "Background destructive action"
+- tapOn: "Open nested confirmation"
+- assertVisible: "Confirm change"
+- assertNotVisible: "Review change"
+- assertNotVisible: "Change title"
+- tapOn: "Return to review"
+- assertVisible: "Review change"
+- tapOn: "Initial title"
+- tapOn: "Reject held edit"
+- assertVisible: "Input held"
+- inputText: "UNWANTED"
+- assertVisible: "Current title: Initial title"
+- extendedWaitUntil: { visible: "Edit refused. Review the title.", timeout: 15000 }
+- eraseText: 30
+- inputText: "Recovered title"
+- assertVisible: "Current title: Recovered title"
+- hideKeyboard
+- repeat:
+    times: 8
+    commands:
+      - swipe: { direction: UP, duration: 600 }
+- tapOn: "Remove trigger"
+- tapOn: "Remove dialog"
+- assertVisible: "Native modal checks"
+- assertVisible: "Background actions: 0"
+- tapOn: "Reset dialog checks"
+- tapOn: "Open modal checks"
+- assertVisible: "Review change"
+- tapOn: { point: "1%,50%" }
+- assertVisible: "Native modal checks"

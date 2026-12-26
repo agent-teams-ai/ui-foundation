@@ -3,7 +3,6 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useRef,
-  useState,
   type ReactElement,
   type Ref,
 } from "react";
@@ -47,7 +46,7 @@ export interface TextFieldProps {
   /** Longer input is cut by the platform. A longer `value` is not. */
   readonly maxLength?: number | undefined;
   readonly disabled?: boolean | undefined;
-  /** Use it while saving: `disabled` would lose focus. */
+  /** Prevents editing while saving. Native platforms may release focus and close the keyboard. */
   readonly readOnly?: boolean | undefined;
   /** Enter or the keyboard's submit key, but not while it confirms IME input or is held down. */
   readonly onSubmit?: (() => void) | undefined;
@@ -69,11 +68,14 @@ interface WebKeyEvent {
 
 // Tamagui's web `onSubmitEditing` fires on any Enter, so the key is handled here.
 // Safari ends the composition before that keydown and only reports keyCode 229.
-function submitProps(onSubmit: (() => void) | undefined) {
+function submitProps(onSubmit: (() => void) | undefined, disabled: boolean, readOnly: boolean) {
   if (onSubmit === undefined) {
     return {};
   }
   if (!isWeb) {
+    if (disabled || readOnly) {
+      return {};
+    }
     return {
       returnKeyType: "done",
       submitBehavior: "submit",
@@ -116,30 +118,23 @@ function entryProps(
   };
 }
 
-/**
- * Native takes focus and the keyboard away from a field that stops being editable, and Android then
- * ignores `focus()`. So a field that has focus stays editable but refuses changes until focus leaves it.
- */
-function useReadOnly(
+/** Native must refuse edits itself: ignoring a change in JavaScript permits transient IME edits. */
+function readOnlyProps(
   readOnly: boolean,
   onChange: (value: string) => void,
   onBlur: (() => void) | undefined,
   onFocus: (() => void) | undefined,
 ) {
-  const [focused, setFocused] = useState(false);
   if (isWeb) {
     return { readOnly, onChangeText: onChange, onBlur: () => onBlur?.() };
   }
-  const held = readOnly && focused;
   return {
-    readOnly: readOnly && !held,
-    onChangeText: held ? () => {} : onChange,
+    readOnly,
+    onChangeText: readOnly ? () => {} : onChange,
     onFocus: () => {
-      setFocused(true);
       onFocus?.();
     },
     onBlur: () => {
-      setFocused(false);
       onBlur?.();
     },
   };
@@ -200,7 +195,7 @@ export function TextFieldFrame({
   onFocus,
 }: TextFieldFrameProps): ReactElement {
   const id = useId();
-  const editing = useReadOnly(readOnly, onChange, onBlur, onFocus);
+  const editing = readOnlyProps(readOnly, onChange, onBlur, onFocus);
   const input = useFocusHandle(ref, !disabled && !editing.readOnly);
   const metrics = controlSizes[size];
   const invalid = isFilled(error);
@@ -236,7 +231,7 @@ export function TextFieldFrame({
         {...entryProps(type, autoComplete, maxLength)}
         disabled={disabled}
         {...editing}
-        {...submitProps(onSubmit)}
+        {...submitProps(onSubmit, disabled, readOnly)}
         minHeight={metrics.height}
         paddingVertical={0}
         paddingHorizontal={metrics.padding}

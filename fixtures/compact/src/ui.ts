@@ -79,4 +79,4 @@ declare module "tamagui" {
 }
 
 /** `false` on a server, where the provider writes the CSS into the page. */
-export const stylesInstalled = installThemeStyles(() => config.getCSS());
+export const stylesInstalled = installThemeStyles("compact-fixture", () => config.getCSS());

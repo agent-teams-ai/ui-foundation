@@ -33,10 +33,17 @@ Releases do not wait for each other.
    consumer as in CI, and only then moves `latest`. The temporary
    `candidate-run-<run id>` tag stays as a record.
 
-A commit that changes the package without a new version publishes nothing. The run
-summary says so. An automatic run only uploads new versions. Moving `latest` to a
-version that is already on npm needs a manual run, so later commits do not undo a
-rollback. Deprecated versions and versions older than `latest` are refused.
+Only a successful package run for the current main revision can start its
+release. If main advances, confirm a matching successful run and its archives
+exist on the new revision. An unrelated commit need not run package CI.
+
+Preparation distinguishes a normal `already-latest` result from a
+`partial-candidate` (only some versions exist), a `partial-promotion` (only
+some tags moved) and `existing-not-latest` (all versions exist but none is
+selected). None of these states automatically writes to npm. Compare each
+archive and dist-tag with the run summary. A rollback can look like an
+interrupted promotion. Changed bytes for the same version, a deprecated
+candidate or a newer `latest` require investigation.
 
 ## First version
 
@@ -83,11 +90,13 @@ expect to create it again just before the next version.
 
 ## If a release fails
 
-- **Before the upload:** fix the cause and run the workflow manually.
+- **Before the upload** check the retained intent and effects journal before
+  deciding an upload was never attempted. Resolve outstanding evidence by the
+  central procedure. Only then dispatch a new run for the exact version.
 - **During or after the upload:** do not repeat the upload and do not raise the
   version to hide the problem. First check what is on npm, then follow
   [Qualification and recovery](https://github.com/agent-teams-ai/.github/blob/main/docs/npm-trusted-publishing.md#qualification-and-recovery).
-- **The consumer fails:** `latest` does not move. Release a fix as a new version. If the
+- **If the consumer fails**, promotion does not run. Release a fix as a new version. If the
   check itself was at fault, a manual run repeats it and moves `latest`.
   After a first publication, `latest` can already point to the bad version. Remove
   it with `npm dist-tag rm <package> latest`.
@@ -98,6 +107,9 @@ expect to create it again just before the next version.
 
 ## UI packages
 
+- Choose the component version once and install its exact theme peer. npm moves
+  the two tags separately. Verify the consumer against those versions and keep
+  both resolved integrities in its lock file.
 - Both packages have the same version, also when only one of them has changed. The
   peer dependency of `ui-tamagui` on `ui-theme` is that exact version, so change
   it as well.

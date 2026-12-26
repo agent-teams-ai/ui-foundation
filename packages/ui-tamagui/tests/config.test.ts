@@ -58,7 +58,7 @@ void test("malformed themes are refused", () => {
 
 void test("theme styles are left to the provider on a server", () => {
   assert.equal(
-    installThemeStyles(() => assert.fail("the CSS is not read")),
+    installThemeStyles("server-test", () => assert.fail("the CSS is not read")),
     false,
   );
 });

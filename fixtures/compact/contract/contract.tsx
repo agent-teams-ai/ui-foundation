@@ -19,7 +19,7 @@ const field = createRef<TextFieldHandle>();
 const size: ControlSize = "lg";
 const change = (_value: string): void => {};
 
-export const installed: boolean = installThemeStyles(() => "");
+export const installed: boolean = installThemeStyles("compact-fixture", () => "");
 export const converted: string = toTamaguiTheme({ ...theme, success: "#17663a" }).success;
 
 export const accepted = [
@@ -163,4 +163,6 @@ field.current?.blur();
 // @ts-expect-error A role is missing.
 toTamaguiTheme({ surface: "#ffffff" });
 // @ts-expect-error The CSS is read with a function.
-installThemeStyles("");
+installThemeStyles("compact-fixture", "");
+// @ts-expect-error The Host must identify its style ownership.
+installThemeStyles(() => "");

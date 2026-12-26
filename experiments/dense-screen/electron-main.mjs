@@ -3,6 +3,10 @@ import path from "node:path";
 import { app } from "electron";
 import { createAppWindow, registerAppScheme, serveApp } from "../../packages/electron-shell/dist/index.js";
 
+const profile = process.env.DENSE_SCREEN_PROFILE;
+if (!profile || !path.isAbsolute(profile)) throw new Error("The measurement requires its isolated profile.");
+app.setPath("userData", profile);
+app.setPath("sessionData", profile);
 registerAppScheme();
 
 // Not at the top level: Electron is ready only after this module has been evaluated.

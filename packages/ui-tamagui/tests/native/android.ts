@@ -299,7 +299,11 @@ await waitFor("dialog", has(dialogTitle));
 await replace("held");
 adb("shell", "input", "keyevent", "KEYCODE_ENTER");
 nodes = await waitFor("pending save", has("Saving…"));
-assert.ok(input(nodes).focused, "the read-only field keeps focus during a save");
+assert.equal(
+  input(nodes).text,
+  "held",
+  "the read-only field keeps its accepted value during a save",
+);
 adb("shell", "input", "text", "x");
 await sleep(500);
 assert.equal(input(tree()).text, "held", "the read-only field refuses typing");
@@ -318,5 +322,5 @@ assert.ok(
 nodes = await waitFor("settled save", closed);
 assert.ok(has("held")(nodes) && has("3")(nodes), "the pending save still settles once");
 result(
-  "during a save the field keeps focus and its value, and Back or a press outside does not close the dialog or repeat the save",
+  "during a save the field refuses edits, and Back or a press outside does not close the dialog or repeat the save",
 );

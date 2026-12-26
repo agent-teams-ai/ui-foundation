@@ -12,7 +12,7 @@ type Config = typeof config;
 declare module "tamagui" {
   interface TamaguiCustomConfig extends Config {}
 }
-const stylesInstalled = installThemeStyles(() => config.getCSS());
+const stylesInstalled = installThemeStyles("dense-screen", () => config.getCSS());
 
 const Page = styled(View, { h: "calc(100vh - 24px)", backgroundColor: "surface" });
 const Bar = styled(View, { flexDirection: "row", items: "flex-end", gap: 8, p: 8 });

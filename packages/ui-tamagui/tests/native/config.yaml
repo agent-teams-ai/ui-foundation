@@ -1,0 +1,4 @@
+# Inspect the hierarchy presented to accessibility, without exposing modal background siblings.
+platform:
+  ios:
+    snapshotKeyHonorModalViews: true

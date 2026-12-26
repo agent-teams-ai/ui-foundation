@@ -50,6 +50,19 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm sdk:check
         env: *archives
+      - name: Four gallery visual regressions
+        id: visual
+        run: pnpm exec playwright test --config tests/visual/playwright.config.ts
+        env:
+          UI_VISUAL_ARTIFACT_DIR: ${{ runner.temp }}/ui-visual
+      - name: Visual actual images, diffs and report
+        if: ${{ !cancelled() && (steps.visual.outcome == 'success' || steps.visual.outcome == 'failure') }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ui-visual-results-${{ github.sha }}
+          path: ${{ runner.temp }}/ui-visual
+          if-no-files-found: error
+          retention-days: 14
       # The sandbox of Electron needs user namespaces, which this image restricts.
       - name: Dialog scenario in the Electron shell
         run: |

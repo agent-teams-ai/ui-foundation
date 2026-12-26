@@ -75,7 +75,7 @@ Without the slowdown everything is within the limits: Tamagui types in the filte
 32.4 and 32.8 ms (DOM 20.1 and 21.9) and opens the screen in 168.5 and 135.3 ms
 (DOM 98.8 and 104.2). The Tamagui part of the bundle is 51 kB compressed.
 
-### Conclusion for each element
+### Historical conclusion for each element (superseded)
 
 | Element | Conclusion |
 | --- | --- |
@@ -85,9 +85,13 @@ Without the slowdown everything is within the limits: Tamagui types in the filte
 | Tree, splitter, theme, filter field and buttons outside the rows | Pass |
 | Embedded editor | Pass, close to the limit in all variants, so the editor and the updates use the time, not Tamagui |
 
-So a screen like this must not move with its table rows on Tamagui. The table row
-needs a DOM web part inside the shared library. The rest can stay on Tamagui, and
-the first opening has to be measured again in the real application.
+The original recommendation was to replace the table row's web part with DOM.
+That recommendation is superseded by the [current owning decision](../../docs/architecture/ui-packages-plan.md#dense-screen-measurement):
+retain Tamagui and accept the measured performance risk until the real application
+confirms it. Try a deferred filter and Tamagui compilation independently before
+considering a DOM row inside the same library. The 2× limits and original failed
+measurements above remain unchanged. A normal-CPU pass does not close them, and
+rows on DOM alone did not close the web opening limit.
 
 ### Found on the way
 
@@ -118,6 +122,41 @@ the first opening has to be measured again in the real application.
 - The compiler of Tamagui and a deferred filter (`useDeferredValue`). Either may bring
   the rows under the limit without a DOM part.
 - An embedded terminal, rows of different heights, and hours of work.
+
+## Completion measurement
+
+The Mac repeat retains the original event-to-frame samples. It additionally
+records filter text echo and the first painted frame with the correct rows for
+each latest query. Its independent oracle matches titles/owners in the seeded
+input without calling the screen's filter. The probe checks both the virtual
+list's total height and every mounted row ID in order. A text echo with stale
+rows does not count as completion. A superseded, missing or incorrect result
+fails the run; raw records include the completed query sequence. The existing
+100–149 ms key pauses are retained, so this is not a rapid-typing race test.
+The observer adds the same row-validation work to all variants; its oracle also
+occupies page memory. Compare the variants within this repeat rather than
+attributing every difference from the earlier Linux run to the machine alone.
+
+Opening samples are split into first opening after each navigation and four
+subsequent openings. The former includes mounting after the bundle has loaded;
+it is not browser startup, package launch or network time to interactive.
+The scroll check also refuses CSS rule growth. Runs alternate the three variants
+at both CPU rates, checkpoint raw data after each sample group and mark a host
+complete only after all requested runs finish. GPU renderer, viewport, OS,
+Node, CPU and memory accompany the raw data.
+
+## Current source and historical measurements
+
+The current stand follows the UI `0.2.0` contract: its one renderer configuration
+uses `installThemeStyles("dense-screen", () => config.getCSS())`. The native lock
+records the exact theme peer and the optional native safe-area peer from the
+vendored package. Web does not install the native peers.
+
+The recorded Linux results above retain their original packages and sampler.
+The separate Mac baseline uses the released UI pair `0.1.1` and its original
+one-argument style installer in an isolated fixture. Its partial checkpoints are
+not completed qualification. Building this current stand does not update or
+qualify those historical measurements, or establish performance for UI `0.2.0`.
 
 ## Run
 

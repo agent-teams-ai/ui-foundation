@@ -11,7 +11,7 @@ const locale = query.get("locale") === "long" && view === null ? "de" : "en"; //
 document.documentElement.lang = locale; // the dialog is outside the root element
 // A repeated call, as after a hot reload.
 if (query.has("reinstall")) {
-  installThemeStyles(() => config.getCSS());
+  installThemeStyles("compact-fixture", () => config.getCSS());
 }
 const theme = query.get("theme") === "light" ? "compactLight" : "compactDark";
 createRoot(document.getElementById("root")!).render(

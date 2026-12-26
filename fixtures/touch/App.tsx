@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { TamaguiProvider, Text, YStack } from "tamagui";
 import Gallery from "./Gallery";
+import { NativeDialogCases } from "./src/NativeDialogCases";
 import { messages, type ErrorKey } from "./messages";
 import { scenario } from "./scenario";
 import { config, dark, light, stylesInstalled } from "./ui";
@@ -137,7 +138,9 @@ export default function App() {
           edges={gallery ? ["top", "left", "right"] : ["top", "right", "bottom", "left"]}
           style={{ flex: 1, backgroundColor: surface }}
         >
-          {gallery ? (
+          {scenario.view === "native-dialog" ? (
+            <NativeDialogCases />
+          ) : gallery ? (
             <Gallery />
           ) : (
             <Sample

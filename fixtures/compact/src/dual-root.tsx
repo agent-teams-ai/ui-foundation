@@ -1,5 +1,7 @@
 import { createRoot, type Root } from "react-dom/client";
-import Sample from "./Sample";
+import { TamaguiProvider } from "tamagui";
+import Editor from "./Editor";
+import { config, stylesInstalled } from "./ui";
 
 const roots = new Map<"a" | "b", Root>();
 function mount(id: "a" | "b") {
@@ -9,11 +11,18 @@ function mount(id: "a" | "b") {
   const root = createRoot(document.getElementById(`root-${id}`)!);
   roots.set(id, root);
   root.render(
-    <Sample
-      heading={`Compact ${id.toUpperCase()}`}
-      initialTheme={id === "a" ? "compactDark" : "compactLight"}
-      landmark={id === "a" ? "main" : "region"}
-    />,
+    <TamaguiProvider
+      config={config}
+      disableInjectCSS={stylesInstalled}
+      defaultTheme={id === "a" ? "compactDark" : "compactLight"}
+      isSubtreeRoot
+    >
+      <Editor
+        heading={`Compact ${id.toUpperCase()}`}
+        initialTheme={id === "a" ? "compactDark" : "compactLight"}
+        landmark={id === "a" ? "main" : "region"}
+      />
+    </TamaguiProvider>,
   );
 }
 for (const id of ["a", "b"] as const) {

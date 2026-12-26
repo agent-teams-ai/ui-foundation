@@ -19,12 +19,12 @@ The decisions are in [ADR-0001](../decisions/0001-tamagui-as-the-single-ui-base.
 [ADR-0002](../decisions/0002-ui-packages-layers-and-plugin-boundary.md) and
 [ADR-0003](../decisions/0003-local-admission-for-0-x-packages.md).
 
-**Done:** `electron-shell` and stages 0, 1, 2, 4 and 5. The
+**Done:** `electron-shell` and stages 0 through 5. The
 [Agent Teams Frontend study](https://github.com/agent-teams-ai/agent-teams-frontend/blob/main/docs/research/cross-platform-headless-architecture.md)
 follows the decisions, and the
 [organization Renovate preset](https://github.com/agent-teams-ai/.github/blob/main/renovate-config.json)
 updates the UI packages together and Expo, React, React Native and Tamagui together.
-All three packages are on npm, and the template installs them from there. Stage 3 is done except for the screenshots. In stage 6 only the
+All three packages are on npm, and the template installs them from there. In stage 6 only the
 dense screen stand is left. The
 [adoption record](../../packages/ui-tamagui/README.md#adoption-record) says what was
 checked.
@@ -51,8 +51,8 @@ through `exports`.
 
 - **Size:** `sm`, `md` (default) or `lg`. The package sets the height, `lg` is at
   least 48. The host config cannot change it.
-- **`TextField`:** a product sets `readOnly` while saving, because `disabled`
-  loses focus. `onSubmit` ignores Enter that confirms IME input or is held down.
+- **`TextField`:** a product sets `readOnly` while saving. A native field can
+  lose focus when editing is blocked. Restore it after a rejected save. `onSubmit` ignores Enter that confirms IME input or is held down.
   The outline uses `controlBorder`, because `border` is too light to show where a
   field is. `type` is only `text`, `email`, `password` or `tel`, as a sign-in form
   needs.
@@ -62,14 +62,15 @@ through `exports`.
   `aria-busy` and ignores presses. `label` is always required and stays the
   accessible name with `iconOnly`. `ref` and ARIA attributes are passed through.
 - **`Dialog`:** the product accepts or refuses closing in `onOpenChange`, which
-  also receives Escape, a press outside and Android Back. Without `trigger`, focus
-  returns to where it was.
+  also receives Escape, a press outside and Android Back. On the web a dialog without a
+  trigger returns focus to the preceding element. A native dialog can recover
+  a connected text field. The product owns any other fallback.
 
 | Entry | Purpose |
 | --- | --- |
 | `/config` | `createUiConfig({ themes, fonts? })` builds the Tamagui config and applies `toTamaguiTheme` to each theme. The provider renders the theme class itself, so HTML from a server or a static export has its colors before JavaScript runs. Product colors are added next to the shared roles and passed through unchanged |
 | `/theme` | `toTamaguiTheme(theme)` for special cases, without UI code |
-| `/styles` | `installThemeStyles(readCss)` installs theme CSS under a strict content policy. On a server and in native it does nothing and returns `false` |
+| `/styles` | `installThemeStyles(owner, readCss)` installs theme CSS under a strict content policy. On a server and in native it does nothing and returns `false` |
 
 **Platform files:** the web build does not import `react-native`. Variants are
 selected by `exports` conditions: `react-native` for native, `default` for web.
@@ -95,7 +96,10 @@ them to an `exports` entry or to internal imports that end in `.js`.
 
 ## Product duties
 
-1. One copy of React and of Tamagui.
+1. One copy of React and Tamagui. The application owns the config and stylesheet.
+   Embedded features consume that provider. For server-rendered and static HTML
+   use the [same owner ID](../../packages/ui-tamagui/README.md#what-the-product-must-do)
+   in the server marker and the client installer.
 2. Build the config with `createUiConfig`. Without `toTamaguiTheme` the components
    do not find their colors, and TypeScript does not report it.
 3. With a strict content policy: `installThemeStyles`, `disableInjectCSS` and the
@@ -131,7 +135,7 @@ stay [in the history](https://github.com/agent-teams-ai/ui-foundation/blob/5ac20
 - **Web** (Chromium, Firefox, WebKit): validation, IME, focus kept inside the
   dialog and returned after it, axe, RTL, zoom of 200% and 400%, no violations of
   a strict content policy.
-- **Focus:** stays in the field with `readOnly` and on the button with `pending`.
+- **Web focus:** stays in the field with `readOnly` and on the button with `pending`.
 - **Size:** `sm`, `md` and `lg` keep their height when the host config changes
   spacing, and `lg` is at least 48.
 - **Button:** `iconOnly` keeps the accessible name.
@@ -149,10 +153,10 @@ stay [in the history](https://github.com/agent-teams-ai/ui-foundation/blob/5ac20
 A disposable stand in `experiments/`, in Electron, on Tamagui alone: a list of
 thousands of rows with frequent updates, a tree, resizable panels, and an embedded
 DOM editor or terminal. The allowed input and scroll delay is written down before
-the run, and the same actions are measured on a plain DOM version. The stand does
-not delay `0.1.0`, but it is required before Agent Teams Frontend moves. An
-element over the limit gets a DOM web part inside this library, not a second
-library.
+the run, and the same actions are measured on a plain DOM version. The stand
+does not delay `0.1.0`. Repeat it on a Mac before the product migration.
+An over-budget result identifies a problem to reproduce on the product screen.
+The decision below supersedes the original automatic switch to DOM rows.
 
 **Result of 2026-12-25**, on a Linux server with the CPU slowed down 2 times. The
 limits, numbers and gaps are in the [stand](../../experiments/dense-screen/README.md).
@@ -181,16 +185,37 @@ limits, numbers and gaps are in the [stand](../../experiments/dense-screen/READM
   an `any` in a public type, so wrong prop values that must not compile are
   required for each component. Tamagui does not report a misspelled token such as
   `$surfce`, so token names in the library are typed through `ThemeRole`.
-- **Screenshots:** not in place, and not required for `0.1.0`. The browser scenarios
-  measure contrast, heights, focus outlines and cut off text instead, but do not
-  notice other changes of the look. The plan is one screen with all components, two
-  brands in light and dark, four images, Chromium in CI only, with references made
-  there. The gallery views of the fixtures are the local showcase, so Storybook is
-  not needed.
+- **Screenshots** cover one gallery of all three components, two brands and
+  light and dark modes. The [Chromium test](../../packages/ui-tamagui/tests/visual/gallery.spec.ts)
+  compares all four images on Linux. Generate proposals with the
+  [reference workflow](../../.github/workflows/ui-visual-references.yml) on
+  the reviewed revision. Inspect the four PNGs before checking them in.
+  Ordinary CI compares without updating. Retain contrast, focus, layout and
+  keyboard checks because a matching image cannot prove accessibility.
 - **Trial archives:** CI keeps the packed packages of each pull request. A product
   installs them in its branch, without `npm link` and without trial versions in npm.
 - Electron runs on each pull request, on Linux. Simulators run by hand before a
   release if dependencies, `Dialog` or platform code changed.
+
+### Qualification of 0.2.0
+
+The same pair of local archives was installed in the compact web and Expo touch
+fixtures and rehearsed in a copy of the Expo and Electron starter. The starter
+used React 19.3.1, Tamagui 3.3.3, Expo 58.1.5, React Native 0.88.2 and safe area
+context 5.11.1. Its previous 0.1.1 lock was checked separately. The rehearsal
+covered single-page, static and server output in three browsers, an unpackaged
+macOS Electron host, and iOS and Android Hermes exports. Each export selected
+the native styles entry. The registry workflow separately verifies the bytes it
+publishes.
+
+Device execution is deferred for this release. Native runtime support remains
+unqualified until the [touch fixture](../../fixtures/touch/App.tsx) runs on
+both platforms. Repeat the standard form flow and the `native-dialog` view in
+[the native scenarios](../../packages/ui-tamagui/tests/native). Check nested
+presentation, background traversal, keyboard overlap, read-only transitions
+and removal of the trigger. Record what TalkBack and VoiceOver actually read
+on hardware. Keep a product on its previously qualified native build until its
+own adoption checks pass.
 
 ## Release rules
 
@@ -212,7 +237,8 @@ limits, numbers and gaps are in the [stand](../../experiments/dense-screen/READM
   that uses all three components and the props of each, and `CHANGELOG`. A separate
   `docs/` is added when the components no longer fit in the `README`. Template instructions link
   to the documentation of the installed version.
-- To roll back, a product restores the previous version in its lock file.
+- To roll back, restore both exact pins, the lock file and the matching
+  application code. Rebuild any affected native binaries.
 
 ## Open risks
 

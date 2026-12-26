@@ -63,6 +63,7 @@ void test("each entry imports only what it needs", () => {
   assert.deepEqual(packagesOf("index.native.js"), [
     "react",
     "react-native",
+    "react-native-safe-area-context",
     "react/jsx-runtime",
     "tamagui",
   ]);

@@ -1,8 +1,9 @@
 // Usage: node measure.ts [runs] [web] [electron]. Needs `pnpm build`. Prints the tables and writes `results`.
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { cpus, loadavg } from "node:os";
+import { arch, cpus, loadavg, release, tmpdir, totalmem } from "node:os";
+import { createItems } from "./src/model.ts";
 import path from "node:path";
 import { _electron, chromium, type CDPSession, type Page } from "playwright";
 import { preview } from "vite";
@@ -24,22 +25,73 @@ interface Run {
   readonly updateBusy: number;
   readonly heap: number;
   readonly elements: number;
+  readonly coldOpen: number[];
+  readonly warmOpen: number[];
+  readonly filterEcho: number[];
+  readonly filterComplete: number[];
+  readonly filterQueries: string[];
+  readonly cssRulesBeforeScroll: number;
+  readonly cssRulesAfterScroll: number;
 }
 declare global {
   interface Window {
-    probe: { event: string; samples: number[]; frames: number[] | undefined };
+    probe: {
+      event: string; samples: number[]; frames: number[] | undefined;
+      expected: Record<string, number[]>;
+      filterEcho: number[]; filterComplete: number[]; filterQueries: string[];
+      filterFailures: string[]; filterGeneration: number;
+    };
   }
 }
 
 /** Runs in the page before its scripts. */
 function installProbe() {
-  const probe: Window["probe"] = { event: "", samples: [], frames: undefined };
+  const probe: Window["probe"] = {
+    event: "", samples: [], frames: undefined, expected: {},
+    filterEcho: [], filterComplete: [], filterQueries: [], filterFailures: [], filterGeneration: 0,
+  };
   window.probe = probe;
   for (const type of ["keydown", "click", "pointermove"]) {
     addEventListener(
       type,
       (event) => {
         if (probe.event !== type) return;
+        if (type === "keydown" && event.target instanceof HTMLInputElement && event.target.dataset["testid"] === "filter") {
+          const input = event.target;
+          const key = (event as KeyboardEvent).key;
+          const query = key === "Backspace" ? input.value.slice(0, -1) : input.value + key;
+          const expected = probe.expected[query];
+          if (!expected) throw new Error(`Missing independent filter oracle: ${query}`);
+          const generation = ++probe.filterGeneration;
+          let echoed = false;
+          requestAnimationFrame(function completed() {
+            // Capture the correct DOM before this frame, not after a later React task commits.
+            const echoedInFrame = input.value === query;
+            const table = document.querySelector('[data-testid="table"]');
+            const height = (table?.firstElementChild as HTMLElement | null)?.style.height;
+            const ids = [...(table?.querySelectorAll('[aria-label^="Pin "]') ?? [])].map((row) => Number(row.getAttribute("aria-label")!.slice(4)));
+            const correctInFrame = echoedInFrame && Number.parseFloat(height ?? "") === expected.length * 36 &&
+              ids.length > 0 && ids.every((id, index) => id === expected[index]);
+            const channel = new MessageChannel();
+            channel.port1.onmessage = () => {
+              if (generation !== probe.filterGeneration) {
+                probe.filterFailures.push(`Superseded before completion: ${query}`);
+                return;
+              }
+              if (!echoed && echoedInFrame) {
+                probe.filterEcho.push(performance.now() - event.timeStamp);
+                echoed = true;
+              }
+              if (correctInFrame) {
+                probe.filterComplete.push(performance.now() - event.timeStamp);
+                probe.filterQueries.push(query);
+              } else if (performance.now() - event.timeStamp > 2000) {
+                probe.filterFailures.push(`Incorrect or missing rows for: ${query}`);
+              } else requestAnimationFrame(completed);
+            };
+            channel.port2.postMessage(0);
+          });
+        }
         // The message arrives after the frame that has the result of this event was produced.
         requestAnimationFrame(() => {
           const channel = new MessageChannel();
@@ -113,10 +165,13 @@ async function measure(page: Page, cdp: CDPSession, url: string, host: string, k
   // Only the opening clicks are recorded.
   latency["open the screen"] = [];
   const opened: number[] = [];
+  const coldOpen: number[] = [];
+  const warmOpen: number[] = [];
   let openCpu = 0;
   for (let index = 0; index < 5; index++) {
     await inputs("open the screen", "click", 1, () => click("open").then(() => wait(700)));
     opened.push(...latency["open the screen"]);
+    (index === 0 ? coldOpen : warmOpen).push(...latency["open the screen"]);
     openCpu += cpu["open the screen"];
     if (index < 4) await click("open").then(() => wait(300));
   }
@@ -130,7 +185,22 @@ async function measure(page: Page, cdp: CDPSession, url: string, host: string, k
   await page.getByTestId("filter").click();
   const words = ["review", "agent", "project 12"];
   const keys = words.flatMap((word) => [...[...word].map((key) => (key === " " ? "Space" : key)), ...[...word].map(() => "Backspace")]);
+  // Match title/owner independently of filterItems; updates change neither field.
+  const expected: Record<string, number[]> = {};
+  let query = "";
+  for (const key of keys) {
+    query = key === "Backspace" ? query.slice(0, -1) : query + (key === "Space" ? " " : key);
+    const normalized = query.trim().toLowerCase();
+    expected[query] = createItems().filter((item) => `${item.title}\n${item.owner}`.toLowerCase().includes(normalized)).map((item) => item.id);
+  }
+  await page.evaluate((oracle) => { window.probe.expected = oracle; }, expected);
   await inputs("type in the filter", "keydown", keys.length, () => type(keys));
+  const completion = await page.evaluate(() => ({
+    echo: window.probe.filterEcho, complete: window.probe.filterComplete,
+    queries: window.probe.filterQueries, failures: window.probe.filterFailures,
+  }));
+  assert.deepEqual(completion.failures, [], "filter must paint correct rows for every latest query");
+  assert.equal(completion.complete.length, keys.length, "every filter input has a completed result");
   assert.equal(await page.getByTestId("filter").inputValue(), "");
 
   await page.getByTestId("editor").click({ position: { x: 200, y: 100 } });
@@ -157,6 +227,8 @@ async function measure(page: Page, cdp: CDPSession, url: string, host: string, k
   await page.mouse.up();
 
   const table = (await page.getByTestId("table").boundingBox())!;
+  const cssRules = () => page.evaluate(() => [...document.styleSheets].reduce((total, sheet) => total + sheet.cssRules.length, 0));
+  const cssRulesBeforeScroll = await cssRules();
   const scroll = await frames(() =>
     cdp.send("Input.synthesizeScrollGesture", {
       x: table.x + 200,
@@ -168,10 +240,14 @@ async function measure(page: Page, cdp: CDPSession, url: string, host: string, k
   );
   assert.ok((await page.getByTestId("table").evaluate((element) => element.scrollTop)) > 11_000, "the table scrolled");
 
+  const cssRulesAfterScroll = await cssRules();
+  assert.equal(cssRulesAfterScroll, cssRulesBeforeScroll, "row positioning must not grow CSS rules");
   await cdp.send("HeapProfiler.collectGarbage");
   const heap = round((await metrics())["JSHeapUsedSize"]! / 1e6);
   return {
     host, kit, slowdown, load, heap, elements, latency, cpu,
+    coldOpen, warmOpen, filterEcho: completion.echo.map(round), filterComplete: completion.complete.map(round),
+    filterQueries: completion.queries, cssRulesBeforeScroll, cssRulesAfterScroll,
     emptyFrames: empty.frames, scrollFrames: scroll.frames, scrollBusy: scroll.busy, updateBusy: updates.busy,
   };
 }
@@ -182,9 +258,14 @@ async function open(host: string) {
   if (process.platform === "linux") args.push("--no-sandbox"); // servers often restrict the namespaces it needs
   if (host === "electron") {
     const executablePath = createRequire(import.meta.url)("electron") as string;
-    const app = await _electron.launch({ executablePath, args: [...args, path.join(import.meta.dirname, "electron-main.mjs")] });
+    const profile = mkdtempSync(path.join(tmpdir(), "dense-screen-electron-"));
+    const app = await _electron.launch({ executablePath, args: [...args, path.join(import.meta.dirname, "electron-main.mjs")],
+      env: { ...process.env, DENSE_SCREEN_PROFILE: profile } });
     const version = `Electron ${await app.evaluate(() => process.versions.electron)}`;
-    return { page: await app.firstWindow(), url: "app://local/", version, close: () => app.close() };
+    return { page: await app.firstWindow(), url: "app://local/", version, close: async () => {
+      await app.close();
+      rmSync(profile, { recursive: true, force: true });
+    } };
   }
   const server = await preview({ root: import.meta.dirname, preview: { port: 0 }, logLevel: "warn" });
   // The full browser in its headless mode, not the reduced headless shell.
@@ -203,13 +284,25 @@ async function open(host: string) {
 
 const [runCount = "5", ...chosen] = process.argv.slice(2);
 const count = Number(runCount);
+assert.ok(Number.isSafeInteger(count) && count > 0, "Run count must be a positive integer.");
 const hosts = chosen.length > 0 ? chosen : ["web", "electron"];
+assert.ok(hosts.every((host) => ["web", "electron"].includes(host)), "Unknown host.");
 const kits = ["dom", "tamagui", "mixed"];
 const runs: Run[] = [];
 const results = path.join(import.meta.dirname, "results");
 mkdirSync(results, { recursive: true });
 for (const host of hosts) {
   const { page, url, version, close } = await open(host);
+  const graphics = await page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl");
+    const extension = gl?.getExtension("WEBGL_debug_renderer_info");
+    return { renderer: extension && gl!.getParameter(extension.UNMASKED_RENDERER_WEBGL), devicePixelRatio, width: innerWidth, height: innerHeight };
+  });
+  const about = { date: new Date().toISOString(), cpu: cpus()[0]!.model, cores: cpus().length,
+    architecture: arch(), osRelease: release(), memoryGiB: totalmem() / 2 ** 30, node: process.version, version, graphics };
+  const checkpoint = (complete: boolean) => writeFileSync(path.join(results, `${process.platform}-${host}.json`),
+    `${JSON.stringify({ about, complete, expectedRuns: count * 6, runs: runs.filter((run) => run.host === host) }, null, 2)}\n`);
+  checkpoint(false);
   try {
     page.on("pageerror", (error) => assert.fail(error));
     page.on("console", (message) => message.type() === "error" && assert.fail(message.text()));
@@ -219,16 +312,16 @@ for (const host of hosts) {
     for (let index = 0; index < count; index++) {
       for (const slowdown of [SLOWDOWN, 1]) {
         for (const kit of [...kits.slice(index % 3), ...kits.slice(0, index % 3)]) {
+          console.log(`${host} run ${index + 1}/${count}, ${kit}, ${slowdown}x`);
           runs.push(await measure(page, cdp, url, host, kit, slowdown));
+          checkpoint(false);
         }
       }
     }
+    checkpoint(true);
   } finally {
     await close();
   }
-  const about = { date: new Date().toISOString(), cpu: cpus()[0]!.model, version };
-  const lines = runs.filter((run) => run.host === host).map((run) => JSON.stringify(run));
-  writeFileSync(path.join(results, `${process.platform}-${host}.json`), `{"about":${JSON.stringify(about)},"runs":[\n${lines.join(",\n")}\n]}\n`);
 }
 
 for (const host of hosts) {
@@ -240,6 +333,10 @@ for (const host of hosts) {
         [`${action}, median ms`, (list) => percentile(list.flatMap((run) => run.latency[action]), 0.5), undefined],
         [`${action}, CPU ms per input`, (list) => percentile(list.map((run) => run.cpu[action]), 0.5), undefined],
       ]),
+      ["filter echo, p95 ms", (list) => percentile(list.flatMap((run) => run.filterEcho), 0.95), 50],
+      ["filter correct rows, p95 ms", (list) => percentile(list.flatMap((run) => run.filterComplete), 0.95), 50],
+      ["first open after navigation, p95 ms", (list) => percentile(list.flatMap((run) => run.coldOpen), 0.95), 200],
+      ["subsequent open, p95 ms", (list) => percentile(list.flatMap((run) => run.warmOpen), 0.95), 200],
       ["scroll, p95 frame, ms", (list) => percentile(list.flatMap((run) => run.scrollFrames), 0.95), scrollLimits["p95 frame, ms"]],
       [
         "scroll, frames over 50 ms, %",

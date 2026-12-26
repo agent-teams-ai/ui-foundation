@@ -7,13 +7,19 @@ own colors, fonts, texts and icons.
 ## Quick start
 
 ```sh
-npm install --save-exact @agent-teams/ui-tamagui @agent-teams/ui-theme
+npm install --save-exact @agent-teams/ui-tamagui@0.2.0 @agent-teams/ui-theme@0.2.0
 npm install tamagui@~3.3.3 @tamagui/config@~3.3.3 react@~19.3.0
 ```
 
-The package works with one tested line: Tamagui 3.3, React 19.3 and, in native
-applications, React Native 0.88 with Expo 58. Other versions violate the peer
-dependencies: npm refuses them, pnpm only warns without `strictPeerDependencies`.
+Install the matching pair above. For a newer release, choose the component version
+once and install the exact theme version declared in its `peerDependencies`.
+The two `latest` tags can temporarily differ during a release. `--save-exact`
+records versions after selection and does not make independent tag selection safe.
+
+The tested line uses Tamagui 3.3 and React 19.3. In an Expo 58 application
+use React Native 0.88 and add `react-native-safe-area-context@~5.11.1`. These
+peers are optional for a web-only installation. Enable strict peer checks in
+the product and qualify the whole combination when changing any one package.
 
 `ui.ts` builds the Tamagui config of the product:
 
@@ -48,7 +54,7 @@ declare module "tamagui" {
   interface TamaguiCustomConfig extends Config {}
 }
 
-export const stylesInstalled = installThemeStyles(() => config.getCSS());
+export const stylesInstalled = installThemeStyles("example-product", () => config.getCSS());
 ```
 
 `Rename.tsx` uses the components:
@@ -149,7 +155,7 @@ config does not change these heights. Use `lg` on touch screens.
 | `autoComplete`                                             | `username`, `email`, `current-password`, `new-password`, `one-time-code`, `name`, `tel` or `off`, for password managers and the system. The names are the same on all platforms |
 | `maxLength`                                                | Limits typing. A longer `value` is not cut                                                                                                                                      |
 | `onBlur`                                                   | Focus left the field. Called without arguments                                                                                                                                  |
-| `readOnly`                                                 | Use it while saving, because `disabled` loses focus                                                                                                                             |
+| `readOnly`                                                 | Blocks edits while saving. A native field may lose focus. Restore focus after making it editable                                                                                |
 | `onSubmit`                                                 | Enter or the submit key of the keyboard. Ignores Enter that confirms IME input or is held down                                                                                  |
 | `placeholder`, `disabled`, `size`, `testID`, `ref.focus()` |                                                                                                                                                                                 |
 
@@ -164,11 +170,11 @@ all `aria-*` props on to its button. A wrapper that drops them does not open the
 dialog. TypeScript cannot check this, but a development build warns about a
 missing `ref`.
 
-In native, the screen reader moves to the title when the dialog opens, or to a
-field of the dialog that the product focuses at that moment. After closing, it
-moves to the trigger. Without a trigger only a text field gets its focus back,
-because the system does not say where the screen reader was. In that case move it
-in the product.
+On native platforms, Dialog requests accessibility focus on its title unless
+the product has focused a field in the dialog. Closing it requests focus on a
+connected trigger or the previously focused text field. If both disappear, the
+product must choose a new focus target. Verify these transitions with the
+screen reader on each platform you ship.
 
 ## Other entries
 
@@ -176,31 +182,36 @@ in the product.
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/config` | `createUiConfig({ themes, fonts? })` returns the input for `createTamagui`. The components use the fonts `body` and `heading`, made with Tamagui's `createFont`; the system font is the default. A font file loaded in native needs a `face` with a file for weight 600, otherwise labels and titles look regular on Android. The result can be extended before `createTamagui`. The provider renders the theme class itself, not on `<html>`, so a page background from the theme belongs on an element inside the provider |
 | `/theme`  | `toTamaguiTheme(theme)` converts one theme. Throws a `TypeError` on a missing or malformed role, and when a product color takes a reserved name such as `background`                                                                                                                                                                                                                                                                                                                                                         |
-| `/styles` | `installThemeStyles(readCss)` installs the theme CSS under a strict content policy. On a server and in native it does nothing and returns `false`                                                                                                                                                                                                                                                                                                                                                                            |
+| `/styles` | `installThemeStyles(owner, readCss)` installs the theme CSS under a strict content policy. On a server and in native it does nothing and returns `false`                                                                                                                                                                                                                                                                                                                                                                     |
 
 ## What the product must do
 
-1. Keep one copy of React and one of Tamagui.
+1. Keep one React and Tamagui runtime and one config per application. The host
+   owns the document stylesheet. Embedded features use the host provider. A
+   separate product with an independent config needs a separate document.
 2. Build the config with `createUiConfig`. Without it the components do not find
    their colors, and TypeScript does not report it.
 3. Call `checkContrast` after all color overrides.
-4. With a strict content policy, call `installThemeStyles` once before the first
-   render, pass the result as `disableInjectCSS`, and allow the hash of an empty
-   style: `style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='`.
-   A page rendered on a server also needs the styles inside it allowed. That
-   setup is not checked. Without a strict policy, HTML from a server or a static
-   export has its colors before JavaScript runs.
+4. Call `installThemeStyles(owner, readCss)` once before the first render and
+   pass its return value as `disableInjectCSS`. Use a stable nonempty product
+   ID across reloads. A different owner or incompatible server CSS throws
+   before the host replaces any styles. For server and static rendering put
+   `<meta name="ui-theme-owner" content="example-product" />` in the HTML,
+   matching that ID. This lets the installer retain extra atomic rules after
+   checking the config. Without a marker the server stylesheet must match
+   the complete config exactly.
+   A strict client policy must allow the hash of an empty style element,
+   `style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU='`.
+   Server-rendered inline styles need their own policy and verification.
 5. Own validation, the operation and its errors. Return focus to an invalid field
    with `ref.focus()`, and guard against a second submit of the same operation.
 6. In React Native, wrap the application in its own safe area. The dialog keeps
    itself above the keyboard. Put fields of a page in a `ScrollView`, on iOS with
    `automaticallyAdjustKeyboardInsets`. A field with an error then scrolls so that
    the keyboard does not cover the error.
-7. In native, the dialog is part of the root view of the application. On iOS a
-   screen with native modal presentation covers it, so give that screen its own place:
-   `<PortalProvider shouldAddRootHost={false}>…<PortalHost name="root" /></PortalProvider>`
-   from `tamagui` around its content. An open dialog also stays above a screen that is opened over
-   it, for example by a deep link, so close it when the route changes.
+7. The native dialog presents a React Native Modal with its own safe area.
+   Close it before changing routes or opening another dialog. The host owns
+   those transitions. Remove portal hosts introduced solely for Dialog.
 
 Bundlers choose the platform by the `react-native` condition of `exports`. Metro
 sets it for iOS and Android. A web build does not import `react-native`. The
@@ -255,7 +266,7 @@ profile E (embedded library), and is admitted by
   under a changed host config, and a strict content policy without violations.
   Also the dialog scenario in `@agent-teams/electron-shell` with Electron 45.8.2 on
   Linux. On macOS it was run by hand.
-- **Checked by hand on 2026-12-25 on macOS:** in Expo Go 58 on an Android 16
+- **Historical checks for 0.1.x on 2026-12-25 on macOS:** in Expo Go 58 on an Android 16
   emulator and an iOS 26.3 simulator. The dialog scenario: keyboard, rejected save,
   double press, theme switch, a press outside, and Back on Android. The keyboard,
   hidden password, `maxLength` and `onBlur` of the fields for signing in, and the
@@ -271,10 +282,10 @@ profile E (embedded library), and is admitted by
   a real IME, a native build without Expo Go, older Android and iOS,
   landscape and large system text in native, a packaged Electron application,
   Windows and Linux desktops.
-- **Known limits:** in native, a screen reader starts in the dialog but can leave
-  it: moving back from the title reaches the page behind. With the keyboard open on
-  a phone, the actions of a tall dialog can be below the visible part and need
-  scrolling. While a native field is read-only and keeps focus, a typed character
-  can flash before it is refused. Two dialogs that open in the same update start
-  with focus in the wrong one, so open them one after the other.
-- **Status:** published on npm. Not yet used by a product.
+- **Native changes in 0.2.0:** the modal window replaces a portal that let
+  screen readers reach background controls. Read-only inputs now refuse native
+  edits even while focused. Repeat forward and reverse traversal, field
+  editing with an IME, dismissal and focus return on real devices. The earlier
+  observations above do not qualify this version. With the keyboard open, a
+  tall dialog can require scrolling. Open only one dialog at a time.
+- **Status:** published 0.x line. Production adoption remains pending.
