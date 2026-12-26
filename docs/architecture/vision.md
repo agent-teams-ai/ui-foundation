@@ -20,6 +20,7 @@ packages, license and version line were selected on 2026-12-25, see
 | Design primitives | Neutral tokens, theming contracts, typography/spacing/color conventions, localization/accessibility extension seams | Agent Teams brand, organization preferences or app navigation |
 | Renderer adapters | Actual Web or other qualified renderer components, bindings, lifecycle and accessibility behavior | Universal rendering promise, backend API calls, native privilege grants |
 | Optional UI kit | Reusable controls/forms/dialogs/tables/layout built from qualified primitives | Members, billing, agents, tasks, product-specific settings or business validations |
+| Desktop shell (`electron-shell`) | Serving a packaged web application in Electron with a strict content policy and a locked-down window, see [why it is here](ui-packages-plan.md#electron-shell) | IPC, user permissions, keys, menus, application updates and signing |
 | Product feature UI (external) | Management admin modules and Agent Teams Frontend workspace, product UX and client state | Reimplementation of neutral primitives without a concrete reason |
 
 Illustrative dependency graph (not a required package graph):
