@@ -63,7 +63,7 @@ packages:
   '@agent-teams/ui-tamagui@file:vendor/ui-tamagui':
     resolution: {directory: vendor/ui-tamagui, type: directory}
     peerDependencies:
-      '@agent-teams/ui-theme': 0.1.0
+      '@agent-teams/ui-theme': 0.1.1
       '@tamagui/config': ~3.3.3
       react: ~19.3.0
       react-native: ~0.88.2

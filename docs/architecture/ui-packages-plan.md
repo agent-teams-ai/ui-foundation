@@ -19,20 +19,15 @@ The decisions are in [ADR-0001](../decisions/0001-tamagui-as-the-single-ui-base.
 [ADR-0002](../decisions/0002-ui-packages-layers-and-plugin-boundary.md) and
 [ADR-0003](../decisions/0003-local-admission-for-0-x-packages.md).
 
-**Done:** the part of stage 0 that belongs to this repository, `electron-shell`,
-and stages 1, 2, 4 and 5: all three packages are on npm, and the template installs
-them from there. Stage 3 is done except for the screenshots. In stage 6 only the
+**Done:** `electron-shell` and stages 0, 1, 2, 4 and 5. The
+[Agent Teams Frontend study](https://github.com/agent-teams-ai/agent-teams-frontend/blob/main/docs/research/cross-platform-headless-architecture.md)
+follows the decisions, and the
+[organization Renovate preset](https://github.com/agent-teams-ai/.github/blob/main/renovate-config.json)
+updates the UI packages together and Expo, React, React Native and Tamagui together.
+All three packages are on npm, and the template installs them from there. Stage 3 is done except for the screenshots. In stage 6 only the
 dense screen stand is left. The
 [adoption record](../../packages/ui-tamagui/README.md#adoption-record) says what was
 checked.
-
-**Left of stage 0, in other repositories:**
-
-- Agent Teams Frontend: `docs/research/cross-platform-headless-architecture.md`
-  still prefers React DOM with Zag or Ark for web and desktop.
-- Organization Renovate preset: two groups, `ui-theme` with `ui-tamagui`, and Expo,
-  React, React Native and Tamagui. Otherwise React Native 0.89 arrives as a separate
-  update and breaks the installation.
 
 ## API of `ui-theme`
 
