@@ -13,10 +13,10 @@
     "paths": ["packages/theme", "packages/electron-shell", "packages/ui-tamagui"],
     "syntax": {
       "config": ".oxlintrc.json",
-      "paths": ["packages", "fixtures", ".github/scripts"]
+      "paths": ["packages", "fixtures"]
     }
   },
   "format": {
-    "paths": ["packages", "fixtures", ".github/scripts", "toolchain.config.json"]
+    "paths": ["packages", "fixtures", "toolchain.config.json"]
   }
 }
