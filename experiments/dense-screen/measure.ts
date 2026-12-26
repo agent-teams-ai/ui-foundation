@@ -252,34 +252,40 @@ async function measure(page: Page, cdp: CDPSession, url: string, host: string, k
   };
 }
 
-async function open(host: string) {
+async function withHost(host: string, use: (page: Page, url: string, version: string) => Promise<void>) {
   // Another window in front of the measured one must not slow it down.
   const args = ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
   if (process.platform === "linux") args.push("--no-sandbox"); // servers often restrict the namespaces it needs
   if (host === "electron") {
     const executablePath = createRequire(import.meta.url)("electron") as string;
     const profile = mkdtempSync(path.join(tmpdir(), "dense-screen-electron-"));
-    const app = await _electron.launch({ executablePath, args: [...args, path.join(import.meta.dirname, "electron-main.mjs")],
-      env: { ...process.env, DENSE_SCREEN_PROFILE: profile } });
-    const version = `Electron ${await app.evaluate(() => process.versions.electron)}`;
-    return { page: await app.firstWindow(), url: "app://local/", version, close: async () => {
-      await app.close();
+    try {
+      const app = await _electron.launch({ executablePath, args: [...args, path.join(import.meta.dirname, "electron-main.mjs")],
+        env: { ...process.env, DENSE_SCREEN_PROFILE: profile } });
+      try {
+        const version = `Electron ${await app.evaluate(() => process.versions.electron)}`;
+        await use(await app.firstWindow(), "app://local/", version);
+      } finally {
+        await app.close();
+      }
+    } finally {
       rmSync(profile, { recursive: true, force: true });
-    } };
+    }
+    return;
   }
   const server = await preview({ root: import.meta.dirname, preview: { port: 0 }, logLevel: "warn" });
-  // The full browser in its headless mode, not the reduced headless shell.
-  const browser = await chromium.launch({ channel: "chromium", args });
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
-  return {
-    page,
-    url: server.resolvedUrls!.local[0]!,
-    version: `Chromium ${browser.version()}`,
-    close: async () => {
+  try {
+    // The full browser in its headless mode, not the reduced headless shell.
+    const browser = await chromium.launch({ channel: "chromium", args });
+    try {
+      const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+      await use(page, server.resolvedUrls!.local[0]!, `Chromium ${browser.version()}`);
+    } finally {
       await browser.close();
-      await server.close();
-    },
-  };
+    }
+  } finally {
+    await server.close();
+  }
 }
 
 const [runCount = "5", ...chosen] = process.argv.slice(2);
@@ -292,20 +298,22 @@ const runs: Run[] = [];
 const results = path.join(import.meta.dirname, "results");
 mkdirSync(results, { recursive: true });
 for (const host of hosts) {
-  const { page, url, version, close } = await open(host);
-  const graphics = await page.evaluate(() => {
-    const gl = document.createElement("canvas").getContext("webgl");
-    const extension = gl?.getExtension("WEBGL_debug_renderer_info");
-    return { renderer: extension && gl!.getParameter(extension.UNMASKED_RENDERER_WEBGL), devicePixelRatio, width: innerWidth, height: innerHeight };
-  });
-  const about = { date: new Date().toISOString(), cpu: cpus()[0]!.model, cores: cpus().length,
-    architecture: arch(), osRelease: release(), memoryGiB: totalmem() / 2 ** 30, node: process.version, version, graphics };
-  const checkpoint = (complete: boolean) => writeFileSync(path.join(results, `${process.platform}-${host}.json`),
-    `${JSON.stringify({ about, complete, expectedRuns: count * 6, runs: runs.filter((run) => run.host === host) }, null, 2)}\n`);
-  checkpoint(false);
-  try {
-    page.on("pageerror", (error) => assert.fail(error));
-    page.on("console", (message) => message.type() === "error" && assert.fail(message.text()));
+  await withHost(host, async (page, url, version) => {
+    const graphics = await page.evaluate(() => {
+      const gl = document.createElement("canvas").getContext("webgl");
+      const extension = gl?.getExtension("WEBGL_debug_renderer_info");
+      return { renderer: extension && gl!.getParameter(extension.UNMASKED_RENDERER_WEBGL), devicePixelRatio, width: innerWidth, height: innerHeight };
+    });
+    const about = { date: new Date().toISOString(), cpu: cpus()[0]!.model, cores: cpus().length,
+      architecture: arch(), osRelease: release(), memoryGiB: totalmem() / 2 ** 30, node: process.version, version, graphics };
+    const checkpoint = (complete: boolean) => writeFileSync(path.join(results, `${process.platform}-${host}.json`),
+      `${JSON.stringify({ about, complete, expectedRuns: count * 6, runs: runs.filter((run) => run.host === host) }, null, 2)}\n`);
+    checkpoint(false);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => { errors.push(error.message); });
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
     await page.addInitScript(installProbe);
     const cdp = await page.context().newCDPSession(page);
     // The variants alternate, so a change of the load of the machine reaches both.
@@ -313,15 +321,15 @@ for (const host of hosts) {
       for (const slowdown of [SLOWDOWN, 1]) {
         for (const kit of [...kits.slice(index % 3), ...kits.slice(0, index % 3)]) {
           console.log(`${host} run ${index + 1}/${count}, ${kit}, ${slowdown}x`);
-          runs.push(await measure(page, cdp, url, host, kit, slowdown));
+          const sample = await measure(page, cdp, url, host, kit, slowdown);
+          assert.deepEqual(errors, [], "the renderer failed during measurement");
+          runs.push(sample);
           checkpoint(false);
         }
       }
     }
     checkpoint(true);
-  } finally {
-    await close();
-  }
+  });
 }
 
 for (const host of hosts) {

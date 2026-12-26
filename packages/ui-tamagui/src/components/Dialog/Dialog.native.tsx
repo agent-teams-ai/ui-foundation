@@ -36,6 +36,8 @@ export function Dialog(props: DialogProps): ReactElement {
         transparent
         animationType="none"
         presentationStyle="overFullScreen"
+        // iOS intersects these with the app mask. Portrait alone excludes landscape-only hosts.
+        supportedOrientations={["portrait", "portrait-upside-down", "landscape"]}
         onRequestClose={requestClose}
         onShow={entry.onShow}
         onDismiss={restoreFocus}
