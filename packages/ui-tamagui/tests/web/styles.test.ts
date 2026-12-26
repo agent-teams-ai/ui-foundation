@@ -22,11 +22,13 @@ scenario(
   async ({ open }) => {
     const changed: ChangedPage = {
       errors: [],
-      html: (html) => html.replace("<head>", '<head><style data-href="tamagui-css">:root{--refused:1}</style>'),
+      html: (html) =>
+        html.replace("<head>", '<head><style data-href="tamagui-css">:root{--refused:1}</style>'),
     };
     const page = await open("/", {}, changed);
     const refused = await page.evaluate(
-      () => document.querySelector<HTMLStyleElement>("style[data-href]")!.sheet?.cssRules.length ?? 0,
+      () =>
+        document.querySelector<HTMLStyleElement>("style[data-href]")!.sheet?.cssRules.length ?? 0,
     );
     assert.equal(refused, 0, "the policy refused the server style");
     assert.deepEqual(await ownSheets(page), installed);

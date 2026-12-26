@@ -8,11 +8,15 @@ import { BackHandler } from "react-native";
 export function useHardwareBack(open: boolean, onRequestClose: () => void): void {
   const request = useEffectEvent(onRequestClose);
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       request();
       return true;
     });
-    return () => subscription.remove();
+    return () => {
+      subscription.remove();
+    };
   }, [open]);
 }

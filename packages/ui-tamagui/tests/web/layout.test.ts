@@ -22,13 +22,21 @@ const fits = (locator: Locator) =>
           words++;
           range.setStart(texts.currentNode, index);
           range.setEnd(texts.currentNode, index + word.length);
-          if ([...range.getClientRects()].some((rect) => rect.left < box.left - 0.5 || rect.right > box.right + 0.5)) return false;
+          if (
+            [...range.getClientRects()].some(
+              (rect) => rect.left < box.left - 0.5 || rect.right > box.right + 0.5,
+            )
+          ) {
+            return false;
+          }
         }
       }
       return words > 0;
     })();
     const cut = [element, ...element.querySelectorAll("*")].some(
-      (part) => getComputedStyle(part).textOverflow === "ellipsis" || (part.clientWidth > 0 && part.scrollWidth > part.clientWidth + 1),
+      (part) =>
+        getComputedStyle(part).textOverflow === "ellipsis" ||
+        (part.clientWidth > 0 && part.scrollWidth > part.clientWidth + 1),
     );
     return inBox && !cut;
   });
@@ -47,7 +55,7 @@ for (const { name, width, height, direction } of [
     await field.fill(value);
     assert.equal(await field.inputValue(), value);
     for (const control of [cancel, save, field]) {
-      assert.equal(await inWindow(control), true, `${control}`);
+      assert.equal(await inWindow(control), true, String(control));
       await control.click({ trial: true }); // enabled and not covered
     }
     if (direction === "rtl") {
@@ -69,9 +77,13 @@ for (const width of [1280, 320]) {
     const error = dialog.getByText(labels.required, { exact: true });
     await error.waitFor();
     for (const part of [dialog.getByText(labels.field, { exact: true }), error, cancel, save]) {
-      assert.equal(await inWindow(part), true, `${part} is outside the window`);
-      assert.equal(await fits(part), true, `${part} is cut off`);
+      assert.equal(await inWindow(part), true, `${String(part)} is outside the window`);
+      assert.equal(await fits(part), true, `${String(part)} is cut off`);
     }
-    assert.equal(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth), true, "no sideways scroll");
+    assert.equal(
+      await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth),
+      true,
+      "no sideways scroll",
+    );
   });
 }

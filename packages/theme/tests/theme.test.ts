@@ -31,14 +31,28 @@ void test("malformed themes are rejected", () => {
     ["array", [], {}, /Invalid base/u],
     ["incomplete", withoutText, {}, /Missing base role: text/u],
     ["override hides a missing role", withoutText, { text: mid }, /Missing base role: text/u],
-    ["inherited role", Object.assign(Object.create({ text: mid }), withoutText), {}, /Missing base role: text/u],
+    [
+      "inherited role",
+      Object.assign(Object.create({ text: mid }), withoutText),
+      {},
+      /Missing base role: text/u,
+    ],
     ["undefined role", { ...base, text: undefined }, { text: mid }, /Invalid base role: text/u],
     ["unknown role", { ...base, success: mid }, {}, /Unknown base role: success/u],
     ["unknown override", base, { success: mid }, /Unknown overrides role: success/u],
     ["symbol override", base, { [Symbol("x")]: mid }, /Unknown overrides role/u],
     ["null overrides", base, null, /Invalid overrides/u],
   ];
-  for (const color of ["#fff", "#12345g", "#12345678", "#123456\n", "black", "rgb(0, 0, 0)", "", 42]) {
+  for (const color of [
+    "#fff",
+    "#12345g",
+    "#12345678",
+    "#123456\n",
+    "black",
+    "rgb(0, 0, 0)",
+    "",
+    42,
+  ]) {
     cases.push([`base ${color}`, { ...base, text: color }, {}, /Invalid base role: text/u]);
     cases.push([`override ${color}`, base, { text: color }, /Invalid overrides role: text/u]);
   }
@@ -73,9 +87,16 @@ void test("each unreadable pair is reported on its own", () => {
   ];
   for (const [pair, minimum, overrides] of cases) {
     const failures = checkContrast(createTheme(base, overrides));
-    assert.deepEqual(failures.map((f) => [`${f.foreground}/${f.background}`, f.minimum]), [[pair, minimum]]);
+    assert.deepEqual(
+      failures.map((f) => [`${f.foreground}/${f.background}`, f.minimum]),
+      [[pair, minimum]],
+    );
   }
 });
+
+const close = (actual: number, expected: number) => {
+  assert.ok(Math.abs(actual - expected) < 1e-9, `${actual}`);
+};
 
 void test("a failure reports the exact WCAG ratio", () => {
   const ratio = (overrides: ThemeOverrides) => {
@@ -84,7 +105,6 @@ void test("a failure reports the exact WCAG ratio", () => {
     return failure.ratio;
   };
   // Relative luminance of pure red, green and blue is 0.2126, 0.7152 and 0.0722.
-  const close = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual}`);
   close(ratio({ danger: "#ff0000" }), 1.05 / 0.2626);
   close(ratio({ danger: "#00ff00" }), 1.05 / 0.7652);
   close(ratio({ danger: "#0000ff" }), 0.1222 / 0.05);

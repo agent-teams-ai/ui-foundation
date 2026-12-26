@@ -5,7 +5,6 @@
   "description": "Touch product on Expo for iOS, Android and web. `vendor` holds the unpacked archives of the two UI packages.",
   "type": "module",
   "main": "index.ts",
-  "packageManager": "pnpm@11.28.10",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "build": "expo export --platform web --output-dir dist"
@@ -27,5 +26,6 @@
     "@react-native/metro-config": "0.88.2",
     "@types/react": "19.3.4",
     "typescript": "7.1.2"
-  }
+  },
+  "packageManager": "pnpm@11.28.10"
 }

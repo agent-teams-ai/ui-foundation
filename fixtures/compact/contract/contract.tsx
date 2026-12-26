@@ -1,6 +1,13 @@
 // Compiled, never run. Checks every public type except `/config` without `skipLibCheck`:
 // a Tamagui or React Native type in the public API would fail here.
-import { Button, Dialog, TextField, type ButtonHandle, type ControlSize, type TextFieldHandle } from "@agent-teams/ui-tamagui";
+import {
+  Button,
+  Dialog,
+  TextField,
+  type ButtonHandle,
+  type ControlSize,
+  type TextFieldHandle,
+} from "@agent-teams/ui-tamagui";
 import { installThemeStyles } from "@agent-teams/ui-tamagui/styles";
 import { toTamaguiTheme } from "@agent-teams/ui-tamagui/theme";
 import type { Theme } from "@agent-teams/ui-theme";
@@ -17,15 +24,90 @@ export const converted: string = toTamaguiTheme({ ...theme, success: "#17663a" }
 
 export const accepted = [
   <Button label="Save" />,
-  <Button ref={button} label="Save" onPress={() => {}} icon={<b />} iconOnly tone="danger" size={size} pending disabled testID="save" />,
-  <Button label="Save" onPress={undefined} icon={undefined} iconOnly={undefined} tone={undefined} size={undefined} pending={undefined} disabled={undefined} testID={undefined} ref={undefined} />,
+  <Button
+    ref={button}
+    label="Save"
+    onPress={() => {}}
+    icon={<b />}
+    iconOnly
+    tone="danger"
+    size={size}
+    pending
+    disabled
+    testID="save"
+  />,
+  <Button
+    label="Save"
+    onPress={undefined}
+    icon={undefined}
+    iconOnly={undefined}
+    tone={undefined}
+    size={undefined}
+    pending={undefined}
+    disabled={undefined}
+    testID={undefined}
+    ref={undefined}
+  />,
   <TextField label="Name" value="" onChange={change} />,
-  <TextField ref={field} label="Name" value="" onChange={change} hint="" error="" placeholder="" disabled readOnly onSubmit={() => {}} size="sm" testID="name" />,
-  <TextField label="Name" value="" onChange={change} hint={undefined} error={undefined} placeholder={undefined} disabled={undefined} readOnly={undefined} onSubmit={undefined} size={undefined} testID={undefined} ref={undefined} />,
-  <TextField label="Password" value="" onChange={change} type="password" autoComplete="current-password" maxLength={64} onBlur={() => {}} />,
-  <TextField label="Name" value="" onChange={change} type={undefined} autoComplete={undefined} maxLength={undefined} onBlur={undefined} />,
-  <Dialog open onOpenChange={(open: boolean) => void open} title="" description="" actions={null}>{null}</Dialog>,
-  <Dialog open onOpenChange={() => {}} trigger={<Button label="Open" />} title="" description="" actions={null}>{null}</Dialog>,
+  <TextField
+    ref={field}
+    label="Name"
+    value=""
+    onChange={change}
+    hint=""
+    error=""
+    placeholder=""
+    disabled
+    readOnly
+    onSubmit={() => {}}
+    size="sm"
+    testID="name"
+  />,
+  <TextField
+    label="Name"
+    value=""
+    onChange={change}
+    hint={undefined}
+    error={undefined}
+    placeholder={undefined}
+    disabled={undefined}
+    readOnly={undefined}
+    onSubmit={undefined}
+    size={undefined}
+    testID={undefined}
+    ref={undefined}
+  />,
+  <TextField
+    label="Password"
+    value=""
+    onChange={change}
+    type="password"
+    autoComplete="current-password"
+    maxLength={64}
+    onBlur={() => {}}
+  />,
+  <TextField
+    label="Name"
+    value=""
+    onChange={change}
+    type={undefined}
+    autoComplete={undefined}
+    maxLength={undefined}
+    onBlur={undefined}
+  />,
+  <Dialog open onOpenChange={(open: boolean) => void open} title="" description="" actions={null}>
+    {null}
+  </Dialog>,
+  <Dialog
+    open
+    onOpenChange={() => {}}
+    trigger={<Button label="Open" />}
+    title=""
+    description=""
+    actions={null}
+  >
+    {null}
+  </Dialog>,
 ];
 
 export const rejected = [
@@ -60,13 +142,21 @@ export const rejected = [
   // @ts-expect-error No event is passed on.
   <TextField label="Name" value="" onChange={change} onBlur={(event: string) => event} />,
   // @ts-expect-error The open state is required.
-  <Dialog onOpenChange={() => {}} title="" description="" actions={null}>{null}</Dialog>,
+  <Dialog onOpenChange={() => {}} title="" description="" actions={null}>
+    {null}
+  </Dialog>,
   // @ts-expect-error The trigger is an element.
-  <Dialog open onOpenChange={() => {}} trigger="Open" title="" description="" actions={null}>{null}</Dialog>,
+  <Dialog open onOpenChange={() => {}} trigger="Open" title="" description="" actions={null}>
+    {null}
+  </Dialog>,
   // @ts-expect-error The title is text.
-  <Dialog open onOpenChange={() => {}} title={<b />} description="" actions={null}>{null}</Dialog>,
+  <Dialog open onOpenChange={() => {}} title={<b />} description="" actions={null}>
+    {null}
+  </Dialog>,
   // @ts-expect-error The handler gets the requested state.
-  <Dialog open onOpenChange={(next: string) => next} title="" description="" actions={null}>{null}</Dialog>,
+  <Dialog open onOpenChange={(next: string) => next} title="" description="" actions={null}>
+    {null}
+  </Dialog>,
 ];
 // @ts-expect-error The handle only moves focus.
 field.current?.blur();

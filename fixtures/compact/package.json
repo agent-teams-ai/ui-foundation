@@ -4,7 +4,6 @@
   "private": true,
   "description": "Dense product on Vite and Electron. `vendor` holds the unpacked archives of the two UI packages.",
   "type": "module",
-  "packageManager": "pnpm@11.28.10",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && tsc -p contract/tsconfig.json",
     "build": "vite build"
@@ -23,5 +22,6 @@
     "@types/react-dom": "19.3.0",
     "typescript": "7.1.2",
     "vite": "8.4.6"
-  }
+  },
+  "packageManager": "pnpm@11.28.10"
 }

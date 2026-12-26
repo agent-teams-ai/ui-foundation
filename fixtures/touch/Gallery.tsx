@@ -1,4 +1,10 @@
-import { Button, Dialog, TextField, type ControlSize, type TextFieldHandle } from "@agent-teams/ui-tamagui";
+import {
+  Button,
+  Dialog,
+  TextField,
+  type ControlSize,
+  type TextFieldHandle,
+} from "@agent-teams/ui-tamagui";
 import { useEffect, useRef, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button as PlainButton, ScrollView, Text, YStack } from "tamagui";
@@ -21,29 +27,62 @@ export default function Gallery() {
   const unlocked = useRef<TextFieldHandle>(null);
   // Focus in the same update that makes the field editable, as after a rejected save.
   useEffect(() => {
-    if (!locked) unlocked.current?.focus();
+    if (!locked) {
+      unlocked.current?.focus();
+    }
   }, [locked]);
   // An argument, such as an event, would show up in the count.
-  const press = (...unexpected: unknown[]) => setPresses((count) => count + 1 + 100 * unexpected.length);
+  const press = (...unexpected: unknown[]) =>
+    setPresses((count) => count + 1 + 100 * unexpected.length);
   const { bottom } = useSafeAreaInsets();
   const icon = <Text color="text">+</Text>;
   return (
-    <ScrollView flex={1} backgroundColor="surface" keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <ScrollView
+      flex={1}
+      backgroundColor="surface"
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
+    >
       <YStack role="main" p={16} pb={16 + bottom} gap={12}>
-        <Text render="h1" color="text">Controls</Text>
+        <Text render="h1" color="text">
+          Controls
+        </Text>
         <Button size="lg" label="Delete" tone="danger" onPress={() => setOpen(true)} />
         <Button size="lg" label="Add note" onPress={() => setNoting(true)} />
         <Button size="lg" label="Bold" aria-pressed={bold} onPress={() => setBold(!bold)} />
         <Button size="lg" label="Unlock" onPress={() => setLocked(false)} />
         <TextField ref={unlocked} label="Draft" value="" onChange={press} readOnly={locked} />
-        <Text testID="presses" color="text">{presses}</Text>
+        <Text testID="presses" color="text">
+          {presses}
+        </Text>
         {sizes.map((size) => (
           <YStack key={size} gap={12}>
             {tones.map((tone) => (
-              <Button key={tone} testID={`${size}-${tone}`} size={size} tone={tone} label={`${tone} ${size}`} onPress={press} />
+              <Button
+                key={tone}
+                testID={`${size}-${tone}`}
+                size={size}
+                tone={tone}
+                label={`${tone} ${size}`}
+                onPress={press}
+              />
             ))}
-            <Button testID={`${size}-icon`} size={size} iconOnly icon={icon} label={`Add ${size}`} onPress={press} />
-            <TextField testID={`${size}-field`} size={size} label={`Field ${size}`} placeholder="Placeholder" value={value} onChange={setValue} />
+            <Button
+              testID={`${size}-icon`}
+              size={size}
+              iconOnly
+              icon={icon}
+              label={`Add ${size}`}
+              onPress={press}
+            />
+            <TextField
+              testID={`${size}-field`}
+              size={size}
+              label={`Field ${size}`}
+              placeholder="Placeholder"
+              value={value}
+              onChange={setValue}
+            />
           </YStack>
         ))}
         <Button pending label="Working" onPress={press} />
@@ -51,7 +90,13 @@ export default function Gallery() {
         <Button disabled label="Unavailable" onPress={press} />
         {/* Shows that the host config does change plain Tamagui controls. */}
         <PlainButton testID="plain">Plain</PlainButton>
-        <TextField label="Email" type="email" autoComplete="username" value={email} onChange={setEmail} />
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={setEmail}
+        />
         <TextField
           label="Password"
           type="password"
@@ -61,7 +106,9 @@ export default function Gallery() {
           onChange={setPassword}
           onBlur={() => setLeft((count) => count + 1)}
         />
-        <Text testID="left" color="text">{left}</Text>
+        <Text testID="left" color="text">
+          {left}
+        </Text>
         {/* As the README asks: the error first, then focus. The keyboard must not cover the error. */}
         <Button
           size="lg"
@@ -71,7 +118,13 @@ export default function Gallery() {
             code.current?.focus();
           }}
         />
-        <TextField ref={code} label="Code" value="" onChange={() => setCodeError("")} error={codeError} />
+        <TextField
+          ref={code}
+          label="Code"
+          value=""
+          onChange={() => setCodeError("")}
+          error={codeError}
+        />
         <TextField label="Locked" value="Read only" readOnly onChange={press} />
         <TextField label="Off" value="Disabled" disabled onChange={press} />
         {/* No trigger: the first button only sets the state. */}

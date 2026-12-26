@@ -32,7 +32,8 @@ export interface UiConfig<ProductThemes extends Themes, ProductFonts extends Fon
   tokens: typeof tokens;
   themes: { [Name in keyof ProductThemes]: TamaguiTheme<ProductThemes[Name]> };
   fonts: Omit<SystemFonts, keyof ProductFonts> & {
-    [Name in keyof ProductFonts]: ProductFonts[Name] & Pick<SystemFonts["body"], "size" | "lineHeight">;
+    [Name in keyof ProductFonts]: ProductFonts[Name] &
+      Pick<SystemFonts["body"], "size" | "lineHeight">;
   };
 }
 
@@ -44,13 +45,22 @@ export function createUiConfig<ProductThemes extends Themes, ProductFonts extend
   themes,
   fonts,
 }: UiConfigOptions<ProductThemes, ProductFonts>): UiConfig<ProductThemes, ProductFonts> {
-  const converted = Object.fromEntries(Object.entries(themes).map(([name, theme]) => [name, toTamaguiTheme(theme)]));
+  const converted = Object.fromEntries(
+    Object.entries(themes).map(([name, theme]) => [name, toTamaguiTheme(theme)]),
+  );
   // The type scale keeps plain Tamagui text of the product working with a product font.
   const productFonts = Object.fromEntries(
     Object.entries<Fonts[string]>(fonts ?? {}).map(([name, font]) => {
       const scaled = withTailwindTypeScale({ ...font, lineHeight: font.lineHeight ?? {} });
       // The scale replaces entries of the same name, and those of the product must win.
-      return [name, { ...scaled, size: { ...scaled.size, ...font.size }, lineHeight: { ...scaled.lineHeight, ...font.lineHeight } }];
+      return [
+        name,
+        {
+          ...scaled,
+          size: { ...scaled.size, ...font.size },
+          lineHeight: { ...scaled.lineHeight, ...font.lineHeight },
+        },
+      ];
     }),
   );
   const base = createV6Config({ themes: converted });

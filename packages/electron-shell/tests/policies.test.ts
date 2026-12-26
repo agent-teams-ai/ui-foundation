@@ -25,13 +25,23 @@ void test("only the exact local origin is local", () => {
 });
 
 void test("rejects encoded traversal, separators and malformed paths", () => {
-  for (const pathname of ["%2e%2e%2fsecret", "a%2f..%2fb", "%5csecret", "a%00b", "%zz", "C:/secret", "c%3a%2fsecret", "/C:secret"]) {
+  for (const pathname of [
+    "%2e%2e%2fsecret",
+    "a%2f..%2fb",
+    "%5csecret",
+    "a%00b",
+    "%zz",
+    "C:/secret",
+    "c%3a%2fsecret",
+    "/C:secret",
+  ]) {
     assert.deepEqual(resolveRoute(`app://local/${pathname}`, true), { kind: "reject" }, pathname);
   }
 });
 
+const hash = (text: string) => `'sha256-${createHash("sha256").update(text).digest("base64")}'`;
+
 void test("the content policy is exactly the expected one", () => {
-  const hash = (text: string) => `'sha256-${createHash("sha256").update(text).digest("base64")}'`;
   const expected = (style = "", connect = "") =>
     `default-src 'self'; script-src 'self'; style-src 'self' ${hash("")}${style}; ` +
     `img-src 'self' data:; font-src 'self'; connect-src 'self'${connect}; object-src 'none'; ` +
@@ -43,7 +53,9 @@ void test("the content policy is exactly the expected one", () => {
   // Browsers hash the parsed text, where every line break is a single LF.
   assert.equal(policy("<style>a{}\r\nb{}\rc{}</style>"), expected(` ${hash("a{}\nb{}\nc{}")}`));
   assert.equal(
-    createContentPolicy({ connectSrc: ["https://api.example.com", "wss://live.example.com:8443"] })(),
+    createContentPolicy({
+      connectSrc: ["https://api.example.com", "wss://live.example.com:8443"],
+    })(),
     expected("", " https://api.example.com wss://live.example.com:8443"),
   );
   assert.equal(
@@ -51,12 +63,18 @@ void test("the content policy is exactly the expected one", () => {
     expected("", " ws://127.0.0.1:4100 http://127.0.0.1:4100"),
   );
   // Each option opens one thing and nothing else.
-  assert.equal(createContentPolicy({ blobImages: true })(), expected().replace("img-src 'self' data:", "img-src 'self' data: blob:"));
+  assert.equal(
+    createContentPolicy({ blobImages: true })(),
+    expected().replace("img-src 'self' data:", "img-src 'self' data: blob:"),
+  );
   assert.equal(
     createContentPolicy({ webAssembly: true })(),
     expected().replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"),
   );
-  assert.equal(createContentPolicy({ blobImages: false, webAssembly: "no" as never })(), expected());
+  assert.equal(
+    createContentPolicy({ blobImages: false, webAssembly: "no" as never })(),
+    expected(),
+  );
 });
 
 void test("only https links without credentials go to the system browser", () => {
@@ -124,8 +142,14 @@ void test("connectSrc accepts exact secure origins only", () => {
     assert.throws(() => createContentPolicy({ connectSrc: [value] }), TypeError, value);
   }
   // Callers without type checking must not smuggle in objects that change after validation.
-  assert.throws(() => createContentPolicy({ connectSrc: [["https://a.example.com"]] as never }), TypeError);
-  assert.throws(() => createContentPolicy({ connectSrc: "https://a.example.com" as never }), TypeError);
+  assert.throws(
+    () => createContentPolicy({ connectSrc: [["https://a.example.com"]] as never }),
+    TypeError,
+  );
+  assert.throws(
+    () => createContentPolicy({ connectSrc: "https://a.example.com" as never }),
+    TypeError,
+  );
 });
 
 void test("later changes to the caller's origin list do not reach the policy", () => {

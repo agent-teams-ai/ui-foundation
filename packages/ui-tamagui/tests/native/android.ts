@@ -5,7 +5,11 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 
 const adb = (...args: string[]) =>
-  execFileSync(process.env["ADB"] ?? "adb", ["-s", process.env["SERIAL"] ?? "emulator-5554", ...args], { encoding: "utf8" });
+  execFileSync(
+    process.env["ADB"] ?? "adb",
+    ["-s", process.env["SERIAL"] ?? "emulator-5554", ...args],
+    { encoding: "utf8" },
+  );
 // Red, green and blue of one screen pixel; the raw capture is a short header followed by RGBA rows.
 function pixel(x: number, y: number): number[] {
   const raw = execFileSync(
@@ -19,7 +23,10 @@ function pixel(x: number, y: number): number[] {
 }
 const dialogTitle = "Edit record label";
 const density = Number(/(\d+)\s*$/.exec(adb("shell", "wm", "density").trim())![1]) / 160;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const sleep = (ms: number) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 interface Node {
   readonly type: string;
   readonly text: string;
@@ -46,7 +53,9 @@ function tree(): Node[] {
 async function waitFor(what: string, match: (nodes: Node[]) => boolean): Promise<Node[]> {
   for (let attempt = 0; attempt < 30; attempt++) {
     const nodes = tree();
-    if (match(nodes)) return nodes;
+    if (match(nodes)) {
+      return nodes;
+    }
     await sleep(1000);
   }
   throw new Error(
@@ -60,7 +69,9 @@ async function waitFor(what: string, match: (nodes: Node[]) => boolean): Promise
 const has = (text: string) => (nodes: Node[]) => nodes.some((node) => node.text === text);
 /** Any part of the dialog, because its title can be scrolled out of view. */
 const shown = (nodes: Node[]) =>
-  nodes.some((node) => node.type === "EditText" || node.text === dialogTitle || node.label === "Cancel");
+  nodes.some(
+    (node) => node.type === "EditText" || node.text === dialogTitle || node.label === "Cancel",
+  );
 const closed = (nodes: Node[]) => has("Open editor")(nodes) && !shown(nodes);
 function tap(node: Node, twice = false) {
   const [x1, y1, x2, y2] = node.box as [number, number, number, number];
@@ -68,7 +79,9 @@ function tap(node: Node, twice = false) {
   adb("shell", twice ? `${command} & ${command}; wait` : command);
 }
 const button = (nodes: Node[], text: string) => {
-  const node = nodes.find((item) => item.type === "Button" && item.label === text) ?? nodes.find((item) => item.text === text);
+  const node =
+    nodes.find((item) => item.type === "Button" && item.label === text) ??
+    nodes.find((item) => item.text === text);
   assert.ok(node, `missing ${text}`);
   return node;
 };
@@ -83,13 +96,18 @@ async function replace(value: string) {
     tap(input(tree()));
     await sleep(1500);
     adb("shell", "input", "keyevent", "KEYCODE_MOVE_END");
-    adb("shell", "input", "keyevent", ...Array<string>(input(tree()).text.length + 2).fill("KEYCODE_DEL"));
+    adb(
+      "shell",
+      "input",
+      "keyevent",
+      ...Array<string>(input(tree()).text.length + 2).fill("KEYCODE_DEL"),
+    );
     // The emulator may drop or capitalize the first keystrokes; throwaway characters absorb that.
     if (value) {
       adb("shell", "input", "text", `zz${value}`);
       await sleep(500);
       const extra = /^[zZ]*/.exec(input(tree()).text)![0].length;
-      if (extra)
+      if (extra) {
         adb(
           "shell",
           "input",
@@ -98,9 +116,12 @@ async function replace(value: string) {
           ...Array<string>(extra).fill("KEYCODE_FORWARD_DEL"),
           "KEYCODE_MOVE_END",
         );
+      }
     }
     await sleep(500);
-    if (input(tree()).text === value) return;
+    if (input(tree()).text === value) {
+      return;
+    }
   }
   throw new Error(`could not type ${JSON.stringify(value)}: ${input(tree()).text}`);
 }
@@ -109,7 +130,9 @@ async function replace(value: string) {
 async function reach(text: string): Promise<Node> {
   for (let attempt = 0; attempt < 5; attempt++) {
     const node = tree().find((item) => item.type === "Button" && item.label === text);
-    if (node && (node.box[3]! - node.box[1]!) / density >= 47.5) return node;
+    if (node && (node.box[3]! - node.box[1]!) / density >= 47.5) {
+      return node;
+    }
     const [x1, y1, x2] = button(tree(), "Switch theme").box as [number, number, number];
     const x = `${(x1 + x2) >> 1}`;
     adb("shell", "input", "swipe", x, `${y1 + 20}`, x, `${y1 - 230}`, "400");
@@ -118,11 +141,17 @@ async function reach(text: string): Promise<Node> {
   throw new Error(`cannot reach ${text}`);
 }
 function keyboardTop(): number {
-  const frame = /type=ime[^\n]*?frame=\[\d+,(\d+)\]\[\d+,\d+\][^\n]*?visible=true/.exec(adb("shell", "dumpsys", "window"));
+  const frame = /type=ime[^\n]*?frame=\[\d+,(\d+)\]\[\d+,\d+\][^\n]*?visible=true/.exec(
+    adb("shell", "dumpsys", "window"),
+  );
   assert.ok(frame, "the software keyboard is shown");
   return Number(frame[1]);
 }
-const result = (step: string) => console.log(JSON.stringify({ step, result: "PASS" }));
+const pageField = (items: Node[]) =>
+  items.find((node) => node.type === "EditText" && node.label === "Field sm");
+const result = (step: string) => {
+  console.log(JSON.stringify({ step, result: "PASS" }));
+};
 
 let nodes = await waitFor("home", (items) => has("Open editor")(items) || has("Controls")(items));
 if (has("Controls")(nodes)) {
@@ -134,7 +163,9 @@ if (has("Controls")(nodes)) {
 
   // Without real focus there is no keyboard, even when React Native believes that the field has focus.
   tap(button(tree(), "Unlock"));
-  await waitFor("focus of the unlocked field", (items) => items.some((node) => node.label === "Draft" && node.focused));
+  await waitFor("focus of the unlocked field", (items) =>
+    items.some((node) => node.label === "Draft" && node.focused),
+  );
   await sleep(1500);
   keyboardTop();
   adb("shell", "input", "keyevent", "KEYCODE_BACK"); // hides the keyboard
@@ -142,27 +173,37 @@ if (has("Controls")(nodes)) {
   result("a field gets focus in the update that ends readOnly");
 
   nodes = tree();
-  const pageField = (items: Node[]) => items.find((node) => node.type === "EditText" && node.label === "Field sm");
   tap(pageField(nodes)!);
   await waitFor("page field focus", (items) => pageField(items)?.focused === true);
   tap(button(tree(), "Add note"));
   nodes = await waitFor("note dialog", has("Note"));
   tap(nodes.find((node) => node.type === "EditText" && node.label === "Text")!);
-  await waitFor("dialog field focus", (items) => items.some((node) => node.label === "Text" && node.focused));
+  await waitFor("dialog field focus", (items) =>
+    items.some((node) => node.label === "Text" && node.focused),
+  );
   tap(await reach("Done"));
   nodes = await waitFor("closed", (items) => !has("Note")(items));
-  assert.ok(pageField(nodes)?.focused, "focus is back in the field of the page");
+  assert.equal(pageField(nodes)?.focused, true, "focus is back in the field of the page");
   result("without a trigger focus returns to the field that had it");
 
   adb("shell", "input", "keyevent", "KEYCODE_BACK"); // hides the keyboard
-  const field = (label: string) => (items: Node[]) => items.find((node) => node.type === "EditText" && node.label === label);
-  for (let attempt = 0; attempt < 6; attempt++) adb("shell", "input", "swipe", "500", "1500", "500", "500", "300");
+  const field = (label: string) => (items: Node[]) =>
+    items.find((node) => node.type === "EditText" && node.label === label);
+  for (let attempt = 0; attempt < 6; attempt++) {
+    adb("shell", "input", "swipe", "500", "1500", "500", "500", "300");
+  }
   await sleep(1000);
   tap(button(tree(), "Check code"));
-  nodes = await waitFor("error of the code", (items) => has("Enter the code")(items) && field("Code")(items)?.focused === true);
+  nodes = await waitFor(
+    "error of the code",
+    (items) => has("Enter the code")(items) && field("Code")(items)?.focused === true,
+  );
   await sleep(1500);
   const error = tree().find((node) => node.text === "Enter the code")!;
-  assert.ok(error.box[3]! <= keyboardTop() && error.box[3]! - error.box[1]! > 15 * density, "the keyboard covers the error");
+  assert.ok(
+    error.box[3]! <= keyboardTop() && error.box[3]! - error.box[1]! > 15 * density,
+    "the keyboard covers the error",
+  );
   result("the error of a focused field is above the keyboard");
 
   tap(field("Password")(tree())!);
@@ -175,12 +216,21 @@ if (has("Controls")(nodes)) {
   process.exit();
 }
 const opener = button(nodes, "Open editor");
-const statusBar = Number(/statusBars.*?frame=\[\d+,\d+\]\[\d+,(\d+)\]/.exec(adb("shell", "dumpsys", "window"))?.[1] ?? 0);
-assert.ok(nodes.find((node) => node.text === "Touch review")!.box[1]! >= statusBar, "content under the status bar");
+const statusBar = Number(
+  /statusBars.*?frame=\[\d+,\d+\]\[\d+,(\d+)\]/.exec(adb("shell", "dumpsys", "window"))?.[1] ?? 0,
+);
+assert.ok(
+  nodes.find((node) => node.text === "Touch review")!.box[1]! >= statusBar,
+  "content under the status bar",
+);
 tap(button(nodes, "Open editor"));
 nodes = await waitFor("dialog", has(dialogTitle));
-for (const name of ["Cancel", "Save"])
-  assert.ok((button(nodes, name).box[3]! - button(nodes, name).box[1]!) / density >= 47.5, `${name} touch target`);
+for (const name of ["Cancel", "Save"]) {
+  assert.ok(
+    (button(nodes, name).box[3]! - button(nodes, name).box[1]!) / density >= 47.5,
+    `${name} touch target`,
+  );
+}
 result("layout: safe area and 48dp targets");
 
 await replace("");
@@ -189,7 +239,9 @@ nodes = await waitFor("validation", has("A value is required"));
 assert.ok(input(nodes).focused, "field is focused after a validation error");
 assert.ok(has("0")(nodes), "no operation for invalid input");
 const keyboard = keyboardTop();
-for (const name of ["Cancel", "Save"]) assert.ok((await reach(name)).box[3]! <= keyboard, `${name} is under the keyboard`);
+for (const name of ["Cancel", "Save"]) {
+  assert.ok((await reach(name)).box[3]! <= keyboard, `${name} is under the keyboard`);
+}
 result("validation keeps the dialog and focuses the field");
 
 await replace("pending");
@@ -200,7 +252,10 @@ const lightPanel = pixel(...beside);
 tap(button(nodes, "Switch theme"));
 await sleep(1500);
 const darkPanel = pixel(...beside);
-assert.ok(Math.min(...lightPanel) > 200 && Math.max(...darkPanel) < 100, `panel color ${lightPanel} then ${darkPanel}`);
+assert.ok(
+  Math.min(...lightPanel) > 200 && Math.max(...darkPanel) < 100,
+  `panel color ${lightPanel.join()} then ${darkPanel.join()}`,
+);
 assert.equal(input(tree()).text, "pending");
 result("theme switch recolors the panel and keeps the draft");
 
@@ -222,9 +277,14 @@ await waitFor("dialog", has(dialogTitle));
 await replace("discarded");
 adb("shell", "input", "keyevent", "KEYCODE_BACK");
 await sleep(1000);
-if (shown(tree())) adb("shell", "input", "keyevent", "KEYCODE_BACK"); // first Back may only hide the keyboard
+if (shown(tree())) {
+  adb("shell", "input", "keyevent", "KEYCODE_BACK");
+} // first Back may only hide the keyboard
 nodes = await waitFor("closed by Back", closed);
-assert.ok(has("saved")(nodes) && has("Open editor")(nodes), "Back closes only the dialog and discards the draft");
+assert.ok(
+  has("saved")(nodes) && has("Open editor")(nodes),
+  "Back closes only the dialog and discards the draft",
+);
 result("Android Back closes without saving");
 
 tap(button(nodes, "Open editor"));
@@ -251,7 +311,10 @@ for (let press = 0; press < 2; press++) {
 tap(opener);
 await sleep(500);
 nodes = tree();
-assert.ok(shown(nodes) && has("Saving…")(nodes), "Back and a press outside keep the dialog during a save");
+assert.ok(
+  shown(nodes) && has("Saving…")(nodes),
+  "Back and a press outside keep the dialog during a save",
+);
 nodes = await waitFor("settled save", closed);
 assert.ok(has("held")(nodes) && has("3")(nodes), "the pending save still settles once");
 result(

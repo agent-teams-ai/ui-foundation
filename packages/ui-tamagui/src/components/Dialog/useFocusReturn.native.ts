@@ -10,14 +10,20 @@ export function useFocusReturn(open: boolean, trigger: RefObject<unknown> | unde
   const wasOpen = useRef(false);
   // Before the passive effects in which a product may focus a field of the dialog.
   useLayoutEffect(() => {
-    if (open) field.current = TextInput.State.currentlyFocusedInput() ?? null;
+    if (open) {
+      field.current = TextInput.State.currentlyFocusedInput() ?? null;
+    }
   }, [open]);
   useEffect(() => {
     const closed = wasOpen.current && !open;
     wasOpen.current = open;
-    if (!closed) return;
+    if (!closed) {
+      return;
+    }
     if (trigger === undefined) {
-      if (field.current?.isConnected) field.current.focus();
+      if (field.current?.isConnected === true) {
+        field.current.focus();
+      }
     } else if (trigger.current !== null) {
       AccessibilityInfo.sendAccessibilityEvent(trigger.current as HostInstance, "focus");
     }

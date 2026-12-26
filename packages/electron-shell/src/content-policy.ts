@@ -48,8 +48,8 @@ export function createContentPolicy({
   const scripts = webAssembly === true ? "'self' 'wasm-unsafe-eval'" : "'self'";
   const images = blobImages === true ? "'self' data: blob:" : "'self' data:";
   return (html = "") => {
-    const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/giu)].map((match) =>
-      styleHash(match[1] ?? ""),
+    const inlineStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/giu)].map(
+      (match) => styleHash(match[1] ?? ""),
     );
     return [
       "default-src 'self'",

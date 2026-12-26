@@ -8,10 +8,16 @@ const elementId = "ui-theme-styles";
  * where the provider handles the CSS itself.
  */
 export function installThemeStyles(readCss: () => string): boolean {
-  if (typeof document === "undefined") return false;
+  if (typeof document === "undefined") {
+    return false;
+  }
   // HTML rendered on a server already has the provider's sheet, unless the policy refused it.
-  const rendered = [...document.querySelectorAll<HTMLStyleElement>('style[data-href~="tamagui-css"]')];
-  if (rendered.some(({ sheet }) => sheet !== null && sheet.cssRules.length > 0)) return true;
+  const rendered = [
+    ...document.querySelectorAll<HTMLStyleElement>('style[data-href~="tamagui-css"]'),
+  ];
+  if (rendered.some(({ sheet }) => sheet !== null && sheet.cssRules.length > 0)) {
+    return true;
+  }
   // A repeated call, for example after a hot reload, replaces the sheet.
   document.getElementById(elementId)?.remove();
   const element = document.createElement("style");
@@ -24,6 +30,8 @@ export function installThemeStyles(readCss: () => string): boolean {
   }
   const parsed = new CSSStyleSheet();
   parsed.replaceSync(readCss());
-  for (const [index, rule] of [...parsed.cssRules].entries()) element.sheet.insertRule(rule.cssText, index);
+  for (const [index, rule] of [...parsed.cssRules].entries()) {
+    element.sheet.insertRule(rule.cssText, index);
+  }
   return true;
 }

@@ -30,7 +30,9 @@ export function createTheme(base: Theme, overrides: ThemeOverrides = {}): Theme 
     ["base", base],
     ["overrides", overrides],
   ] as const) {
-    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    // Callers without type checks can pass anything.
+    const given: unknown = value;
+    if (given === null || typeof given !== "object" || Array.isArray(given)) {
       throw new TypeError(`Invalid ${label}`);
     }
     for (const key of Reflect.ownKeys(value)) {
@@ -38,7 +40,9 @@ export function createTheme(base: Theme, overrides: ThemeOverrides = {}): Theme 
         throw new TypeError(`Unknown ${label} role: ${String(key)}`);
       }
       const color = value[key as ThemeRole];
-      if (color === undefined && label === "overrides") continue;
+      if (color === undefined && label === "overrides") {
+        continue;
+      }
       if (typeof color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(color)) {
         throw new TypeError(`Invalid ${label} role: ${key}`);
       }
@@ -47,7 +51,9 @@ export function createTheme(base: Theme, overrides: ThemeOverrides = {}): Theme 
     // After the base only: an override does not make up for an incomplete base.
     if (label === "base") {
       for (const role of themeRoles) {
-        if (!Object.hasOwn(colors, role)) throw new TypeError(`Missing base role: ${role}`);
+        if (!Object.hasOwn(colors, role)) {
+          throw new TypeError(`Missing base role: ${role}`);
+        }
       }
     }
   }

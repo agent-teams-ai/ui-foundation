@@ -2,7 +2,13 @@ import type { ReactElement, ReactNode, Ref } from "react";
 import { isWeb, Spinner, styled, Text, View } from "tamagui";
 import { roleToken } from "../../theme/roleToken.js";
 import { semibold } from "../../theme/semibold.js";
-import { controlSizes, DISABLED_OPACITY, OUTLINE_OFFSET, OUTLINE_WIDTH, type ControlSize } from "../controlSizes.js";
+import {
+  controlSizes,
+  DISABLED_OPACITY,
+  OUTLINE_OFFSET,
+  OUTLINE_WIDTH,
+  type ControlSize,
+} from "../controlSizes.js";
 
 export interface ButtonHandle {
   readonly focus: () => void;
@@ -95,7 +101,9 @@ export function Button({
       // First, so nothing a trigger adds can replace the properties below.
       {...slot}
       // React Native ignores `aria-pressed`. Its state for a chosen control is `selected`.
-      {...(isWeb || slot["aria-pressed"] === undefined ? {} : { "aria-selected": slot["aria-pressed"] })}
+      {...(isWeb || slot["aria-pressed"] === undefined
+        ? {}
+        : { "aria-selected": slot["aria-pressed"] })}
       ref={ref as Ref<never>}
       testID={testID}
       tone={tone}
@@ -106,17 +114,35 @@ export function Button({
         ? {
             opacity: DISABLED_OPACITY,
             // In native these would hide the button from VoiceOver. It ignores presses without them.
-            ...(isWeb ? { render: <button type="button" disabled />, tabIndex: -1 as const, pointerEvents: "none" as const } : {}),
+            ...(isWeb
+              ? {
+                  render: <button type="button" disabled />,
+                  tabIndex: -1 as const,
+                  pointerEvents: "none" as const,
+                }
+              : {}),
           }
         : pending
           ? {}
-          : { onPress: onPress && (() => onPress()) })}
+          : {
+              onPress:
+                onPress &&
+                (() => {
+                  onPress();
+                }),
+            })}
       minHeight={metrics.height}
       minWidth={metrics.height}
       {...(labelHidden ? { width: metrics.height } : { paddingHorizontal: metrics.padding })}
     >
-      {pending || icon ? (
-        <View aria-hidden minWidth={metrics.icon} height={metrics.icon} alignItems="center" justifyContent="center">
+      {pending || Boolean(icon) ? (
+        <View
+          aria-hidden
+          minWidth={metrics.icon}
+          height={metrics.icon}
+          alignItems="center"
+          justifyContent="center"
+        >
           {pending ? <Spinner size="small" color={color} /> : icon}
         </View>
       ) : null}

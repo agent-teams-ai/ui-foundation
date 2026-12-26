@@ -3,12 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <title>Packed consumer</title>
-    <style>body { color: rgb(1, 2, 3); }
+    <style>
+      body {
+        color: rgb(1, 2, 3);
+      }
     </style>
   </head>
   <body>
     <p id="styled" style="color: rgb(4, 5, 6)">Styled</p>
-    <script>globalThis.inlineScriptRan = true;</script>
+    <script>
+      globalThis.inlineScriptRan = true;
+    </script>
     <script type="module" src="/page.js"></script>
   </body>
 </html>

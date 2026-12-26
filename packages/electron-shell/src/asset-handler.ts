@@ -56,7 +56,10 @@ async function resolveAsset(root: string, relativePath: string): Promise<string>
 }
 
 /** One byte range, inclusive. `undefined` means that the header is ignored and the whole file is sent. */
-function parseRange(header: string | null, size: number): { start: number; end: number } | "unsatisfiable" | undefined {
+function parseRange(
+  header: string | null,
+  size: number,
+): { start: number; end: number } | "unsatisfiable" | undefined {
   const [, first = "", last = ""] = /^bytes=(\d*)-(\d*)$/u.exec(header ?? "") ?? [];
   if (!first && !last) {
     return undefined;
@@ -74,7 +77,10 @@ export function createAssetHandler(
   contentPolicy: (html?: string) => string,
 ): (request: Request) => Promise<Response> {
   const refuse = (status: number, headers: Record<string, string> = {}) =>
-    new Response(null, { status, headers: { ...headers, "Content-Security-Policy": contentPolicy() } });
+    new Response(null, {
+      status,
+      headers: { ...headers, "Content-Security-Policy": contentPolicy() },
+    });
 
   return async (request) => {
     if (request.method !== "GET") {
@@ -99,10 +105,16 @@ export function createAssetHandler(
           headers: { ...headers, "Content-Security-Policy": contentPolicy(html.toString("utf8")) },
         });
       }
-      const common = { ...headers, "Accept-Ranges": "bytes", "Content-Security-Policy": contentPolicy() };
+      const common = {
+        ...headers,
+        "Accept-Ranges": "bytes",
+        "Content-Security-Policy": contentPolicy(),
+      };
       if (request.headers.has("range")) {
         const file = await stat(target);
-        const range = file.isFile() ? parseRange(request.headers.get("range"), file.size) : undefined;
+        const range = file.isFile()
+          ? parseRange(request.headers.get("range"), file.size)
+          : undefined;
         if (range === "unsatisfiable") {
           return refuse(416, { "Content-Range": `bytes */${file.size}` });
         }

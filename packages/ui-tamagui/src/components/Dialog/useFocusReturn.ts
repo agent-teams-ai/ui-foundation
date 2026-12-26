@@ -9,13 +9,17 @@ export function useFocusReturn(open: boolean): (event: CloseFocusEvent) => void 
   const previous = useRef<Element | null>(null);
   // Before the passive effect in which the primitive moves focus into the dialog.
   useLayoutEffect(() => {
-    if (open) previous.current = document.activeElement;
+    if (open) {
+      previous.current = document.activeElement;
+    }
   }, [open]);
   return (event) => {
     // The primitive would focus its trigger, and there is none.
     event.cancel();
     const target = previous.current;
-    if (target instanceof HTMLElement && target.isConnected) target.focus({ preventScroll: true });
+    if (target instanceof HTMLElement && target.isConnected) {
+      target.focus({ preventScroll: true });
+    }
   };
 }
 
@@ -26,15 +30,27 @@ export function useFocusReturn(open: boolean): (event: CloseFocusEvent) => void 
  */
 export function keepFocusDuringPress({ event }: { readonly event?: Event | undefined }): void {
   // A touch closes the dialog on `click`, when the press is over.
-  if (!(event instanceof PointerEvent) || event.pointerType === "touch") return;
+  if (!(event instanceof PointerEvent) || event.pointerType === "touch") {
+    return;
+  }
   const press = new AbortController();
   const options = { capture: true, signal: press.signal };
   let lost: EventTarget | null = null;
-  document.addEventListener("mousedown", (mouse) => mouse.preventDefault(), options);
+  document.addEventListener(
+    "mousedown",
+    (mouse) => {
+      mouse.preventDefault();
+    },
+    options,
+  );
   document.addEventListener("focusout", ({ target }) => (lost = target), options);
   const finish = () => {
     press.abort();
-    if (document.activeElement === document.body && lost instanceof HTMLElement && lost.isConnected) {
+    if (
+      document.activeElement === document.body &&
+      lost instanceof HTMLElement &&
+      lost.isConnected
+    ) {
       lost.focus({ preventScroll: true });
     }
   };

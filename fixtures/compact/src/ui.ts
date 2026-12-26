@@ -28,21 +28,38 @@ const dark = createTheme(light, {
   danger: "#ff9da7",
 });
 for (const theme of [light, dark]) {
-  if (checkContrast(theme).length > 0) throw new Error("The palette of this product is not readable");
+  if (checkContrast(theme).length > 0) {
+    throw new Error("The palette of this product is not readable");
+  }
 }
 
 const font = (family: string) =>
-  createFont({ family, size: { 4: 14 }, lineHeight: { 4: 20 }, weight: { 4: "400" }, letterSpacing: { 4: 0 } });
+  createFont({
+    family,
+    size: { 4: 14 },
+    lineHeight: { 4: 20 },
+    weight: { 4: "400" },
+    letterSpacing: { 4: 0 },
+  });
 const base = createUiConfig({
   themes: {
     // `success` belongs to this product only.
     compactLight: { ...light, success: "#17663a" },
     compactDark: { ...dark, success: "#7fdca4" },
   },
-  fonts: { body: font("Verdana, sans-serif"), heading: font("Georgia, serif"), code: font("monospace") },
+  fonts: {
+    body: font("Verdana, sans-serif"),
+    heading: font("Georgia, serif"),
+    code: font("monospace"),
+  },
 });
 const half = <Scale extends object>(scale: Scale) =>
-  Object.fromEntries(Object.entries(scale).map(([key, value]) => [key, typeof value === "number" ? value / 2 : value])) as Scale;
+  Object.fromEntries(
+    Object.entries(scale).map(([key, value]) => [
+      key,
+      typeof value === "number" ? value / 2 : value,
+    ]),
+  ) as Scale;
 
 /** Dense and nearly square: spacing, sizes and corners differ from the defaults on purpose. */
 export const config = createTamagui({

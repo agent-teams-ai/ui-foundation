@@ -3,6 +3,7 @@
   "compilerOptions": {
     "noEmit": true,
     "rootDir": "..",
+    "lib": ["ES2023"],
     "types": ["node"]
   },
   "include": ["*.ts"]

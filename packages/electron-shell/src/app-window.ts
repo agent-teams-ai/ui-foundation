@@ -6,13 +6,17 @@ import { secureWindowOptions, type AppWindowOptions } from "./window-options.js"
  * Opens the served application. Foreign navigation, redirects and new windows are refused.
  * Returns `undefined` when the window was closed before the page loaded, which is not a failure.
  */
-export async function createAppWindow(options: AppWindowOptions = {}): Promise<BrowserWindow | undefined> {
+export async function createAppWindow(
+  options: AppWindowOptions = {},
+): Promise<BrowserWindow | undefined> {
   const { openExternalLinks, ...windowOptions } = options;
   const window = new BrowserWindow(secureWindowOptions(windowOptions));
   const { webContents } = window;
   webContents.setWindowOpenHandler(({ url }) => {
     if (openExternalLinks === true && isExternalLink(url)) {
-      shell.openExternal(url).catch((error: unknown) => console.error("Could not open an external link", error));
+      shell.openExternal(url).catch((error: unknown) => {
+        console.error("Could not open an external link", error);
+      });
     }
     return { action: "deny" };
   });
@@ -27,13 +31,13 @@ export async function createAppWindow(options: AppWindowOptions = {}): Promise<B
     }
   });
   // Closing stops the load, and that rejection arrives before the window counts as destroyed.
-  let closing = false;
+  const load = { closing: false };
   window.on("close", (event) => {
-    closing = !event.defaultPrevented;
+    load.closing = !event.defaultPrevented;
   });
   // The page can still refuse to close in `beforeunload`. A later failure is then a real one.
   webContents.on("will-prevent-unload", (event) => {
-    closing = event.defaultPrevented;
+    load.closing = event.defaultPrevented;
   });
   // An error response still counts as a loaded page for `loadURL`.
   let status = 200;
@@ -43,10 +47,12 @@ export async function createAppWindow(options: AppWindowOptions = {}): Promise<B
   try {
     await window.loadURL(appUrl);
     if (status >= 400) {
-      throw new Error(`${appUrl} answered ${status}. index.html must be a readable file inside root`);
+      throw new Error(
+        `${appUrl} answered ${status}. index.html must be a readable file inside root`,
+      );
     }
   } catch (error) {
-    const closed = closing || window.isDestroyed();
+    const closed = load.closing || window.isDestroyed();
     window.destroy();
     if (closed) {
       return undefined;

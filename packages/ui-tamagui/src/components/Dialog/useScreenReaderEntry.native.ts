@@ -12,17 +12,23 @@ export function useScreenReaderEntry(open: boolean): (title: HostInstance | null
   const previousField = useRef<HostInstance | null>(null);
   // Before the passive effects in which a product may focus a field of the dialog.
   useLayoutEffect(() => {
-    if (open) previousField.current = TextInput.State.currentlyFocusedInput() ?? null;
+    if (open) {
+      previousField.current = TextInput.State.currentlyFocusedInput() ?? null;
+    }
   }, [open]);
   useEffect(() => {
-    if (!open || title === null) return;
+    if (!open || title === null) {
+      return;
+    }
     // React Native sends the event at once, but creates the native views at the end of the current task.
     const frame = requestAnimationFrame(() => {
       const field = TextInput.State.currentlyFocusedInput() ?? null;
       const focusedByProduct = field !== null && field !== previousField.current;
       AccessibilityInfo.sendAccessibilityEvent(focusedByProduct ? field : title, "focus");
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }, [open, title]);
   return setTitle;
 }

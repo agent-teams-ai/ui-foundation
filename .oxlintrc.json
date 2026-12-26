@@ -1,0 +1,12 @@
+{
+  "extends": ["./node_modules/stack-toolchain/presets/oxlint/node.json"],
+  "ignorePatterns": ["**/dist*/**", "**/vendor/**", "**/.expo/**"],
+  "overrides": [
+    {
+      "files": ["packages/electron-shell/tests/consumer/web/page.js"],
+      "rules": {
+        "no-new-func": "off"
+      }
+    }
+  ]
+}

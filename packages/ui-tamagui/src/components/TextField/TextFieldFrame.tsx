@@ -1,7 +1,21 @@
-import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactElement, type Ref } from "react";
+import {
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type Ref,
+} from "react";
 import { Input, isWeb, Text, YStack } from "tamagui";
 import { roleToken } from "../../theme/roleToken.js";
-import { controlSizes, DISABLED_OPACITY, OUTLINE_WIDTH, type ControlSize } from "../controlSizes.js";
+import { isFilled } from "./isFilled.js";
+import {
+  controlSizes,
+  DISABLED_OPACITY,
+  OUTLINE_WIDTH,
+  type ControlSize,
+} from "../controlSizes.js";
 
 export interface TextFieldHandle {
   readonly focus: () => void;
@@ -56,16 +70,50 @@ interface WebKeyEvent {
 // Tamagui's web `onSubmitEditing` fires on any Enter, so the key is handled here.
 // Safari ends the composition before that keydown and only reports keyCode 229.
 function submitProps(onSubmit: (() => void) | undefined) {
-  if (onSubmit === undefined) return {};
-  if (!isWeb) return { returnKeyType: "done", submitBehavior: "submit", onSubmitEditing: () => onSubmit() } as const;
+  if (onSubmit === undefined) {
+    return {};
+  }
+  if (!isWeb) {
+    return {
+      returnKeyType: "done",
+      submitBehavior: "submit",
+      onSubmitEditing: () => {
+        onSubmit();
+      },
+    } as const;
+  }
   return {
     enterKeyHint: "done",
     onKeyDown: (event: WebKeyEvent) => {
-      if (event.key !== "Enter" || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+      if (
+        event.key !== "Enter" ||
+        event.nativeEvent?.isComposing === true ||
+        event.keyCode === 229
+      ) {
+        return;
+      }
       event.preventDefault(); // a surrounding form must not submit as well
-      if (!event.repeat) onSubmit();
+      if (event.repeat !== true) {
+        onSubmit();
+      }
     },
   } as const;
+}
+
+function entryProps(
+  type: TextFieldProps["type"],
+  autoComplete: TextFieldAutoComplete | undefined,
+  maxLength: number | undefined,
+) {
+  // The system would change what a person types as a name for signing in.
+  const verbatim = type === "email" || type === "password" || autoComplete === "username";
+  return {
+    ...(autoComplete === undefined ? {} : { autoComplete }),
+    ...(maxLength === undefined ? {} : { maxLength }),
+    ...(verbatim
+      ? ({ autoCapitalize: "none", autoCorrect: isWeb ? "off" : false, spellCheck: false } as const)
+      : {}),
+  };
 }
 
 /**
@@ -79,7 +127,9 @@ function useReadOnly(
   onFocus: (() => void) | undefined,
 ) {
   const [focused, setFocused] = useState(false);
-  if (isWeb) return { readOnly, onChangeText: onChange, onBlur: () => onBlur?.() };
+  if (isWeb) {
+    return { readOnly, onChangeText: onChange, onBlur: () => onBlur?.() };
+  }
   const held = readOnly && focused;
   return {
     readOnly: readOnly && !held,
@@ -111,7 +161,9 @@ function useFocusHandle(ref: Ref<TextFieldHandle> | undefined, editable: boolean
     const frame = requestAnimationFrame(() => {
       ready.current = true;
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }, [editable]);
   useImperativeHandle(ref, () => {
     const focus = () => input.current?.focus();
@@ -150,16 +202,19 @@ export function TextFieldFrame({
   const id = useId();
   const editing = useReadOnly(readOnly, onChange, onBlur, onFocus);
   const input = useFocusHandle(ref, !disabled && !editing.readOnly);
-  // The system would change what a person types as a name for signing in.
-  const verbatim = type === "email" || type === "password" || autoComplete === "username";
   const metrics = controlSizes[size];
-  const invalid = Boolean(error);
-  const description = error || hint;
+  const invalid = isFilled(error);
+  const description = invalid ? error : hint;
+  const described = isFilled(description);
   const descriptionId = `${id}-description`;
   const text = { fontFamily: "body", fontSize: 14, lineHeight: "20px" } as const;
   return (
     <YStack ref={frameRef ?? null} gap={4}>
-      <Text {...text} color={roleToken("text")} {...(isWeb ? { render: <label htmlFor={id} /> } : {})}>
+      <Text
+        {...text}
+        color={roleToken("text")}
+        {...(isWeb ? { render: <label htmlFor={id} /> } : {})}
+      >
         {label}
       </Text>
       <Input
@@ -169,16 +224,16 @@ export function TextFieldFrame({
         id={id}
         testID={testID}
         aria-invalid={invalid}
-        aria-describedby={description ? descriptionId : undefined}
+        aria-describedby={described ? descriptionId : undefined}
         // Native cannot refer to other elements, so the name and the description are repeated.
-        {...(isWeb ? {} : { "aria-label": label, ...(description ? { accessibilityHint: description } : {}) })}
+        {...(isWeb
+          ? {}
+          : { "aria-label": label, ...(described ? { accessibilityHint: description } : {}) })}
         value={value}
         placeholder={placeholder}
         placeholderTextColor={roleToken("muted")}
         type={type}
-        {...(autoComplete === undefined ? {} : { autoComplete })}
-        {...(maxLength === undefined ? {} : { maxLength })}
-        {...(verbatim ? { autoCapitalize: "none", autoCorrect: isWeb ? "off" : false, spellCheck: false } : {})}
+        {...entryProps(type, autoComplete, maxLength)}
         disabled={disabled}
         {...editing}
         {...submitProps(onSubmit)}
@@ -193,14 +248,23 @@ export function TextFieldFrame({
         {...(isWeb ? { lineHeight: metrics.lineHeight } : {})}
         color={roleToken("text")}
         backgroundColor={roleToken("surface")}
-        borderColor={invalid ? roleToken("danger") : `${roleToken("controlBorder")} hover:${roleToken("focus")} focus:${roleToken("focus")}`}
+        borderColor={
+          invalid
+            ? roleToken("danger")
+            : `${roleToken("controlBorder")} hover:${roleToken("focus")} focus:${roleToken("focus")}`
+        }
         outlineColor={`focus-visible:${roleToken("focus")}`}
         outlineStyle="focus-visible:solid"
         outlineWidth={`focus-visible:${OUTLINE_WIDTH}px`}
         opacity={disabled ? DISABLED_OPACITY : 1}
       />
-      {description ? (
-        <Text {...text} id={descriptionId} color={roleToken(invalid ? "danger" : "muted")} {...(invalid ? { role: "alert" } : {})}>
+      {described ? (
+        <Text
+          {...text}
+          id={descriptionId}
+          color={roleToken(invalid ? "danger" : "muted")}
+          {...(invalid ? { role: "alert" } : {})}
+        >
           {description}
         </Text>
       ) : null}
