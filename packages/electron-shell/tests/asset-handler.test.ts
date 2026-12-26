@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test, { after, before } from "node:test";
@@ -69,6 +69,17 @@ void test("a byte range returns exactly that part, from inside the root only", a
   }
   for (const name of ["outer-link.txt", "outer-directory/secret.txt", "%2e%2e%2fsecret.txt", "nested"]) {
     assert.ok([400, 404].includes((await range("bytes=0-", `app://local/${name}`)).status), name);
+  }
+});
+
+void test("a file that cannot be read is a 404, with a range too", {
+  skip: process.platform === "win32" || process.getuid?.() === 0,
+}, async () => {
+  const file = path.join(base, "root", "unreadable.wav");
+  await writeFile(file, "sound");
+  await chmod(file, 0o000);
+  for (const headers of [{}, { range: "bytes=0-" }]) {
+    assert.equal((await handle(new Request("app://local/unreadable.wav", { headers }))).status, 404);
   }
 });
 

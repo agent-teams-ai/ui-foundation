@@ -31,6 +31,10 @@ export async function createAppWindow(options: AppWindowOptions = {}): Promise<B
   window.on("close", (event) => {
     closing = !event.defaultPrevented;
   });
+  // The page can still refuse to close in `beforeunload`. A later failure is then a real one.
+  webContents.on("will-prevent-unload", (event) => {
+    closing = event.defaultPrevented;
+  });
   // An error response still counts as a loaded page for `loadURL`.
   let status = 200;
   webContents.once("did-navigate", (_event, _url, code) => {
