@@ -8,6 +8,12 @@ summary: Navigate research and qualification.
 
 # Research
 
+## Current review
+
+- [Scaling the frontend across products and platforms](scaling-the-frontend-across-products-and-platforms.md)
+
+## Earlier studies
+
 These studies preceded the [decisions](../decisions/README.md) and are kept as history.
 
 - [UI Foundation research plan](ui-foundation-plan.md)
