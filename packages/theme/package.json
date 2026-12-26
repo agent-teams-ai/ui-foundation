@@ -8,12 +8,12 @@
     "url": "git+https://github.com/agent-teams-ai/ui-foundation.git",
     "directory": "packages/theme"
   },
-  "type": "module",
-  "sideEffects": false,
   "files": [
     "dist",
     "CHANGELOG.md"
   ],
+  "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -27,7 +27,6 @@
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "pnpm@11.29.1",
   "scripts": {
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "build": "pnpm clean && tsc -p tsconfig.json",
@@ -40,5 +39,6 @@
   "devDependencies": {
     "@types/node": "24.19.5",
     "typescript": "7.1.2"
-  }
+  },
+  "packageManager": "pnpm@11.29.1"
 }

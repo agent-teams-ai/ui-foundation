@@ -33,9 +33,13 @@ export type TamaguiTheme<Colors extends Theme = Theme> = Colors & ReturnType<typ
  */
 export function toTamaguiTheme<Colors extends Theme>(colors: Colors): TamaguiTheme<Colors> {
   const entries = Object.entries(colors);
-  const theme = createTheme(Object.fromEntries(entries.filter(([name]) => roleNames.has(name))) as Theme);
+  const theme = createTheme(
+    Object.fromEntries(entries.filter(([name]) => roleNames.has(name))) as Theme,
+  );
   const derived = tamaguiKeys(theme);
   const taken = entries.find(([name]) => Object.hasOwn(derived, name));
-  if (taken) throw new TypeError(`Product color uses a reserved name: ${taken[0]}`);
+  if (taken) {
+    throw new TypeError(`Product color uses a reserved name: ${taken[0]}`);
+  }
   return { ...colors, ...theme, ...derived };
 }

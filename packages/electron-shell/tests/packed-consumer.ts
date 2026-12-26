@@ -3,7 +3,17 @@
 //   node tests/packed-consumer.ts <name@version> <integrity>
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout } from "node:timers/promises";
@@ -50,25 +60,49 @@ async function packLibrary(): Promise<[specifier: string, integrity: string]> {
   ) as [{ filename: string; integrity: string; files: { path: string }[] }];
   const unexpected = archive.files
     .map((file) => file.path)
-    .filter((file) => !/^(?:dist\/[a-z-]+(?:\.d\.ts|\.js)|package\.json|README\.md|CHANGELOG\.md|LICENSE)$/u.test(file));
+    .filter(
+      (file) =>
+        !/^(?:dist\/[a-z-]+(?:\.d\.ts|\.js)|package\.json|README\.md|CHANGELOG\.md|LICENSE)$/u.test(
+          file,
+        ),
+    );
   assert.deepEqual(unexpected, [], "the archive contains only the library");
-  for (const required of ["README.md", "CHANGELOG.md", "LICENSE", "dist/index.js", "dist/index.d.ts"]) {
-    assert.ok(archive.files.some((file) => file.path === required), `${required} is packed`);
+  for (const required of [
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "dist/index.js",
+    "dist/index.d.ts",
+  ]) {
+    assert.ok(
+      archive.files.some((file) => file.path === required),
+      `${required} is packed`,
+    );
   }
   return [path.join(work, archive.filename), archive.integrity];
 }
 
 try {
   const [published, publishedIntegrity] = process.argv.slice(2);
-  assert.equal(published === undefined, publishedIntegrity === undefined, "a published version needs its integrity");
-  const [specifier, integrity] = published && publishedIntegrity ? [published, publishedIntegrity] : await packLibrary();
+  assert.equal(
+    published === undefined,
+    publishedIntegrity === undefined,
+    "a published version needs its integrity",
+  );
+  const [specifier, integrity] =
+    published !== undefined && publishedIntegrity !== undefined
+      ? [published, publishedIntegrity]
+      : await packLibrary();
 
   const consumer = path.join(work, "consumer");
   await cp(path.join(import.meta.dirname, "consumer"), consumer, { recursive: true });
   // The documented quick start must compile for a consumer.
-  const example = /```ts\n([\s\S]*?)```/u.exec(await readFile(path.join(library, "README.md"), "utf8"));
-  assert.ok(example?.[1], "README has a quick start");
-  await writeFile(path.join(consumer, "src/quick-start.ts"), example[1]);
+  const example = /```ts\n([\s\S]*?)```/u.exec(
+    await readFile(path.join(library, "README.md"), "utf8"),
+  );
+  const code = example?.[1];
+  assert.ok(code !== undefined && code !== "", "README has a quick start");
+  await writeFile(path.join(consumer, "src/quick-start.ts"), code);
   // Windows line endings must not break the hash of a packaged inline style.
   const page = path.join(consumer, "web/index.html");
   await writeFile(page, (await readFile(page, "utf8")).replace(/\r?\n/gu, "\r\n"));
@@ -76,23 +110,37 @@ try {
   const tools = ["electron", "typescript", "@types/node"].map(
     (name) => `${name}@${manifest.devDependencies[name]}`,
   );
-  const install = () => run(consumer, "npm", [
-    "install", "--ignore-scripts", "--no-audit", "--no-fund", "--save-exact", "--prefer-online", specifier, ...tools,
-  ]);
+  const install = () =>
+    run(consumer, "npm", [
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--save-exact",
+      "--prefer-online",
+      specifier,
+      ...tools,
+    ]);
   // npm can show a new version to clients a few minutes after the upload.
   for (let attempt = 1; ; attempt += 1) {
     try {
       install();
       break;
     } catch (error) {
-      if (!published || attempt === 10) throw error;
+      if (published === undefined || attempt === 10) {
+        throw error;
+      }
       await setTimeout(30_000);
     }
   }
   const lock = JSON.parse(await readFile(path.join(consumer, "package-lock.json"), "utf8")) as {
     packages: Record<string, { integrity?: string }>;
   };
-  assert.equal(lock.packages[`node_modules/${manifest.name}`]?.integrity, integrity, "the expected bytes are installed");
+  assert.equal(
+    lock.packages[`node_modules/${manifest.name}`]?.integrity,
+    integrity,
+    "the expected bytes are installed",
+  );
   run(consumer, "npx", ["--no-install", "tsc"]);
   run(consumer, "npx", ["--no-install", "install-electron"]);
   const distribution = path.join(consumer, "node_modules/electron");
@@ -104,7 +152,13 @@ try {
 
   // Electron resolves files inside asar archives through patched fs functions, so check both layouts.
   const staged = path.join(work, "staged");
-  for (const entry of ["package.json", "preload.cjs", "dist", "web", `node_modules/${manifest.name}`]) {
+  for (const entry of [
+    "package.json",
+    "preload.cjs",
+    "dist",
+    "web",
+    `node_modules/${manifest.name}`,
+  ]) {
     await cp(path.join(consumer, entry), path.join(staged, entry), { recursive: true });
   }
   const asar = path.join(work, "app.asar");
@@ -118,7 +172,7 @@ try {
   );
   process.stdout.write(run(work, electron, [asar], { SHELL_CASE: "configured" }));
   const keep = process.env["CHECKED_ARCHIVE_DIR"];
-  if (keep && !published) {
+  if (keep !== undefined && keep !== "" && published === undefined) {
     await mkdir(keep, { recursive: true });
     await copyFile(specifier, path.join(keep, path.basename(specifier)));
   }

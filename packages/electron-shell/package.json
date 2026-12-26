@@ -8,12 +8,12 @@
     "url": "git+https://github.com/agent-teams-ai/ui-foundation.git",
     "directory": "packages/electron-shell"
   },
-  "type": "module",
-  "sideEffects": false,
   "files": [
     "dist",
     "CHANGELOG.md"
   ],
+  "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -23,7 +23,6 @@
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "pnpm@11.29.1",
   "scripts": {
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "build": "pnpm clean && tsc -p tsconfig.json",
@@ -33,13 +32,14 @@
     "sdk:check": "pnpm test && pnpm test:packed",
     "sdk:pack": "pnpm build && pnpm pack"
   },
-  "peerDependencies": {
-    "electron": "^45.8.2"
-  },
   "devDependencies": {
     "@electron/asar": "4.3.4",
     "@types/node": "24.19.5",
     "electron": "45.8.2",
     "typescript": "7.1.2"
-  }
+  },
+  "peerDependencies": {
+    "electron": "^45.8.2"
+  },
+  "packageManager": "pnpm@11.29.1"
 }

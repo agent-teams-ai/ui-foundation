@@ -25,7 +25,10 @@ export interface ServeAppOptions extends ContentPolicyOptions {
 /** Call once while the main module loads, before the application is ready. */
 export function registerAppScheme(): void {
   protocol.registerSchemesAsPrivileged([
-    { scheme: appScheme, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+    {
+      scheme: appScheme,
+      privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
+    },
   ]);
 }
 
@@ -33,7 +36,9 @@ export function registerAppScheme(): void {
 export function serveApp(options: ServeAppOptions): void {
   const { root } = options;
   if (!path.isAbsolute(root) || !existsSync(path.join(root, "index.html"))) {
-    throw new TypeError(`root must be an absolute directory with index.html, received ${JSON.stringify(root)}`);
+    throw new TypeError(
+      `root must be an absolute directory with index.html, received ${JSON.stringify(root)}`,
+    );
   }
   const handler = createAssetHandler(root, createContentPolicy(options));
   const isGranted = createPermissionRule(options.permissions);

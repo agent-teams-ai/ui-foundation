@@ -1,5 +1,9 @@
 // The built compact fixture in the shared Electron shell of this repository, with its default policy.
-import { createAppWindow, registerAppScheme, serveApp } from "../../../electron-shell/dist/index.js";
+import {
+  createAppWindow,
+  registerAppScheme,
+  serveApp,
+} from "../../../electron-shell/dist/index.js";
 import { app } from "electron";
 
 registerAppScheme();

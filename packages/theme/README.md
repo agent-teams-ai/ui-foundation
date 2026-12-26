@@ -39,7 +39,9 @@ export function buildTheme(tokens: unknown) {
   const theme = themeFromDtcg(tokens);
   const failures = checkContrast(theme);
   if (failures.length > 0) {
-    throw new Error(failures.map((f) => `${f.foreground}/${f.background}: ${f.ratio} < ${f.minimum}`).join("\n"));
+    throw new Error(
+      failures.map((f) => `${f.foreground}/${f.background}: ${f.ratio} < ${f.minimum}`).join("\n"),
+    );
   }
   return theme;
 }
@@ -47,23 +49,23 @@ export function buildTheme(tokens: unknown) {
 
 ## API
 
-| Export | Purpose |
-| --- | --- |
-| `themeRoles`, `ThemeRole` | The only list of roles |
-| `Theme`, `ThemeOverrides` | One `#rrggbb` color for every role, or for some of them |
-| `createTheme(base, overrides?)` | Returns a frozen copy with lowercase colors. Throws a `TypeError` on a missing role, an unknown key or another color format. An override of `undefined` keeps the base color |
-| `checkContrast(theme)` | Returns a `ContrastFailure` for each pair below its limit. An empty list means the theme is readable |
+| Export                               | Purpose                                                                                                                                                                      |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `themeRoles`, `ThemeRole`            | The only list of roles                                                                                                                                                       |
+| `Theme`, `ThemeOverrides`            | One `#rrggbb` color for every role, or for some of them                                                                                                                      |
+| `createTheme(base, overrides?)`      | Returns a frozen copy with lowercase colors. Throws a `TypeError` on a missing role, an unknown key or another color format. An override of `undefined` keeps the base color |
+| `checkContrast(theme)`               | Returns a `ContrastFailure` for each pair below its limit. An empty list means the theme is readable                                                                         |
 | `themeFromDtcg(tokens)` from `/dtcg` | Converts a flat group of color tokens, one per role, to a `Theme`. Throws a `TypeError` on aliases, references, nested tokens, transparency and color spaces other than sRGB |
 
-| Role | Use |
-| --- | --- |
-| `surface`, `panel` | Page background, background of a raised area |
-| `text`, `muted` | Main text, secondary text |
-| `accent`, `onAccent` | Main action and the text on it |
-| `border` | Dividers, the outline of a panel and the fill of a neutral button |
-| `controlBorder` | Outline of a field or another control that is recognized by it |
-| `focus` | Focus indicator |
-| `danger` | Errors and destructive actions |
+| Role                 | Use                                                               |
+| -------------------- | ----------------------------------------------------------------- |
+| `surface`, `panel`   | Page background, background of a raised area                      |
+| `text`, `muted`      | Main text, secondary text                                         |
+| `accent`, `onAccent` | Main action and the text on it                                    |
+| `border`             | Dividers, the outline of a panel and the fill of a neutral button |
+| `controlBorder`      | Outline of a field or another control that is recognized by it    |
+| `focus`              | Focus indicator                                                   |
+| `danger`             | Errors and destructive actions                                    |
 
 `checkContrast` compares:
 

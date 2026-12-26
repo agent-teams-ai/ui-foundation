@@ -16,7 +16,8 @@ export const messages = {
   de: {
     open: "Projektnamen bearbeiten",
     title: "Projektbezeichnung ändern",
-    description: "Bearbeiten Sie einen künstlichen Wert. Die Anwendung ist für diesen Vorgang verantwortlich.",
+    description:
+      "Bearbeiten Sie einen künstlichen Wert. Die Anwendung ist für diesen Vorgang verantwortlich.",
     label: "Vollständige Projektbezeichnung einschließlich Versionskennzeichnung",
     hint: "Die Bezeichnung erscheint in sämtlichen Projektübersichten",
     required: "Eine nicht leere Projektbezeichnung ist erforderlich",

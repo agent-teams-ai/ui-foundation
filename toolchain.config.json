@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "profile": "typescript-node",
+  "typecheck": {
+    "projects": [
+      "packages/theme/tsconfig.json",
+      "packages/electron-shell/tsconfig.json",
+      "packages/ui-tamagui/tsconfig.json"
+    ]
+  },
+  "lint": {
+    "config": ".oxlintrc.type-aware.json",
+    "paths": ["packages/theme", "packages/electron-shell", "packages/ui-tamagui"],
+    "syntax": {
+      "config": ".oxlintrc.json",
+      "paths": ["packages", "fixtures", ".github/scripts"]
+    }
+  },
+  "format": {
+    "paths": ["packages", "fixtures", ".github/scripts", "toolchain.config.json"]
+  }
+}

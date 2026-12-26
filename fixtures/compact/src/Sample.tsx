@@ -36,12 +36,16 @@ export default function Sample({
   const field = useRef<TextFieldHandle>(null);
 
   useEffect(() => {
-    if (error && !pending) field.current?.focus();
+    if (error && !pending) {
+      field.current?.focus();
+    }
   }, [error, pending]);
 
   function setDialog(next: boolean) {
     // A save cannot be taken back, so a close request waits for its result.
-    if (busy.current && !next) return;
+    if (busy.current && !next) {
+      return;
+    }
     generation.current++;
     if (next) {
       setDraft(value);
@@ -50,7 +54,9 @@ export default function Sample({
     setOpen(next);
   }
   async function save() {
-    if (busy.current) return;
+    if (busy.current) {
+      return;
+    }
     if (!draft.trim()) {
       setError("required");
       field.current?.focus();
@@ -61,8 +67,12 @@ export default function Sample({
     setError(undefined);
     setAttempts((count) => count + 1);
     const token = generation.current;
-    await new Promise<void>((resolve) => setTimeout(resolve, saveDelay));
-    if (generation.current !== token) return;
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, saveDelay);
+    });
+    if (generation.current !== token) {
+      return;
+    }
     busy.current = false;
     setPending(false);
     if (draft.trim() === "reject") {
@@ -74,11 +84,22 @@ export default function Sample({
   }
 
   return (
-    <TamaguiProvider config={config} disableInjectCSS={stylesInstalled} defaultTheme={theme} isSubtreeRoot>
+    <TamaguiProvider
+      config={config}
+      disableInjectCSS={stylesInstalled}
+      defaultTheme={theme}
+      isSubtreeRoot
+    >
       <YStack role={landmark} aria-label={heading} p={12} gap={12} backgroundColor="surface">
-        <Text render="h1" color="text">{heading}</Text>
-        <Text color="text" testID="saved-value">{value}</Text>
-        <Text color="success" testID="attempts">{attempts}</Text>
+        <Text render="h1" color="text">
+          {heading}
+        </Text>
+        <Text color="text" testID="saved-value">
+          {value}
+        </Text>
+        <Text color="success" testID="attempts">
+          {attempts}
+        </Text>
         <Dialog
           open={open}
           onOpenChange={setDialog}
@@ -88,7 +109,9 @@ export default function Sample({
           actions={
             <YStack gap={8}>
               {/* The button keeps its name; progress is announced separately. */}
-              <Text role="status" aria-live="polite" color="muted">{pending ? text.saving : ""}</Text>
+              <Text role="status" aria-live="polite" color="muted">
+                {pending ? text.saving : ""}
+              </Text>
               <XStack gap={8} flexWrap="wrap" justify="flex-end">
                 <Button label={text.cancel} disabled={pending} onPress={() => setDialog(false)} />
                 <Button

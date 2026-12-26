@@ -29,12 +29,20 @@ export const dark = createTheme(light, {
   danger: "#ff9ea8",
 });
 for (const theme of [light, dark]) {
-  if (checkContrast(theme).length > 0) throw new Error("The palette of this product is not readable");
+  if (checkContrast(theme).length > 0) {
+    throw new Error("The palette of this product is not readable");
+  }
 }
 
 // Built-in families, so the fixture does not load font files.
 const family = Platform.select({ ios: "Georgia", android: "serif", default: "Georgia, serif" });
-const font = createFont({ family, size: { 4: 16 }, lineHeight: { 4: 24 }, weight: { 4: "400" }, letterSpacing: { 4: 0 } });
+const font = createFont({
+  family,
+  size: { 4: 16 },
+  lineHeight: { 4: 24 },
+  weight: { 4: "400" },
+  letterSpacing: { 4: 0 },
+});
 const base = createUiConfig({
   themes: {
     // `offline` belongs to this product only.
@@ -44,12 +52,22 @@ const base = createUiConfig({
   fonts: { body: font, heading: font },
 });
 const twice = <Scale extends object>(scale: Scale) =>
-  Object.fromEntries(Object.entries(scale).map(([key, value]) => [key, typeof value === "number" ? value * 2 : value])) as Scale;
+  Object.fromEntries(
+    Object.entries(scale).map(([key, value]) => [
+      key,
+      typeof value === "number" ? value * 2 : value,
+    ]),
+  ) as Scale;
 
 /** Roomy: spacing and sizes differ from the defaults on purpose. */
 export const config = createTamagui({
   ...base,
-  tokens: { ...base.tokens, space: twice(base.tokens.space), size: twice(base.tokens.size), radius: { ...base.tokens.radius, md: 14 } },
+  tokens: {
+    ...base.tokens,
+    space: twice(base.tokens.space),
+    size: twice(base.tokens.size),
+    radius: { ...base.tokens.radius, md: 14 },
+  },
 });
 
 type Config = typeof config;

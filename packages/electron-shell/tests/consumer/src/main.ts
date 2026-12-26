@@ -6,7 +6,14 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { createAppWindow, registerAppScheme, serveApp } from "@agent-teams/electron-shell";
-import { app, BrowserWindow, shell, type DownloadItem, type Event, type WebContents } from "electron";
+import {
+  app,
+  BrowserWindow,
+  shell,
+  type DownloadItem,
+  type Event,
+  type WebContents,
+} from "electron";
 
 /** "defaults" passes only the root, "configured" also uses every product option. */
 const configured = process.env["SHELL_CASE"] === "configured";
@@ -44,14 +51,20 @@ async function checkPage(contents: WebContents): Promise<void> {
   assert.equal(await run("globalThis.inlineScriptRan"), undefined, "inline script is refused");
   assert.equal(await run("globalThis.evalRan"), false, "eval is refused");
   // executeJavaScript itself may bypass the policy, so a page event handler proves the refusal.
-  await run(`document.body.setAttribute("onclick", "globalThis.handlerRan = true"); document.body.click()`);
+  await run(
+    `document.body.setAttribute("onclick", "globalThis.handlerRan = true"); document.body.click()`,
+  );
   assert.equal(await run("globalThis.handlerRan"), undefined, "inline handler is refused");
   await run(`{
     const style = document.createElement("style");
     style.textContent = "body { color: rgb(9, 9, 9) }";
     document.head.append(style);
   }`);
-  assert.equal(await run("getComputedStyle(document.body).color"), "rgb(1, 2, 3)", "new style is refused");
+  assert.equal(
+    await run("getComputedStyle(document.body).color"),
+    "rgb(1, 2, 3)",
+    "new style is refused",
+  );
 
   // The policy allows packaged style elements, not style attributes. Trusted scripts can set properties.
   const styled = "getComputedStyle(document.getElementById('styled')).color";
@@ -155,7 +168,9 @@ async function checkPage(contents: WebContents): Promise<void> {
   assert.equal(await run("Notification.requestPermission()"), configured ? "granted" : "denied");
   assert.equal(await permission("geolocation"), "denied");
   assert.equal(
-    await run(`navigator.mediaDevices.getUserMedia({ audio: true }).then(() => "granted", ({ name }) => name)`),
+    await run(
+      `navigator.mediaDevices.getUserMedia({ audio: true }).then(() => "granted", ({ name }) => name)`,
+    ),
     "NotAllowedError",
   );
 }
@@ -167,7 +182,9 @@ async function downloadAfter(contents: WebContents, action: () => Promise<void>)
     resolve({ url: item.getURL(), blocked: event.defaultPrevented });
     event.preventDefault();
   });
-  const timer = setTimeout(() => reject(new Error("No download started")), 15_000);
+  const timer = setTimeout(() => {
+    reject(new Error("No download started"));
+  }, 15_000);
   try {
     await action();
     return await promise;
@@ -194,12 +211,15 @@ async function checkDownloads(contents: WebContents, foreign: string): Promise<v
     { url: `${foreign}/download`, blocked: true },
   );
   const generated = await downloadAfter(contents, () =>
-    contents.executeJavaScript(`{
+    contents.executeJavaScript(
+      `{
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob(["generated"]));
       link.download = "generated.txt";
       link.click();
-    }`, true),
+    }`,
+      true,
+    ),
   );
   assert.match(generated.url, /^blob:app:\/\/local\//u);
   assert.equal(generated.blocked, false, "generated files can be saved");
@@ -214,7 +234,9 @@ async function checkNavigation(contents: WebContents): Promise<void> {
     }
     response.end("foreign");
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => {
+    server.listen(0, "127.0.0.1", resolve);
+  });
   const foreign = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   try {
     // The server is reachable, so an empty request list proves that the shell stopped the page.
@@ -224,13 +246,16 @@ async function checkNavigation(contents: WebContents): Promise<void> {
     );
     await contents.executeJavaScript(`location.assign("${foreign}/assign"); undefined`, true);
     await delay(500);
-    await contents.executeJavaScript(`{
+    await contents.executeJavaScript(
+      `{
       const link = document.createElement("a");
       link.href = "${foreign}/link";
       link.target = "_blank";
       document.body.append(link);
       link.click();
-    }`, true);
+    }`,
+      true,
+    );
     await delay(500);
     assert.deepEqual(requests, []);
     assert.equal(contents.getURL(), "app://local/");
@@ -242,7 +267,7 @@ async function checkNavigation(contents: WebContents): Promise<void> {
     await contents.loadURL("app://local/settings");
     assert.equal(await contents.executeJavaScript("globalThis.moduleRan"), true, "route fallback");
 
-    await contents.loadURL(`${foreign}/redirect`).catch(() => undefined);
+    await contents.loadURL(`${foreign}/redirect`).catch(() => {});
     await delay(500);
     assert.deepEqual(requests, ["/redirect"], "a foreign redirect is not followed");
   } finally {
@@ -255,7 +280,13 @@ async function checkNavigation(contents: WebContents): Promise<void> {
 async function checkExternalLinks(contents: WebContents, allowed: boolean): Promise<void> {
   opened.length = 0;
   const windows = BrowserWindow.getAllWindows().length;
-  for (const url of ["https://docs.example.com/a?b=1", "http://docs.example.com/", "file:///etc/hosts", "mailto:a@example.com", "app://local/"]) {
+  for (const url of [
+    "https://docs.example.com/a?b=1",
+    "http://docs.example.com/",
+    "file:///etc/hosts",
+    "mailto:a@example.com",
+    "app://local/",
+  ]) {
     await contents.executeJavaScript(`window.open(${JSON.stringify(url)}); undefined`, true);
   }
   await delay(300);
@@ -291,7 +322,9 @@ async function startLocalService(): Promise<void> {
     localRequests.push(request.headers.origin);
     socket.destroy();
   });
-  await new Promise<void>((resolve) => service.listen(0, "127.0.0.1", resolve));
+  await new Promise<void>((resolve) => {
+    service.listen(0, "127.0.0.1", resolve);
+  });
   localOrigin = `http://127.0.0.1:${(service.address() as AddressInfo).port}`;
 }
 
@@ -321,7 +354,9 @@ async function start(): Promise<void> {
     y: 0,
     width: 640,
     height: 480,
-    ...(configured ? { openExternalLinks: true, webPreferences: { preload, devTools: false, spellcheck: false } } : {}),
+    ...(configured
+      ? { openExternalLinks: true, webPreferences: { preload, devTools: false, spellcheck: false } }
+      : {}),
   });
   assert.ok(window);
   await checkPage(window.webContents);

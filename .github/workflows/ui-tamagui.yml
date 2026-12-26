@@ -31,6 +31,17 @@ jobs:
         with:
           node-version-file: .node-version
           package-manager-cache: false
+      # The type-aware rules read the declarations of the built packages.
+      - name: Formatting and lint of all packages
+        working-directory: .
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm format:check
+          for package in theme electron-shell ui-tamagui; do
+            pnpm --dir "packages/$package" install --frozen-lockfile --ignore-scripts
+            pnpm --dir "packages/$package" build
+          done
+          pnpm lint
       - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm sdk:check
         working-directory: packages/theme
         env: &archives

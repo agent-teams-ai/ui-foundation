@@ -1,4 +1,4 @@
-import { useRef, type ReactElement, type Ref } from "react";
+import { useRef, type ReactElement } from "react";
 import { useWindowDimensions } from "react-native";
 import { DialogFrame } from "./DialogFrame.js";
 import type { DialogProps } from "./dialogProps.js";
@@ -22,7 +22,9 @@ function maxPanelHeight(available: number): number {
 
 export function Dialog(props: DialogProps): ReactElement {
   const trigger = useRef<unknown>(null);
-  const requestClose = () => props.onOpenChange(false);
+  const requestClose = () => {
+    props.onOpenChange(false);
+  };
   useHardwareBack(props.open, requestClose);
   useFocusReturn(props.open, props.trigger ? trigger : undefined);
   const title = useScreenReaderEntry(props.open);
@@ -32,7 +34,7 @@ export function Dialog(props: DialogProps): ReactElement {
     <DialogFrame
       {...props}
       triggerRef={trigger}
-      titleRef={title as Ref<never>}
+      titleRef={title}
       // The primitive reports a press outside only on the web. A screen reader uses Back or the actions.
       overlay={{ onPress: requestClose, "aria-hidden": true }}
       // The layout is centered, so a bottom margin of the keyboard height keeps the panel above it.

@@ -15,19 +15,43 @@ export default function Gallery({ theme }: { readonly theme: ThemeName }) {
   const [left, setLeft] = useState(0);
   const [open, setOpen] = useState(false);
   // An argument, such as an event, would show up in the count.
-  const press = (...unexpected: unknown[]) => setPresses((count) => count + 1 + 100 * unexpected.length);
+  const press = (...unexpected: unknown[]) =>
+    setPresses((count) => count + 1 + 100 * unexpected.length);
   const icon = <Text color="text">+</Text>;
   return (
     <TamaguiProvider config={config} disableInjectCSS={stylesInstalled} defaultTheme={theme}>
       <YStack role="main" p={16} gap={12} backgroundColor="surface" minH="100vh">
-        <Text render="h1" color="text">Controls</Text>
+        <Text render="h1" color="text">
+          Controls
+        </Text>
         {sizes.map((size) => (
           <XStack key={size} gap={12} items="flex-end">
             {tones.map((tone) => (
-              <Button key={tone} testID={`${size}-${tone}`} size={size} tone={tone} label={`${tone} ${size}`} onPress={press} />
+              <Button
+                key={tone}
+                testID={`${size}-${tone}`}
+                size={size}
+                tone={tone}
+                label={`${tone} ${size}`}
+                onPress={press}
+              />
             ))}
-            <Button testID={`${size}-icon`} size={size} iconOnly icon={icon} label={`Add ${size}`} onPress={press} />
-            <TextField testID={`${size}-field`} size={size} label={`Field ${size}`} placeholder="Placeholder" value={value} onChange={setValue} />
+            <Button
+              testID={`${size}-icon`}
+              size={size}
+              iconOnly
+              icon={icon}
+              label={`Add ${size}`}
+              onPress={press}
+            />
+            <TextField
+              testID={`${size}-field`}
+              size={size}
+              label={`Field ${size}`}
+              placeholder="Placeholder"
+              value={value}
+              onChange={setValue}
+            />
           </XStack>
         ))}
         <XStack gap={12}>
@@ -35,9 +59,17 @@ export default function Gallery({ theme }: { readonly theme: ThemeName }) {
           <Button pending iconOnly icon={icon} label="Working icon" onPress={press} />
           <Button disabled label="Unavailable" onPress={press} />
           {/* Shows that the host config does change plain Tamagui controls. */}
-          <PlainButton testID="plain" self="center">Plain</PlainButton>
+          <PlainButton testID="plain" self="center">
+            Plain
+          </PlainButton>
         </XStack>
-        <TextField label="Email" type="email" autoComplete="username" value={email} onChange={setEmail} />
+        <TextField
+          label="Email"
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={setEmail}
+        />
         <TextField
           label="Password"
           type="password"
@@ -47,10 +79,14 @@ export default function Gallery({ theme }: { readonly theme: ThemeName }) {
           onChange={setPassword}
           onBlur={() => setLeft((count) => count + 1)}
         />
-        <Text testID="left" color="text">{left}</Text>
+        <Text testID="left" color="text">
+          {left}
+        </Text>
         <TextField label="Locked" value="Read only" readOnly onChange={press} />
         <TextField label="Off" value="Disabled" disabled onChange={press} />
-        <Text testID="presses" color="text">{presses}</Text>
+        <Text testID="presses" color="text">
+          {presses}
+        </Text>
         <Button label="Delete" tone="danger" onPress={() => setOpen(true)} />
         {/* No trigger: the button above only sets the state. */}
         <Dialog

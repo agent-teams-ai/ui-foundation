@@ -41,7 +41,8 @@ void test("serves files inside the root with type, policy and nosniff", async ()
 });
 
 void test("a byte range returns exactly that part, from inside the root only", async () => {
-  const range = (value: string, url = "app://local/app.js") => handle(new Request(url, { headers: { range: value } }));
+  const range = (value: string, url = "app://local/app.js") =>
+    handle(new Request(url, { headers: { range: value } }));
   for (const [value, body, contentRange] of [
     ["bytes=0-", "script", "bytes 0-5/6"],
     ["bytes=1-3", "cri", "bytes 1-3/6"],
@@ -67,21 +68,33 @@ void test("a byte range returns exactly that part, from inside the root only", a
     assert.equal(response.status, 200, value);
     assert.equal(await response.text(), "script");
   }
-  for (const name of ["outer-link.txt", "outer-directory/secret.txt", "%2e%2e%2fsecret.txt", "nested"]) {
+  for (const name of [
+    "outer-link.txt",
+    "outer-directory/secret.txt",
+    "%2e%2e%2fsecret.txt",
+    "nested",
+  ]) {
     assert.ok([400, 404].includes((await range("bytes=0-", `app://local/${name}`)).status), name);
   }
 });
 
-void test("a file that cannot be read is a 404, with a range too", {
-  skip: process.platform === "win32" || process.getuid?.() === 0,
-}, async () => {
-  const file = path.join(base, "root", "unreadable.wav");
-  await writeFile(file, "sound");
-  await chmod(file, 0o000);
-  for (const headers of [{}, { range: "bytes=0-" }]) {
-    assert.equal((await handle(new Request("app://local/unreadable.wav", { headers }))).status, 404);
-  }
-});
+void test(
+  "a file that cannot be read is a 404, with a range too",
+  {
+    skip: process.platform === "win32" || process.getuid?.() === 0,
+  },
+  async () => {
+    const file = path.join(base, "root", "unreadable.wav");
+    await writeFile(file, "sound");
+    await chmod(file, 0o000);
+    for (const headers of [{}, { range: "bytes=0-" }]) {
+      assert.equal(
+        (await handle(new Request("app://local/unreadable.wav", { headers }))).status,
+        404,
+      );
+    }
+  },
+);
 
 void test("returns the page for unknown document routes only", async () => {
   const page = await get("app://local/settings", "text/html");

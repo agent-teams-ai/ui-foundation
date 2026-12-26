@@ -5,8 +5,12 @@ import { Keyboard } from "react-native";
 export function useKeyboardInset(): number {
   const [inset, setInset] = useState(() => Keyboard.metrics()?.height ?? 0);
   useEffect(() => {
-    const shown = Keyboard.addListener("keyboardDidShow", (event) => setInset(event.endCoordinates.height));
-    const hidden = Keyboard.addListener("keyboardDidHide", () => setInset(0));
+    const shown = Keyboard.addListener("keyboardDidShow", (event) => {
+      setInset(event.endCoordinates.height);
+    });
+    const hidden = Keyboard.addListener("keyboardDidHide", () => {
+      setInset(0);
+    });
     return () => {
       shown.remove();
       hidden.remove();

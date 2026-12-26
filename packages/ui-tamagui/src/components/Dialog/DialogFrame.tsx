@@ -35,18 +35,35 @@ export function DialogFrame({
   const hasTrigger = Boolean(trigger);
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" && hasTrigger && triggerRef.current === null) {
-      console.warn("Dialog: the trigger does not pass on `ref`. It must pass `ref`, `onPress` and `aria-*` to its button.");
+      console.warn(
+        "Dialog: the trigger does not pass on `ref`. It must pass `ref`, `onPress` and `aria-*` to its button.",
+      );
     }
   }, [hasTrigger, triggerRef]);
   return (
     <Primitive modal open={open} onOpenChange={onOpenChange}>
-      {trigger ? <Primitive.Trigger asChild ref={triggerRef as Ref<never>}>{trigger}</Primitive.Trigger> : null}
+      {trigger ? (
+        <Primitive.Trigger asChild ref={triggerRef as Ref<never>}>
+          {trigger}
+        </Primitive.Trigger>
+      ) : null}
       <Primitive.FocusScope loop trapped focusOnIdle={false}>
         <Primitive.Portal>
           <Primitive.Overlay backgroundColor="rgba(0, 0, 0, 0.5)" {...overlay} />
-          <Primitive.Content width="90%" maxWidth={560} backgroundColor={roleToken("panel")} borderColor={roleToken("border")} {...panel}>
+          <Primitive.Content
+            width="90%"
+            maxWidth={560}
+            backgroundColor={roleToken("panel")}
+            borderColor={roleToken("border")}
+            {...panel}
+          >
             {/* A low window and large text must still reach every action. */}
-            <ScrollView flexGrow={0} flexShrink={1} margin={-OUTLINE_ROOM} keyboardShouldPersistTaps="handled">
+            <ScrollView
+              flexGrow={0}
+              flexShrink={1}
+              margin={-OUTLINE_ROOM}
+              keyboardShouldPersistTaps="handled"
+            >
               <YStack gap={12} padding={OUTLINE_ROOM}>
                 <Primitive.Title
                   ref={titleRef ?? null}
@@ -57,7 +74,12 @@ export function DialogFrame({
                 >
                   {title}
                 </Primitive.Title>
-                <Primitive.Description fontFamily="body" fontSize={16} lineHeight="24px" color={roleToken("muted")}>
+                <Primitive.Description
+                  fontFamily="body"
+                  fontSize={16}
+                  lineHeight="24px"
+                  color={roleToken("muted")}
+                >
                   {description}
                 </Primitive.Description>
                 {children}

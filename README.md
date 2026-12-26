@@ -53,6 +53,14 @@ and [Package releases](docs/architecture/releases.md) describes publication.
   and [Live Module Updates](https://github.com/agent-teams-ai/live-module-updates):
   extension admission and update mechanisms in their qualified scopes.
 
+## Development
+
+Install the root and the packages with `pnpm install --frozen-lockfile --ignore-scripts`
+and build the packages, because the type-aware rules read their declarations.
+Then `pnpm lint` and `pnpm format:check` in the root check all packages with
+[Stack Toolchain](https://github.com/agent-teams-ai/engineering-foundation/blob/main/packages/stack-toolchain/README.md).
+The tests of each package are described in its README.
+
 ## SDK engineering
 
 The packages follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), embedded profile. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence; it qualifies no package. What was checked for each package is in its adoption record: [theme](packages/theme/README.md#adoption-record), [components](packages/ui-tamagui/README.md#adoption-record) and [Electron shell](packages/electron-shell/README.md#adoption-record).

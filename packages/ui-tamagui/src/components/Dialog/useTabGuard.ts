@@ -5,7 +5,10 @@ const stack: RefObject<HTMLElement | null>[] = [];
 
 function tabbable(container: HTMLElement): HTMLElement[] {
   return [...container.querySelectorAll<HTMLElement>("*")].filter(
-    (element) => element.tabIndex >= 0 && !element.matches(":disabled") && element.checkVisibility({ visibilityProperty: true }),
+    (element) =>
+      element.tabIndex >= 0 &&
+      !element.matches(":disabled") &&
+      element.checkVisibility({ visibilityProperty: true }),
   );
 }
 
@@ -16,20 +19,34 @@ function tabbable(container: HTMLElement): HTMLElement[] {
  */
 export function useTabGuard(open: boolean, content: RefObject<HTMLElement | null>): void {
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     stack.push(content);
     const onKeyDown = (event: KeyboardEvent) => {
       const panel = content.current;
-      if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.defaultPrevented || panel === null || stack.at(-1) !== content) return;
+      if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+      if (event.defaultPrevented || panel === null || stack.at(-1) !== content) {
+        return;
+      }
       const active = document.activeElement;
       // Focus elsewhere, for example in a menu opened from the dialog, is not ours to move.
-      const lost = active === null || active === document.body || active === panel || active.matches(":disabled");
-      if (!lost) return;
+      const lost =
+        active === null ||
+        active === document.body ||
+        active === panel ||
+        active.matches(":disabled");
+      if (!lost) {
+        return;
+      }
       event.preventDefault();
       const controls = tabbable(panel);
       const target = event.shiftKey ? controls.at(-1) : controls[0];
-      if (target === undefined) panel.tabIndex = -1;
+      if (target === undefined) {
+        panel.tabIndex = -1;
+      }
       (target ?? panel).focus();
     };
     document.addEventListener("keydown", onKeyDown, true);

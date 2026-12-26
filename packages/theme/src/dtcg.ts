@@ -10,7 +10,9 @@ function isFields(value: unknown): value is Fields {
 
 /** Whether the value is a token or a group with a token at any depth. */
 function containsToken(value: unknown): boolean {
-  return isFields(value) && (Object.hasOwn(value, "$value") || Object.values(value).some(containsToken));
+  return (
+    isFields(value) && (Object.hasOwn(value, "$value") || Object.values(value).some(containsToken))
+  );
 }
 
 function ownType(value: Fields): unknown {
@@ -22,8 +24,12 @@ function toHex(value: unknown, role: string): string {
     throw new TypeError(`Unresolved or unsupported color: ${role}`);
   }
   const { colorSpace, components, alpha } = value;
-  if (colorSpace !== "srgb") throw new TypeError(`Color is not sRGB: ${role}`);
-  if (alpha !== undefined && alpha !== 1) throw new TypeError(`Color is not opaque: ${role}`);
+  if (colorSpace !== "srgb") {
+    throw new TypeError(`Color is not sRGB: ${role}`);
+  }
+  if (alpha !== undefined && alpha !== 1) {
+    throw new TypeError(`Color is not opaque: ${role}`);
+  }
   if (
     !Array.isArray(components) ||
     components.length !== 3 ||
@@ -46,18 +52,30 @@ function toHex(value: unknown, role: string): string {
  * references, nested tokens and tokens that are not roles. Metadata added by a token tool is ignored.
  */
 export function themeFromDtcg(tokens: unknown): Theme {
-  if (!isFields(tokens)) throw new TypeError("Tokens must be a group of color tokens");
+  if (!isFields(tokens)) {
+    throw new TypeError("Tokens must be a group of color tokens");
+  }
   // Without a prototype, a token named `__proto__` is an unknown role like any other.
   const colors = Object.create(null) as Record<string, string>;
   for (const [name, token] of Object.entries(tokens)) {
-    if (groupProperties.has(name)) continue;
-    if (name.startsWith("$")) throw new TypeError(`Unresolved group property: ${name}`);
+    if (groupProperties.has(name)) {
+      continue;
+    }
+    if (name.startsWith("$")) {
+      throw new TypeError(`Unresolved group property: ${name}`);
+    }
     if (!isFields(token) || !Object.hasOwn(token, "$value")) {
       throw new TypeError(`Not a color token: ${name}`);
     }
-    if (Object.hasOwn(token, "$ref")) throw new TypeError(`Unresolved reference: ${name}`);
+    if (Object.hasOwn(token, "$ref")) {
+      throw new TypeError(`Unresolved reference: ${name}`);
+    }
     // Style Dictionary keeps the source token under `original`.
-    if (Object.entries(token).some(([key, value]) => !key.startsWith("$") && key !== "original" && containsToken(value))) {
+    if (
+      Object.entries(token).some(
+        ([key, value]) => !key.startsWith("$") && key !== "original" && containsToken(value),
+      )
+    ) {
       throw new TypeError(`Nested token: ${name}`);
     }
     if ((ownType(token) ?? ownType(tokens)) !== "color") {

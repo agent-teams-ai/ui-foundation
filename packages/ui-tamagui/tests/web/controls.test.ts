@@ -4,18 +4,26 @@ import type { Locator, Page } from "playwright";
 import { openDialog, SAVING, scenario, style, waitForFocus, type Scenario } from "./support.ts";
 
 function luminance(color: string): number {
-  const [red, green, blue] = color.match(/[\d.]+/gu)!.slice(0, 3).map((part) => {
-    const value = Number(part) / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
+  const [red, green, blue] = color
+    .match(/[\d.]+/gu)!
+    .slice(0, 3)
+    .map((part) => {
+      const value = Number(part) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 function contrast(first: string, second: string): number {
-  const [low, high] = [luminance(first), luminance(second)].sort((x, y) => x - y) as [number, number];
+  const [low, high] = [luminance(first), luminance(second)].toSorted((x, y) => x - y) as [
+    number,
+    number,
+  ];
   return (high + 0.05) / (low + 0.05);
 }
 async function openGallery(open: Scenario["open"], theme: "light" | "dark"): Promise<Page> {
-  const page = await open(`/?view=gallery&theme=${theme}`, { viewport: { width: 1280, height: 1200 } });
+  const page = await open(`/?view=gallery&theme=${theme}`, {
+    viewport: { width: 1280, height: 1200 },
+  });
   const text = luminance(await style(page.getByRole("heading", { name: "Controls" }), "color"));
   assert.equal(text < 0.5 ? "light" : "dark", theme, "the page has the requested theme");
   return page;
@@ -23,7 +31,9 @@ async function openGallery(open: Scenario["open"], theme: "light" | "dark"): Pro
 async function assertAccessible(page: Page, state: string): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze();
   assert.deepEqual(
-    violations.flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.target.join(" ")}: ${node.failureSummary}`)),
+    violations.flatMap(({ id, nodes }) =>
+      nodes.map((node) => `${id}: ${node.target.join(" ")}: ${node.failureSummary}`),
+    ),
     [],
     state,
   );
@@ -35,7 +45,9 @@ scenario("sizes do not depend on the host config", async ({ name, open }) => {
     for (const part of ["primary", "neutral", "danger", "icon", "field"]) {
       const box = (await page.getByTestId(`${size}-${part}`).boundingBox())!;
       assert.equal(Math.round(box.height), height, `${size} ${part}`);
-      if (part === "icon") assert.equal(Math.round(box.width), height, "square");
+      if (part === "icon") {
+        assert.equal(Math.round(box.width), height, "square");
+      }
     }
   }
   // The same config makes plain Tamagui buttons smaller here and larger there; the default is 38.
@@ -71,15 +83,23 @@ scenario("button names, pending and disabled", async ({ open }) => {
   assert.equal(await presses.innerText(), "1");
 });
 
+const attributes = (field: Locator) =>
+  field.evaluate((element) =>
+    ["type", "autocomplete", "autocapitalize", "maxlength"].map((name) =>
+      element.getAttribute(name),
+    ),
+  );
 scenario("a sign-in form", async ({ open }) => {
   const page = await open("/?view=gallery");
   const email = page.getByRole("textbox", { name: "Email" });
   const password = page.getByLabel("Password");
-  const attributes = (field: Locator) =>
-    field.evaluate((element) => ["type", "autocomplete", "autocapitalize", "maxlength"].map((name) => element.getAttribute(name)));
   assert.deepEqual(await attributes(email), ["email", "username", "off", null]);
   assert.deepEqual(await attributes(password), ["password", "current-password", "off", "8"]);
-  assert.deepEqual(await attributes(page.getByTestId("md-field")), ["text", null, null, null], "nothing is set without a reason");
+  assert.deepEqual(
+    await attributes(page.getByTestId("md-field")),
+    ["text", null, null, null],
+    "nothing is set without a reason",
+  );
   await password.focus();
   await page.keyboard.type("0123456789");
   assert.equal(await password.inputValue(), "01234567");
@@ -88,20 +108,26 @@ scenario("a sign-in form", async ({ open }) => {
   await page.getByTestId("left").getByText("1").waitFor();
 });
 
-scenario("the outline of a field is visible on the page and in a dialog", async ({ fixture, open }) => {
-  for (const theme of ["light", "dark"] as const) {
-    const page = await open(`/?theme=${theme}`);
-    const { dialog, field } = await openDialog(page, fixture.labels.en);
-    await dialog.getByRole("button", { name: "Cancel" }).focus();
-    const outline = await style(field, "border-top-color");
-    for (const [name, background] of Object.entries({
-      field: await style(field, "background-color"),
-      panel: await style(dialog, "background-color"),
-    })) {
-      assert.ok(contrast(outline, background) >= 3, `${theme}: ${outline} on ${name} ${background}`);
+scenario(
+  "the outline of a field is visible on the page and in a dialog",
+  async ({ fixture, open }) => {
+    for (const theme of ["light", "dark"] as const) {
+      const page = await open(`/?theme=${theme}`);
+      const { dialog, field } = await openDialog(page, fixture.labels.en);
+      await dialog.getByRole("button", { name: "Cancel" }).focus();
+      const outline = await style(field, "border-top-color");
+      for (const [name, background] of Object.entries({
+        field: await style(field, "background-color"),
+        panel: await style(dialog, "background-color"),
+      })) {
+        assert.ok(
+          contrast(outline, background) >= 3,
+          `${theme}: ${outline} on ${name} ${background}`,
+        );
+      }
     }
-  }
-});
+  },
+);
 
 scenario("text contrast of every tone at rest, hovered and pressed", async ({ open }) => {
   for (const theme of ["light", "dark"] as const) {
@@ -122,9 +148,16 @@ scenario("text contrast of every tone at rest, hovered and pressed", async ({ op
       const pressed = await look();
       await page.mouse.up();
       for (const [state, { fill, text, opacity }] of Object.entries({ rest, hover, pressed })) {
-        assert.ok(contrast(fill, text) >= 4.5 && opacity === "1", `${tone} ${state}: ${text} on ${fill}, opacity ${opacity}`);
+        assert.ok(
+          contrast(fill, text) >= 4.5 && opacity === "1",
+          `${tone} ${state}: ${text} on ${fill}, opacity ${opacity}`,
+        );
       }
-      assert.equal(new Set([rest, hover, pressed].map((value) => JSON.stringify(value))).size, 3, `${tone}: states look different`);
+      assert.equal(
+        new Set([rest, hover, pressed].map((value) => JSON.stringify(value))).size,
+        3,
+        `${tone}: states look different`,
+      );
     }
   }
 });
@@ -138,20 +171,35 @@ scenario("axe and focus outlines in the dialog, both themes", async ({ fixture, 
     await field.focus();
     const panel = await style(dialog, "background-color");
     for (const [name, control] of Object.entries({ field, cancel, save })) {
-      for (let step = 0; step < 6 && !(await control.evaluate((element) => element === document.activeElement)); step++) {
+      for (
+        let step = 0;
+        step < 6 && !(await control.evaluate((element) => element === document.activeElement));
+        step++
+      ) {
         await page.keyboard.press("Tab");
       }
       await waitForFocus(control);
       const outline = await control.evaluate((element) => {
-        const { outlineColor, outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(element);
+        const { outlineColor, outlineStyle, outlineWidth, outlineOffset } =
+          getComputedStyle(element);
         const width = outlineStyle === "none" ? 0 : Number.parseFloat(outlineWidth);
         const room = width + Number.parseFloat(outlineOffset) - 0.5; // for rounding
         const rect = element.getBoundingClientRect();
         let clipped = false; // by an ancestor that scrolls
-        for (let box = element.parentElement; box && box !== document.body; box = box.parentElement) {
-          if (getComputedStyle(box).overflowX === "visible") continue;
+        for (
+          let box = element.parentElement;
+          box && box !== document.body;
+          box = box.parentElement
+        ) {
+          if (getComputedStyle(box).overflowX === "visible") {
+            continue;
+          }
           const area = box.getBoundingClientRect();
-          clipped ||= rect.left - room < area.left || rect.right + room > area.right || rect.top - room < area.top || rect.bottom + room > area.bottom;
+          clipped ||=
+            rect.left - room < area.left ||
+            rect.right + room > area.right ||
+            rect.top - room < area.top ||
+            rect.bottom + room > area.bottom;
         }
         return { color: outlineColor, width, clipped };
       });
@@ -172,7 +220,8 @@ scenario("axe and focus outlines in the dialog, both themes", async ({ fixture, 
     if (theme === "initial") {
       await dialog.getByRole("button", { name: "Switch theme" }).click();
       await page.waitForFunction(
-        (previous) => getComputedStyle(document.querySelector('[role="dialog"]')!).backgroundColor !== previous,
+        (previous) =>
+          getComputedStyle(document.querySelector('[role="dialog"]')!).backgroundColor !== previous,
         panel,
       );
     }
@@ -180,5 +229,7 @@ scenario("axe and focus outlines in the dialog, both themes", async ({ fixture, 
 });
 
 scenario("axe on every control", async ({ open }) => {
-  for (const theme of ["light", "dark"] as const) await assertAccessible(await openGallery(open, theme), theme);
+  for (const theme of ["light", "dark"] as const) {
+    await assertAccessible(await openGallery(open, theme), theme);
+  }
 });

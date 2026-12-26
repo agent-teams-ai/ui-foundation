@@ -1,6 +1,11 @@
 import { isLocalUrl } from "./routes.js";
 
-const grantable = ["clipboard-read", "clipboard-sanitized-write", "fullscreen", "notifications"] as const;
+const grantable = [
+  "clipboard-read",
+  "clipboard-sanitized-write",
+  "fullscreen",
+  "notifications",
+] as const;
 
 /** Browser permissions a product may grant to its own page. Everything else is always refused. */
 export type AppPermission = (typeof grantable)[number];

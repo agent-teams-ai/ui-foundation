@@ -45,28 +45,28 @@ app.on("window-all-closed", () => {
 
 ## API
 
-| Export | Purpose |
-| --- | --- |
-| `registerAppScheme()` | Registers `app://`. Call it once while the main module loads. Electron keeps only one such registration, so do not call `protocol.registerSchemesAsPrivileged` elsewhere |
-| `serveApp(options)` | Serves files and sets the policy and permission rules on the default session. Call it once after the application is ready and before the first window |
+| Export                      | Purpose                                                                                                                                                                                                     |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `registerAppScheme()`       | Registers `app://`. Call it once while the main module loads. Electron keeps only one such registration, so do not call `protocol.registerSchemesAsPrivileged` elsewhere                                    |
+| `serveApp(options)`         | Serves files and sets the policy and permission rules on the default session. Call it once after the application is ready and before the first window                                                       |
 | `createAppWindow(options?)` | Opens `app://local/` and returns the `BrowserWindow`, or `undefined` if the window was closed before the page loaded. If loading fails or `index.html` cannot be served, it destroys the window and rejects |
 
 `serveApp` options:
 
-| Option | Default | Meaning |
-| --- | --- | --- |
-| `root` | required | Absolute directory with `index.html`, which must not be a link to a file outside. The page can read every file in it, so keep only the web build there |
-| `connectSrc` | none | Exact `https` and `wss` origins, for example `https://api.example.com`. Paths, wildcards, default ports and other schemes are refused. For a [local service](#local-services) also `http` and `ws` on `127.0.0.1` with a port. An `https` server must allow the `app://local` origin through CORS, a `wss` server receives it in the `Origin` header |
-| `blobImages` | `false` | The page can show images it made itself, for example a preview from `URL.createObjectURL(file)` |
-| `webAssembly` | `false` | The page can compile WebAssembly (`'wasm-unsafe-eval'`). JavaScript `eval` stays refused |
-| `permissions` | none | Any of `clipboard-read`, `clipboard-sanitized-write`, `fullscreen`, `notifications` |
+| Option        | Default  | Meaning                                                                                                                                                                                                                                                                                                                                              |
+| ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `root`        | required | Absolute directory with `index.html`, which must not be a link to a file outside. The page can read every file in it, so keep only the web build there                                                                                                                                                                                               |
+| `connectSrc`  | none     | Exact `https` and `wss` origins, for example `https://api.example.com`. Paths, wildcards, default ports and other schemes are refused. For a [local service](#local-services) also `http` and `ws` on `127.0.0.1` with a port. An `https` server must allow the `app://local` origin through CORS, a `wss` server receives it in the `Origin` header |
+| `blobImages`  | `false`  | The page can show images it made itself, for example a preview from `URL.createObjectURL(file)`                                                                                                                                                                                                                                                      |
+| `webAssembly` | `false`  | The page can compile WebAssembly (`'wasm-unsafe-eval'`). JavaScript `eval` stays refused                                                                                                                                                                                                                                                             |
+| `permissions` | none     | Any of `clipboard-read`, `clipboard-sanitized-write`, `fullscreen`, `notifications`                                                                                                                                                                                                                                                                  |
 
 `createAppWindow` takes the usual `BrowserWindow` options. In `webPreferences`
 only `preload`, `devTools` and `spellcheck` are accepted. Invalid options throw
 a `TypeError`. One option is added:
 
-| Option | Default | Meaning |
-| --- | --- | --- |
+| Option              | Default | Meaning                                                                                                                                                                                                                          |
+| ------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `openExternalLinks` | `false` | A link with `target="_blank"` or a `window.open` call opens an `https` address in the default browser. Other schemes and addresses with a user name or password are ignored. An ordinary link to another site still does nothing |
 
 With `openExternalLinks` any script of the page can open any `https` address, also

@@ -129,35 +129,35 @@ the theme, then `size` and `tone`, then composition through `children`, `icon` a
 `size` is `sm` (32), `md` (40, default) or `lg` (48). The spacing of the host
 config does not change these heights. Use `lg` on touch screens.
 
-| `Button` | |
-| --- | --- |
-| `label` | Required. Visible text and accessible name |
-| `onPress` | Called without arguments. Optional, because a `Dialog` trigger gets it from the dialog |
-| `icon`, `iconOnly` | A ready element, hidden from assistive technology. With `iconOnly` the label is only the accessible name |
-| `tone` | `neutral` (default), `primary` or `danger` |
-| `pending` | Shows progress and ignores presses. Keeps focus and the name, sets `aria-busy` and `aria-disabled` |
-| `disabled` | Loses focus on web. During a save prefer `pending` on the pressed button |
-| `size`, `testID`, `ref.focus()` | |
-| `aria-pressed` | For a button that stays chosen. In native it is reported as "selected". The look does not change, so choose another `tone` or `icon` for it |
-| `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-describedby` | Passed through. Native has only `aria-expanded` |
+| `Button`                                                              |                                                                                                                                             |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`                                                               | Required. Visible text and accessible name                                                                                                  |
+| `onPress`                                                             | Called without arguments. Optional, because a `Dialog` trigger gets it from the dialog                                                      |
+| `icon`, `iconOnly`                                                    | A ready element, hidden from assistive technology. With `iconOnly` the label is only the accessible name                                    |
+| `tone`                                                                | `neutral` (default), `primary` or `danger`                                                                                                  |
+| `pending`                                                             | Shows progress and ignores presses. Keeps focus and the name, sets `aria-busy` and `aria-disabled`                                          |
+| `disabled`                                                            | Loses focus on web. During a save prefer `pending` on the pressed button                                                                    |
+| `size`, `testID`, `ref.focus()`                                       |                                                                                                                                             |
+| `aria-pressed`                                                        | For a button that stays chosen. In native it is reported as "selected". The look does not change, so choose another `tone` or `icon` for it |
+| `aria-haspopup`, `aria-expanded`, `aria-controls`, `aria-describedby` | Passed through. Native has only `aria-expanded`                                                                                             |
 
-| `TextField` | |
-| --- | --- |
-| `label`, `value`, `onChange` | Required. `onChange` gets the text |
-| `hint`, `error` | Text below the field. The error replaces the hint, marks the field invalid and is announced to a screen reader when it appears or changes |
-| `type` | `text` (default), `email`, `password` or `tel`. Hides a password and chooses the keyboard. The value is not checked |
-| `autoComplete` | `username`, `email`, `current-password`, `new-password`, `one-time-code`, `name`, `tel` or `off`, for password managers and the system. The names are the same on all platforms |
-| `maxLength` | Limits typing. A longer `value` is not cut |
-| `onBlur` | Focus left the field. Called without arguments |
-| `readOnly` | Use it while saving, because `disabled` loses focus |
-| `onSubmit` | Enter or the submit key of the keyboard. Ignores Enter that confirms IME input or is held down |
-| `placeholder`, `disabled`, `size`, `testID`, `ref.focus()` | |
+| `TextField`                                                |                                                                                                                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`, `value`, `onChange`                               | Required. `onChange` gets the text                                                                                                                                              |
+| `hint`, `error`                                            | Text below the field. The error replaces the hint, marks the field invalid and is announced to a screen reader when it appears or changes                                       |
+| `type`                                                     | `text` (default), `email`, `password` or `tel`. Hides a password and chooses the keyboard. The value is not checked                                                             |
+| `autoComplete`                                             | `username`, `email`, `current-password`, `new-password`, `one-time-code`, `name`, `tel` or `off`, for password managers and the system. The names are the same on all platforms |
+| `maxLength`                                                | Limits typing. A longer `value` is not cut                                                                                                                                      |
+| `onBlur`                                                   | Focus left the field. Called without arguments                                                                                                                                  |
+| `readOnly`                                                 | Use it while saving, because `disabled` loses focus                                                                                                                             |
+| `onSubmit`                                                 | Enter or the submit key of the keyboard. Ignores Enter that confirms IME input or is held down                                                                                  |
+| `placeholder`, `disabled`, `size`, `testID`, `ref.focus()` |                                                                                                                                                                                 |
 
-| `Dialog` | |
-| --- | --- |
-| `open`, `onOpenChange` | The product owns the state. A close request also comes from Escape, a press outside and Android Back. Keep `open` to refuse it |
-| `trigger` | Optional. One element that opens the dialog and gets focus back, see below. Without it, focus returns to where it was |
-| `title`, `description`, `children`, `actions` | Required |
+| `Dialog`                                      |                                                                                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `open`, `onOpenChange`                        | The product owns the state. A close request also comes from Escape, a press outside and Android Back. Keep `open` to refuse it |
+| `trigger`                                     | Optional. One element that opens the dialog and gets focus back, see below. Without it, focus returns to where it was          |
+| `title`, `description`, `children`, `actions` | Required                                                                                                                       |
 
 A `trigger` is the shared `Button` or a component that passes `ref`, `onPress` and
 all `aria-*` props on to its button. A wrapper that drops them does not open the
@@ -172,11 +172,11 @@ in the product.
 
 ## Other entries
 
-| Entry | Purpose |
-| --- | --- |
+| Entry     | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/config` | `createUiConfig({ themes, fonts? })` returns the input for `createTamagui`. The components use the fonts `body` and `heading`, made with Tamagui's `createFont`; the system font is the default. A font file loaded in native needs a `face` with a file for weight 600, otherwise labels and titles look regular on Android. The result can be extended before `createTamagui`. The provider renders the theme class itself, not on `<html>`, so a page background from the theme belongs on an element inside the provider |
-| `/theme` | `toTamaguiTheme(theme)` converts one theme. Throws a `TypeError` on a missing or malformed role, and when a product color takes a reserved name such as `background` |
-| `/styles` | `installThemeStyles(readCss)` installs the theme CSS under a strict content policy. On a server and in native it does nothing and returns `false` |
+| `/theme`  | `toTamaguiTheme(theme)` converts one theme. Throws a `TypeError` on a missing or malformed role, and when a product color takes a reserved name such as `background`                                                                                                                                                                                                                                                                                                                                                         |
+| `/styles` | `installThemeStyles(readCss)` installs the theme CSS under a strict content policy. On a server and in native it does nothing and returns `false`                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## What the product must do
 

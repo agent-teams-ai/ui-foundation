@@ -16,9 +16,12 @@
     "docs:new": "agent-teams-docs new",
     "docs:protocol:check": "agent-teams-docs check",
     "docs:check": "pnpm docs:protocol:check",
-    "check": "pnpm docs:check"
+    "check": "pnpm docs:check",
+    "lint": "stack-toolchain lint",
+    "format:check": "stack-toolchain format:check"
   },
   "devDependencies": {
-    "@agent-teams/docs-protocol": "0.7.1"
+    "@agent-teams/docs-protocol": "0.7.1",
+    "stack-toolchain": "0.6.0"
   }
 }

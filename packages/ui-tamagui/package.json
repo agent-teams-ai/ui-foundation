@@ -8,12 +8,12 @@
     "url": "git+https://github.com/agent-teams-ai/ui-foundation.git",
     "directory": "packages/ui-tamagui"
   },
-  "type": "module",
-  "sideEffects": false,
   "files": [
     "dist",
     "CHANGELOG.md"
   ],
+  "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -37,7 +37,6 @@
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "pnpm@11.29.1",
   "scripts": {
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "build": "pnpm clean && tsc -p tsconfig.json",
@@ -46,18 +45,6 @@
     "test:electron": "pnpm --dir ../electron-shell build && pnpm --dir ../electron-shell exec install-electron && node tests/electron/probe.ts",
     "sdk:check": "pnpm typecheck && node tests/install-fixtures.ts && pnpm test",
     "sdk:pack": "pnpm build && pnpm pack"
-  },
-  "peerDependencies": {
-    "@agent-teams/ui-theme": "0.1.1",
-    "@tamagui/config": "~3.3.3",
-    "react": "~19.3.0",
-    "react-native": "~0.88.2",
-    "tamagui": "~3.3.3"
-  },
-  "peerDependenciesMeta": {
-    "react-native": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@agent-teams/ui-theme": "link:../theme",
@@ -72,5 +59,18 @@
     "react-native": "0.88.2",
     "tamagui": "3.3.3",
     "typescript": "7.1.2"
-  }
+  },
+  "peerDependencies": {
+    "@agent-teams/ui-theme": "0.1.1",
+    "@tamagui/config": "~3.3.3",
+    "react": "~19.3.0",
+    "react-native": "~0.88.2",
+    "tamagui": "~3.3.3"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  },
+  "packageManager": "pnpm@11.29.1"
 }
