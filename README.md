@@ -27,13 +27,15 @@ renderer adapter.
 ## Packages
 
 - [`@agent-teams/ui-theme`](packages/theme/README.md): color roles, validation,
-  contrast check and DTCG conversion in plain TypeScript. Not published yet.
+  contrast check and DTCG conversion in plain TypeScript.
+  [On npm](https://www.npmjs.com/package/@agent-teams/ui-theme).
 - [`@agent-teams/electron-shell`](packages/electron-shell/README.md): serves a
   packaged web app in Electron with a strict content policy and a locked-down
   window. It has no UI dependencies and its own version.
   [On npm](https://www.npmjs.com/package/@agent-teams/electron-shell).
 - [`@agent-teams/ui-tamagui`](packages/ui-tamagui/README.md): text field, dialog
-  and button for web, Electron and Expo, built on Tamagui. Not published yet.
+  and button for web, Electron and Expo, built on Tamagui.
+  [On npm](https://www.npmjs.com/package/@agent-teams/ui-tamagui).
 
 The [UI packages plan](docs/architecture/ui-packages-plan.md) describes the rest,
 and [Package releases](docs/architecture/releases.md) describes publication.
@@ -68,6 +70,5 @@ The packages follow the [Universal SDK engineering standard](https://github.com/
 - [Central ecosystem map](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md)
 
 **Status:** Tamagui, the packages and the Apache-2.0 license are selected
-(2026-12-25). All three packages are merged. The Electron shell is on npm. The theme
-and the components are published together after the frontend template has moved to
-them.
+(2026-12-25). All three packages are on npm. The theme and the components are released
+together. The frontend template installs all three.

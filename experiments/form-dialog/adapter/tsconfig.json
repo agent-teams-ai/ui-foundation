@@ -1,8 +1,0 @@
-{
-  "compilerOptions": {
-    "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext", "jsx": "react-jsx",
-    "strict": true, "skipLibCheck": false, "declaration": true, "noEmitOnError": true,
-    "outDir": "dist", "rootDir": "src", "types": ["react"]
-  },
-  "include": ["src"]
-}

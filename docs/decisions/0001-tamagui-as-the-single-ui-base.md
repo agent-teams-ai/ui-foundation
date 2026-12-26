@@ -15,7 +15,7 @@ Accepted by the owner on 2026-12-25.
 Products need the same fields, dialogs and buttons in web, Electron and Expo
 applications. Earlier research preferred DOM libraries (Zag with Ark) for the
 web and a separate native implementation. That means two implementations of
-each control. The [form and dialog experiment](../../experiments/form-dialog/README.md)
+each control. The [form and dialog experiment](https://github.com/agent-teams-ai/ui-foundation/blob/5ac2089f1eb64ccc4e61e913aed4b6966c5df6b8/experiments/form-dialog/README.md)
 showed one Tamagui adapter working in two independent products across these
 targets, within the limits listed there.
 
