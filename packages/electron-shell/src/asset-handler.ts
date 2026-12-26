@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { createReadStream } from "node:fs";
 import { readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
@@ -107,8 +108,10 @@ export function createAssetHandler(
         }
         if (range) {
           // Media players ask for "the rest of the file" on every seek, so it is not read into memory.
-          const body = Readable.toWeb(createReadStream(target, range)) as ReadableStream<Uint8Array>;
-          return new Response(body, {
+          const stream = createReadStream(target, range);
+          // A file that cannot be opened must be a 404 like without a range, not a 206 that breaks off.
+          await once(stream, "open");
+          return new Response(Readable.toWeb(stream) as ReadableStream<Uint8Array>, {
             status: 206,
             headers: {
               ...common,
