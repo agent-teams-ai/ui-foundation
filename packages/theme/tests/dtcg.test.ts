@@ -105,7 +105,7 @@ void test("tokens that are not resolved opaque sRGB roles are rejected", () => {
     [0, 0, -0.01],
     [0, 0, NaN],
     ["none", 0, 0],
-    Array.from({ length: 3 }),
+    Object.assign([], { length: 3 }), // holes, which `every` would skip
     "000",
   ]) {
     cases.push([
