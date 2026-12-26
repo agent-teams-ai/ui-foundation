@@ -1,4 +1,4 @@
-import { useId, useImperativeHandle, useRef, useState, type ReactElement, type Ref } from "react";
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactElement, type Ref } from "react";
 import { Input, isWeb, Text, YStack } from "tamagui";
 import { roleToken } from "../../theme/roleToken.js";
 import { controlSizes, DISABLED_OPACITY, OUTLINE_WIDTH, type ControlSize } from "../controlSizes.js";
@@ -95,6 +95,31 @@ function useReadOnly(
   };
 }
 
+/**
+ * Android runs a focus command before it applies the update sent with it, and React Native drops `focus()`
+ * of a field that is not editable yet. So a field that has just become editable gets focus in the next frame.
+ */
+function useFocusHandle(ref: Ref<TextFieldHandle> | undefined, editable: boolean) {
+  const input = useRef<{ focus: () => void } | null>(null);
+  const ready = useRef(editable);
+  // Before the effects of the product, which may call `focus()`.
+  useLayoutEffect(() => {
+    if (!editable) {
+      ready.current = false;
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      ready.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editable]);
+  useImperativeHandle(ref, () => {
+    const focus = () => input.current?.focus();
+    return { focus: () => (isWeb || ready.current ? focus() : void requestAnimationFrame(focus)) };
+  }, []);
+  return input;
+}
+
 interface TextFieldFrameProps extends TextFieldProps {
   /** The label, the input and the text below it. */
   readonly frameRef?: Ref<never>;
@@ -123,9 +148,8 @@ export function TextFieldFrame({
   onFocus,
 }: TextFieldFrameProps): ReactElement {
   const id = useId();
-  const input = useRef<{ focus: () => void } | null>(null);
-  useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), []);
   const editing = useReadOnly(readOnly, onChange, onBlur, onFocus);
+  const input = useFocusHandle(ref, !disabled && !editing.readOnly);
   // The system would change what a person types as a name for signing in.
   const verbatim = type === "email" || type === "password" || autoComplete === "username";
   const metrics = controlSizes[size];

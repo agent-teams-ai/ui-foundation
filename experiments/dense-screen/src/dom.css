@@ -1,0 +1,38 @@
+.page, .page *, .rows * { box-sizing: border-box; }
+.page, .rows { color: var(--text); font: 13px/18px system-ui, sans-serif; }
+.page { display: flex; flex-direction: column; height: calc(100vh - 24px); background: var(--surface); }
+.rows { display: contents; }
+.bar { display: flex; align-items: flex-end; gap: 8px; padding: 8px; }
+.panes { display: flex; flex: 1; min-height: 0; }
+.pane { min-width: 0; background: var(--panel); }
+.grow { flex: 1; min-width: 0; }
+.splitter { width: 6px; cursor: col-resize; background: var(--border); }
+.splitter:hover { background: var(--focus); }
+.scroll { height: 100%; overflow: auto; }
+.spacer { position: relative; }
+.row { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-bottom: 1px solid var(--border); }
+.row:hover, .selected { background: var(--surface); }
+.leaf { padding-left: 24px; }
+.cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm { width: 44px; }
+.md { width: 72px; }
+.muted { color: var(--muted); }
+.tag { padding: 0 4px; border: 1px solid var(--controlBorder); border-radius: 4px; color: var(--muted); font-size: 11px; line-height: 16px; }
+.dot { width: 10px; height: 10px; border-radius: 5px; }
+.running { background: var(--accent); }
+.queued { background: var(--border); }
+.blocked { background: var(--controlBorder); }
+.failed { background: var(--danger); }
+.done { background: var(--muted); }
+.track { width: 48px; height: 6px; overflow: hidden; border-radius: 3px; background: var(--border); }
+.fill { height: 6px; background: var(--accent); }
+.button { display: flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--border); color: var(--text); font: 600 14px/20px system-ui, sans-serif; cursor: pointer; }
+.button:hover { border-color: var(--focus); background: var(--surface); }
+.button:active { border-color: var(--text); background: var(--panel); }
+.button:focus-visible, .field input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.primary { border-color: var(--accent); background: var(--accent); color: var(--onAccent); }
+.icon { width: 32px; padding: 0; }
+.glyph { display: flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; }
+.on { color: var(--accent); }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field input { min-height: 32px; padding: 0 8px; border: 1px solid var(--controlBorder); border-radius: 6px; background: var(--surface); color: var(--text); font: 14px/20px system-ui, sans-serif; }

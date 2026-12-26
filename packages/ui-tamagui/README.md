@@ -260,7 +260,8 @@ profile E (embedded library), and is admitted by
   double press, theme switch, a press outside, and Back on Android. The keyboard,
   hidden password, `maxLength` and `onBlur` of the fields for signing in, and the
   offer of saved passwords on iOS. The error of a focused field stays above the
-  keyboard on a page, on iOS also in the dialog. Labels and titles are bold on Android with
+  keyboard on a page, also on a page behind the bottom bar, and on iOS in the dialog.
+  `ref.focus()` works in the update that ends `readOnly`. Labels and titles are bold on Android with
   the system font and with `serif`. With TalkBack and VoiceOver: moving to the title
   or to a focused field when the dialog opens and back to the trigger, the
   announcement of an error, and the selected state of a button (on iOS read from the

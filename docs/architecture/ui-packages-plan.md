@@ -158,6 +158,24 @@ not delay `0.1.0`, but it is required before Agent Teams Frontend moves. An
 element over the limit gets a DOM web part inside this library, not a second
 library.
 
+**Result of 2026-12-25**, on a Linux server with the CPU slowed down 2 times. The
+limits, numbers and gaps are in the [stand](../../experiments/dense-screen/README.md).
+
+- **Table rows are over the limit only with the CPU slowed down.** Typing in a filter
+  over 5,000 rows takes 75 ms in web and 72 ms in Electron at the 95th percentile.
+  The limit is 50, plain DOM needs 26 and 30. Without the slowdown web needs about
+  33 ms. Decision: no DOM row now. If the delay shows in the real application, try a
+  deferred filter and the compiler of Tamagui first. A DOM web part for the row
+  inside this library is the last step (32 and 34 ms on the stand).
+- **Opening the whole screen fails in web:** 257 ms, with a limit of 200 and 185 on
+  DOM. In Electron it is 303, but DOM is over the limit too. Rows on DOM are not
+  enough in web, so the real application has to measure it again.
+- **The rest passes:** scrolling, updates, tree, splitter, theme and the embedded editor.
+- In a list on Tamagui, place rows with `top`. A `transform` in `style` adds a CSS
+  rule for each position.
+- Not measured: macOS, Windows, a graphics card, the compiler of Tamagui and a
+  deferred filter. Repeat the stand on a Mac before Agent Teams Frontend moves.
+
 ### Stage 3 checks
 
 - **Archive:** file list, closed internal imports, all entries.
@@ -204,6 +222,7 @@ library.
 
 - Tamagui releases often. Updates go through the full matrix.
 - The strict content policy setup depends on Tamagui internals and is checked in CI.
-- Dense desktop screens may be too slow. The measurement above decides.
+- Table rows on Tamagui can be slow on weak machines, see the
+  [measurement](#dense-screen-measurement). Check it in the real application.
 - Not checked: physical devices, screen readers beyond the focus of the dialog, a
   real IME, Android 10 and older, a packaged and signed Electron application.
