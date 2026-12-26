@@ -189,15 +189,6 @@ or launch the pinned Chromium has no browser witness. Strict compilation and
 successful packing/installing remain partial evidence; use the hosted job for
 the complete qualification instead of recording a local browser success.
 
-The `Combobox experiment` workflow always classifies the full merge-base-to-head
-change with the trusted base's small input map, including deleted paths and both
-sides of renames. Experiment code, fixture/consumer locks, tests, accepted
-boundary/plan, toolchain, workflow and selector inputs select the suite; unknown
-paths, incomplete history and the initial absence of a reviewed selector select
-the complete suite. Only mapped unrelated documentation changes can omit it.
-The always-evaluated result fails for missing classification or a selected
-failed/cancelled/skipped job. Deterministic selector cases and a disposable Git
-history exercise these decisions through the actual PR/push CLI, including an
-earlier implementation change followed by a docs-only latest commit;
-the initial PR uses the full bootstrap route, not self-authorized omission.
-No existing required check or protection setting is removed or changed.
+The `Combobox experiment` workflow is started by hand with
+`gh workflow run combobox-experiment.yml`. The experiment is history, so it does
+not run on pull requests, and Renovate does not update its versions.

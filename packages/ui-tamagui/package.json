@@ -1,0 +1,76 @@
+{
+  "name": "@agent-teams/ui-tamagui",
+  "version": "0.1.0",
+  "description": "Shared text field, dialog and button for web, Electron and Expo, built on Tamagui.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agent-teams-ai/ui-foundation.git",
+    "directory": "packages/ui-tamagui"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "react-native": "./dist/index.native.js",
+      "default": "./dist/index.js"
+    },
+    "./config": {
+      "types": "./dist/config/createUiConfig.d.ts",
+      "default": "./dist/config/createUiConfig.js"
+    },
+    "./theme": {
+      "types": "./dist/theme/toTamaguiTheme.d.ts",
+      "default": "./dist/theme/toTamaguiTheme.js"
+    },
+    "./styles": {
+      "types": "./dist/styles/installThemeStyles.d.ts",
+      "react-native": "./dist/styles/installThemeStyles.native.js",
+      "default": "./dist/styles/installThemeStyles.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@11.29.1",
+  "scripts": {
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "pnpm clean && tsc -p tsconfig.json",
+    "typecheck": "pnpm build && tsc -p tests/tsconfig.json",
+    "test": "node --test --test-concurrency=1 \"tests/*.test.ts\" \"tests/web/*.test.ts\"",
+    "test:electron": "pnpm --dir ../electron-shell build && pnpm --dir ../electron-shell exec install-electron && node tests/electron/probe.ts",
+    "sdk:check": "pnpm typecheck && node tests/install-fixtures.ts && pnpm test",
+    "sdk:pack": "pnpm build && pnpm pack"
+  },
+  "peerDependencies": {
+    "@agent-teams/ui-theme": "0.1.0",
+    "@tamagui/config": "~3.3.3",
+    "react": "~19.3.0",
+    "react-native": "~0.88.2",
+    "tamagui": "~3.3.3"
+  },
+  "peerDependenciesMeta": {
+    "react-native": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@agent-teams/ui-theme": "link:../theme",
+    "@axe-core/playwright": "4.14.1",
+    "@react-native/metro-config": "0.88.2",
+    "@tamagui/config": "3.3.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "playwright": "1.66.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "tamagui": "3.3.3",
+    "typescript": "7.1.2"
+  }
+}

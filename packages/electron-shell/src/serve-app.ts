@@ -2,15 +2,22 @@ import { protocol, session, type WebContents } from "electron";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { createAssetHandler } from "./asset-handler.js";
-import { createContentPolicy } from "./content-policy.js";
+import { createContentPolicy, type ContentPolicyOptions } from "./content-policy.js";
 import { createPermissionRule, type AppPermission } from "./permissions.js";
 import { appScheme, isLocalDownload } from "./routes.js";
 
-export interface ServeAppOptions {
+export interface ServeAppOptions extends ContentPolicyOptions {
   /** Absolute path of the built web app. Every file inside is readable by the page. */
   readonly root: string;
-  /** Exact https and wss origins the page may connect to. None by default. */
+  /**
+   * Exact https and wss origins the page may connect to, and http and ws on 127.0.0.1 with a port.
+   * None by default.
+   */
   readonly connectSrc?: readonly string[] | undefined;
+  /** Lets the page show images it made itself through `URL.createObjectURL`. Off by default. */
+  readonly blobImages?: boolean | undefined;
+  /** Lets the page compile WebAssembly. `eval` stays refused. Off by default. */
+  readonly webAssembly?: boolean | undefined;
   /** Browser permissions granted to the page. None by default. */
   readonly permissions?: readonly AppPermission[] | undefined;
 }
@@ -18,7 +25,7 @@ export interface ServeAppOptions {
 /** Call once while the main module loads, before the application is ready. */
 export function registerAppScheme(): void {
   protocol.registerSchemesAsPrivileged([
-    { scheme: appScheme, privileges: { standard: true, secure: true, supportFetchAPI: true } },
+    { scheme: appScheme, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
   ]);
 }
 
@@ -28,7 +35,7 @@ export function serveApp(options: ServeAppOptions): void {
   if (!path.isAbsolute(root) || !existsSync(path.join(root, "index.html"))) {
     throw new TypeError(`root must be an absolute directory with index.html, received ${JSON.stringify(root)}`);
   }
-  const handler = createAssetHandler(root, createContentPolicy(options.connectSrc));
+  const handler = createAssetHandler(root, createContentPolicy(options));
   const isGranted = createPermissionRule(options.permissions);
 
   const { defaultSession } = session;

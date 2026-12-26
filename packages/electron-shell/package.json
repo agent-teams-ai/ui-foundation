@@ -1,6 +1,6 @@
 {
   "name": "@agent-teams/electron-shell",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Serves a packaged web app in Electron over app:// with a strict content policy and a locked-down window.",
   "license": "Apache-2.0",
   "repository": {
@@ -23,7 +23,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "pnpm@11.28.10",
+  "packageManager": "pnpm@11.29.1",
   "scripts": {
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "build": "pnpm clean && tsc -p tsconfig.json",

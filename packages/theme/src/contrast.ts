@@ -1,6 +1,6 @@
 import { createTheme, type Theme, type ThemeRole } from "./theme.js";
 
-/** WCAG 2 level AA: 4.5 for normal text, 3 for the focus indicator. */
+/** WCAG 2 level AA: 4.5 for normal text, 3 for the outline of a control and the focus indicator. */
 const TEXT = 4.5;
 const INDICATOR = 3;
 const pairs = [
@@ -10,9 +10,13 @@ const pairs = [
   ["text", "border", TEXT],
   ["muted", "surface", TEXT],
   ["muted", "panel", TEXT],
+  // Secondary text, such as a placeholder, on that fill.
+  ["muted", "border", TEXT],
   ["onAccent", "accent", TEXT],
   ["danger", "surface", TEXT],
   ["danger", "panel", TEXT],
+  ["controlBorder", "surface", INDICATOR],
+  ["controlBorder", "panel", INDICATOR],
   ["focus", "surface", INDICATOR],
   ["focus", "panel", INDICATOR],
 ] as const satisfies readonly (readonly [ThemeRole, ThemeRole, number])[];

@@ -30,9 +30,13 @@ renderer adapter.
   contrast check and DTCG conversion in plain TypeScript. Not published yet.
 - [`@agent-teams/electron-shell`](packages/electron-shell/README.md): serves a
   packaged web app in Electron with a strict content policy and a locked-down
-  window. It has no UI dependencies and its own version. Not published yet.
+  window. It has no UI dependencies and its own version.
+  [On npm](https://www.npmjs.com/package/@agent-teams/electron-shell).
+- [`@agent-teams/ui-tamagui`](packages/ui-tamagui/README.md): text field, dialog
+  and button for web, Electron and Expo, built on Tamagui. Not published yet.
 
-The [UI packages plan](docs/architecture/ui-packages-plan.md) describes the rest.
+The [UI packages plan](docs/architecture/ui-packages-plan.md) describes the rest,
+and [Package releases](docs/architecture/releases.md) describes publication.
 
 ## Related owners
 
@@ -49,7 +53,11 @@ The [UI packages plan](docs/architecture/ui-packages-plan.md) describes the rest
 
 ## SDK engineering
 
-The packages follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), embedded profile. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence; no production SDK package or supported runtime profile is released or qualified. The Electron shell keeps its own [adoption record](packages/electron-shell/README.md#adoption-record).
+The packages follow the [Universal SDK engineering standard](https://github.com/agent-teams-ai/.github/blob/main/docs/universal-sdk-standard.md), embedded profile. The [private Combobox experiment](docs/research/ui-foundation-plan.md#private-combobox-experiment) records bounded packed-consumer evidence; it qualifies no package. What was checked for each package is in its adoption record: [theme](packages/theme/README.md#adoption-record), [components](packages/ui-tamagui/README.md#adoption-record) and [Electron shell](packages/electron-shell/README.md#adoption-record).
+
+## License
+
+[Apache-2.0](LICENSE)
 
 ## Start here
 
@@ -60,5 +68,6 @@ The packages follow the [Universal SDK engineering standard](https://github.com/
 - [Central ecosystem map](https://github.com/agent-teams-ai/.github/blob/main/docs/architecture/ecosystem-vision.md)
 
 **Status:** Tamagui, the packages and the Apache-2.0 license are selected
-(2026-12-25). The theme and Electron shell packages are ready for review. No
-package is published yet, and there is no component package.
+(2026-12-25). All three packages are merged. The Electron shell is on npm. The theme
+and the components are published together after the frontend template has moved to
+them.

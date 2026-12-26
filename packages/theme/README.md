@@ -13,10 +13,11 @@ export const brand = createTheme({
   surface: "#f4f8fc",
   panel: "#ffffff",
   text: "#142538",
-  muted: "#52677d",
+  muted: "#4b5f75",
   accent: "#0754a5",
   onAccent: "#ffffff",
   border: "#cbd9e7",
+  controlBorder: "#788a9e",
   focus: "#0754a5",
   danger: "#ae2537",
 });
@@ -59,17 +60,18 @@ export function buildTheme(tokens: unknown) {
 | `surface`, `panel` | Page background, background of a raised area |
 | `text`, `muted` | Main text, secondary text |
 | `accent`, `onAccent` | Main action and the text on it |
-| `border` | Outlines and the fill of a neutral button |
+| `border` | Dividers, the outline of a panel and the fill of a neutral button |
+| `controlBorder` | Outline of a field or another control that is recognized by it |
 | `focus` | Focus indicator |
 | `danger` | Errors and destructive actions |
 
 `checkContrast` compares:
 
-- at least 4.5: `text` on `surface`, `panel` and `border`; `muted` on `surface`
-  and `panel`; `onAccent` on `accent`; `danger` on `surface` and `panel`;
-- at least 3: `focus` on `surface` and `panel`.
+- at least 4.5: `text` and `muted` on `surface`, `panel` and `border`; `onAccent`
+  on `accent`; `danger` on `surface` and `panel`;
+- at least 3: `controlBorder` and `focus` on `surface` and `panel`.
 
-It does not cover outlines drawn with `border`, disabled controls or colors a
+It does not cover outlines drawn with `border`, which must not carry meaning, disabled controls or colors a
 product adds.
 
 ## What stays in the product
@@ -116,4 +118,4 @@ profile E (embedded library).
   both `NodeNext` and `Bundler` module resolution.
 - **Not checked:** running it in browsers and in Hermes. That belongs to the
   checks of `ui-tamagui`.
-- **Status:** not published to npm and not yet used by a product.
+- **Status:** `0.1.0` is the first version. Not yet used by a product.

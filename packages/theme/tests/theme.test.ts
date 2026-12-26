@@ -12,6 +12,7 @@ const base: Theme = {
   accent: "#000000",
   onAccent: "#ffffff",
   border: "#ffffff",
+  controlBorder: mid,
   focus: mid,
   danger: mid,
 };
@@ -53,15 +54,20 @@ void test("malformed themes are rejected", () => {
 
 void test("each unreadable pair is reported on its own", () => {
   assert.deepEqual(checkContrast(base), []);
+  // Text can only differ from muted text where the page and the panel have the same color.
+  const dark: ThemeOverrides = { panel: "#000000", border: "#333333" };
   const cases: [string, number, ThemeOverrides][] = [
     ["text/surface", 4.5, { text: "#000000" }],
     ["text/panel", 4.5, { text: "#ffffff", border: "#000000" }],
-    ["text/border", 4.5, { border: mid }],
+    ["text/border", 4.5, { ...dark, muted: "#ffffff" }],
     ["muted/surface", 4.5, { muted: "#000000" }],
-    ["muted/panel", 4.5, { muted: "#ffffff" }],
+    ["muted/panel", 4.5, { muted: "#ffffff", border: "#000000" }],
+    ["muted/border", 4.5, { ...dark, text: "#ffffff" }],
     ["onAccent/accent", 4.5, { onAccent: "#000000" }],
     ["danger/surface", 4.5, { danger: "#000000" }],
     ["danger/panel", 4.5, { danger: "#ffffff" }],
+    ["controlBorder/surface", 3, { controlBorder: "#000000" }],
+    ["controlBorder/panel", 3, { controlBorder: "#ffffff" }],
     ["focus/surface", 3, { focus: "#000000" }],
     ["focus/panel", 3, { focus: "#ffffff" }],
   ];
@@ -79,18 +85,18 @@ void test("a failure reports the exact WCAG ratio", () => {
   };
   // Relative luminance of pure red, green and blue is 0.2126, 0.7152 and 0.0722.
   const close = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual}`);
-  close(ratio({ muted: "#ff0000" }), 1.05 / 0.2626);
-  close(ratio({ muted: "#00ff00" }), 1.05 / 0.7652);
-  close(ratio({ muted: "#0000ff" }), 0.1222 / 0.05);
+  close(ratio({ danger: "#ff0000" }), 1.05 / 0.2626);
+  close(ratio({ danger: "#00ff00" }), 1.05 / 0.7652);
+  close(ratio({ danger: "#0000ff" }), 0.1222 / 0.05);
   // Published value for this common gray on white; it goes through the power curve.
-  assert.equal(ratio({ muted: "#777777" }).toFixed(2), "4.48");
+  assert.equal(ratio({ danger: "#777777" }).toFixed(2), "4.48");
 });
 
-void test("the limits are 4.5 for text and 3 for focus", () => {
+void test("the limits are 4.5 for text and 3 for indicators", () => {
   const onWhite = (overrides: ThemeOverrides) =>
     checkContrast(createTheme({ ...base, surface: "#ffffff" }, overrides)).length;
-  assert.equal(onWhite({ muted: "#767676" }), 0); // 4.54
-  assert.equal(onWhite({ muted: "#777777" }), 2); // 4.48 on surface and panel
+  assert.equal(onWhite({ danger: "#767676" }), 0); // 4.54
+  assert.equal(onWhite({ danger: "#777777" }), 2); // 4.48 on surface and panel
   assert.equal(onWhite({ focus: "#949494" }), 0); // 3.03
   assert.equal(onWhite({ focus: "#959595" }), 2); // 2.99
 });

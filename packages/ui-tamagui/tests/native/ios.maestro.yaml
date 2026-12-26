@@ -1,0 +1,58 @@
+# The touch fixture in Expo Go on an iOS simulator. Usage: maestro --device <udid> test tests/native/ios.maestro.yaml
+# Start Expo on port 8098 with EXPO_PUBLIC_SAVE_DELAY_MS=10000.
+appId: host.exp.Exponent
+---
+- stopApp
+- openLink: exp://127.0.0.1:8098?__expo_disable_onboarding=1
+- extendedWaitUntil: { visible: "Touch review", timeout: 180000 }
+- tapOn: "Open editor"
+- extendedWaitUntil: { visible: "Edit record label", timeout: 20000 }
+- takeScreenshot: ios-dialog
+- tapOn: { text: "Initial value", index: 1 } # the first one is behind the dialog
+- eraseText: 30
+- swipe: { from: "Switch theme", direction: UP, duration: 600 } # the keyboard leaves less room than the dialog needs
+- tapOn: "Save"
+- assertVisible: "A value is required"
+- repeat:
+    times: 4
+    while: { notVisible: "pending" }
+    commands:
+      - eraseText: 30
+      - inputText: "pending"
+- takeScreenshot: ios-keyboard
+- assertVisible: "Save"
+- assertVisible: "Cancel"
+- tapOn: "Switch theme"
+- assertVisible: "pending"
+- tapOn: "pending"
+- repeat:
+    times: 4
+    while: { notVisible: "reject" }
+    commands:
+      - eraseText: 30
+      - inputText: "reject"
+- pressKey: Enter
+- assertVisible: "Saving…"
+- takeScreenshot: ios-saving # look at it: the caret and the keyboard stay (iOS does not report focus)
+- extendedWaitUntil: { visible: "Save failed. Try again.", timeout: 30000 }
+- tapOn: "reject"
+- repeat:
+    times: 4
+    while: { notVisible: "saved" }
+    commands:
+      - eraseText: 30
+      - inputText: "saved"
+- swipe: { from: "Switch theme", direction: UP, duration: 600 }
+- tapOn: { text: "Save", repeat: 2, delay: 50 }
+- extendedWaitUntil: { notVisible: "Edit record label", timeout: 30000 }
+- assertVisible: "saved"
+- assertVisible: "2"
+- tapOn: "Open editor"
+- tapOn: "Cancel"
+- extendedWaitUntil: { notVisible: "Edit record label", timeout: 30000 }
+- tapOn: "Open editor"
+- extendedWaitUntil: { visible: "Edit record label", timeout: 20000 }
+- tapOn: { point: "50%,95%" } # outside the dialog
+- extendedWaitUntil: { notVisible: "Edit record label", timeout: 15000 }
+- assertVisible: "2"
+- takeScreenshot: ios-final

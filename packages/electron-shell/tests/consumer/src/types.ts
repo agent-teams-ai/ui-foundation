@@ -12,11 +12,15 @@ export function rejected(): void {
   void createAppWindow({ webPreferences: { nodeIntegration: true } });
   // @ts-expect-error external protocols cannot be granted
   serveApp({ root: "/app", permissions: ["openExternal"] });
+  // @ts-expect-error external links are https only, without a list of protocols
+  void createAppWindow({ openExternalLinks: ["file:"] });
   // @ts-expect-error there is no way to replace the policy
   serveApp({ root: "/app", contentSecurityPolicy: "default-src *" });
 }
 
 export function accepted(): void {
   serveApp({ root: "/app", connectSrc: undefined, permissions: undefined });
-  void createAppWindow({ width: 900, webPreferences: { preload: "/app/preload.cjs" } });
+  serveApp({ root: "/app", blobImages: true, webAssembly: true });
+  void createAppWindow({ openExternalLinks: undefined });
+  void createAppWindow({ width: 900, openExternalLinks: true, webPreferences: { preload: "/app/preload.cjs" } });
 }
