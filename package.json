@@ -22,6 +22,6 @@
   },
   "devDependencies": {
     "@agent-teams/docs-protocol": "0.7.1",
-    "stack-toolchain": "0.6.0"
+    "stack-toolchain": "0.7.0"
   }
 }
