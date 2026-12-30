@@ -12,8 +12,8 @@ importers:
         specifier: 0.7.1
         version: 0.7.1
       stack-toolchain:
-        specifier: 0.6.0
-        version: 0.6.0(eslint@10.16.0)
+        specifier: 0.7.0
+        version: 0.7.0(eslint@10.16.0)
 
 packages:
 
@@ -1022,8 +1022,8 @@ packages:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
 
-  stack-toolchain@0.6.0:
-    resolution: {integrity: sha512-iNSdyShrQCyeCFRc9rtXuSLCZwfTDiocgPdogrM9HQESahO7oJ3g0NsiGBVwtOeQVl224019gfjdZCd18QGI6Q==}
+  stack-toolchain@0.7.0:
+    resolution: {integrity: sha512-wwUwh1GHIQaeYUKKZlPV4uGRPhi5pyuN8ZZT8Lo4vY3tduqtqEKKFgTGmoO276UocBvcqpoSEddQJkbKlisvog==}
     engines: {node: ^24.18.0 || ^26.0.0}
     hasBin: true
     peerDependencies:
@@ -1813,7 +1813,7 @@ snapshots:
 
   shebang-regex@3.0.0: {}
 
-  stack-toolchain@0.6.0(eslint@10.16.0):
+  stack-toolchain@0.7.0(eslint@10.16.0):
     dependencies:
       '@eslint/core': 1.2.1
       '@typescript-eslint/scope-manager': 8.73.0
