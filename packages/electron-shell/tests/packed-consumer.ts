@@ -179,7 +179,10 @@ try {
     }),
   );
   process.stdout.write(
-    run(work, electron, [asar], { SHELL_CASE: "configured", SHELL_TEST_PROFILE: configuredProfile }),
+    run(work, electron, [asar], {
+      SHELL_CASE: "configured",
+      SHELL_TEST_PROFILE: configuredProfile,
+    }),
   );
   process.stdout.write(
     run(work, electron, [asar], {

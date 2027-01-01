@@ -174,7 +174,8 @@ async function checkPage(contents: WebContents): Promise<void> {
   assert.equal(await permission("notifications"), configured ? "granted" : "denied");
   assert.equal(await run("Notification.requestPermission()"), configured ? "granted" : "denied");
   assert.equal(await permission("geolocation"), "denied");
-  assert.equal(await run("navigator.storage.persisted()"), configured && reopened);
+  // Electron's permission check already reports the configured grant before persist().
+  assert.equal(await run("navigator.storage.persisted()"), configured);
   assert.equal(await run("navigator.storage.persist()"), configured);
   assert.equal(await run("navigator.storage.persisted()"), configured);
   if (configured) {
