@@ -151,7 +151,13 @@ profile E (embedded library).
   with default options and an `app.asar` archive with every option set, both using
   the packed library. Seeking is checked with a WAV file. MP4 and WebM video were
   checked by hand.
-- **Not checked:** a packaged, signed or notarized application, Windows, Linux,
-  macOS on Intel, other Electron versions, and a grant of each separate
-  permission (only `notifications` was exercised).
+- **Persistent-storage candidate:** on `da72640`, the packed consumer passed on
+  macOS arm64 with default denial, explicit grant and IndexedDB data across a
+  process restart. A separate frontend TEST checkout installed the same checked
+  archive and exercised default denial and opt-in on hosted Linux and Windows.
+  This does not exercise storage-pressure eviction, a signed artifact or the
+  product live-update Host.
+- **Not checked:** a packaged, signed or notarized application, the full packed
+  suite on Windows or Linux, macOS on Intel, other Electron versions, and a grant
+  of every separate permission.
 - **Status:** published on npm. Not yet used by a product.
