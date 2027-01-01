@@ -82,7 +82,7 @@ jobs:
           pnpm --dir frontend install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
           pnpm --dir frontend/apps/desktop add --save-exact --ignore-scripts "file:${archive[0]}"
           mkdir "$RUNNER_TEMP/shell-extracted"
-          tar -xzf "${archive[0]}" -C "$RUNNER_TEMP/shell-extracted"
+          (cd "$RUNNER_TEMP/shell-extracted" && tar -xzf "../shell-archive/$(basename "${archive[0]}")")
           cmp "$RUNNER_TEMP/shell-extracted/package/dist/permissions.js" frontend/apps/desktop/node_modules/@agent-teams/electron-shell/dist/permissions.js
           pnpm --dir frontend/apps/desktop exec install-electron
           pnpm --dir frontend web:desktop
