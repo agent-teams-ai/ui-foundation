@@ -5,6 +5,7 @@ const grantable = [
   "clipboard-sanitized-write",
   "fullscreen",
   "notifications",
+  "persistent-storage",
 ] as const;
 
 /** Browser permissions a product may grant to its own page. Everything else is always refused. */

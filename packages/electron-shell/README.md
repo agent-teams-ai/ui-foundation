@@ -59,7 +59,7 @@ app.on("window-all-closed", () => {
 | `connectSrc`  | none     | Exact `https` and `wss` origins, for example `https://api.example.com`. Paths, wildcards, default ports and other schemes are refused. For a [local service](#local-services) also `http` and `ws` on `127.0.0.1` with a port. An `https` server must allow the `app://local` origin through CORS, a `wss` server receives it in the `Origin` header |
 | `blobImages`  | `false`  | The page can show images it made itself, for example a preview from `URL.createObjectURL(file)`                                                                                                                                                                                                                                                      |
 | `webAssembly` | `false`  | The page can compile WebAssembly (`'wasm-unsafe-eval'`). JavaScript `eval` stays refused                                                                                                                                                                                                                                                             |
-| `permissions` | none     | Any of `clipboard-read`, `clipboard-sanitized-write`, `fullscreen`, `notifications`                                                                                                                                                                                                                                                                  |
+| `permissions` | none     | Any of `clipboard-read`, `clipboard-sanitized-write`, `fullscreen`, `notifications`, `persistent-storage`                                                                                                                                                                                                                                            |
 
 `createAppWindow` takes the usual `BrowserWindow` options. In `webPreferences`
 only `preload`, `devTools` and `spellcheck` are accepted. Invalid options throw
@@ -71,6 +71,13 @@ a `TypeError`. One option is added:
 
 With `openExternalLinks` any script of the page can open any `https` address, also
 without a click. Leave it off if the page shows content you do not trust.
+
+`persistent-storage` lets the local page ask Chromium to protect its origin's
+storage from automatic eviction under storage pressure. It is off by default;
+grant it only when the application needs it. The permission applies to every
+script on the origin. It does not isolate plugins or guarantee recovery after
+process failure, profile deletion or disk loss. The application owns its data
+identity, backup and recovery policy.
 
 ### Local services
 

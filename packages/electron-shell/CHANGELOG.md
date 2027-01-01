@@ -3,6 +3,13 @@
 While the version is `0.x`, a breaking change is a minor release with a
 migration note here.
 
+## 0.2.2
+
+Added:
+
+- The optional `persistent-storage` permission for the local application origin.
+  It remains refused unless the application explicitly lists it.
+
 ## 0.2.1
 
 Fixed:
