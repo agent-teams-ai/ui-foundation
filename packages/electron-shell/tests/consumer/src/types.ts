@@ -21,6 +21,7 @@ export function rejected(): void {
 export function accepted(): void {
   serveApp({ root: "/app", connectSrc: undefined, permissions: undefined });
   serveApp({ root: "/app", blobImages: true, webAssembly: true });
+  serveApp({ root: "/app", permissions: ["persistent-storage"] });
   void createAppWindow({ openExternalLinks: undefined });
   void createAppWindow({
     width: 900,

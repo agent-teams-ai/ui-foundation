@@ -39,3 +39,67 @@ jobs:
           name: npm-packages
           path: ${{ runner.temp }}/packages/*.tgz
           if-no-files-found: error
+
+  frontend-consumer:
+    name: Frontend consumer (${{ matrix.name }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, os: ubuntu-24.04 }
+          - { name: Windows, os: windows-2022 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: agent-teams-ai/typescript-frontend-template
+          ref: 003eb5ad6311eb70b159165b4611a631e78c473e
+          path: frontend
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/shell-archive
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 11.29.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 26.15.1
+          package-manager-cache: false
+      - name: Install the checked archive and run an independent desktop consumer
+        shell: bash
+        env:
+          EXPO_NO_TELEMETRY: '1'
+          EXPO_OFFLINE: '1'
+          FRONTEND_TEST_REQUEST_PERSISTENCE: '1'
+        run: |
+          set -euo pipefail
+          archive=("$RUNNER_TEMP"/shell-archive/*.tgz)
+          [[ "${#archive[@]}" == 1 && -f "${archive[0]}" ]]
+          pnpm --dir frontend install --frozen-lockfile --ignore-scripts --config.engine-strict=true --strict-peer-dependencies
+          pnpm --dir frontend/apps/desktop add --save-exact --ignore-scripts "file:${archive[0]}"
+          mkdir "$RUNNER_TEMP/shell-extracted"
+          (cd "$RUNNER_TEMP/shell-extracted" && tar -xzf "../shell-archive/$(basename "${archive[0]}")")
+          cmp "$RUNNER_TEMP/shell-extracted/package/dist/permissions.js" frontend/apps/desktop/node_modules/@agent-teams/electron-shell/dist/permissions.js
+          pnpm --dir frontend/apps/desktop exec install-electron
+          pnpm --dir frontend web:desktop
+          pnpm --dir frontend/apps/desktop build
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          run_desktop() {
+            if [[ "$RUNNER_OS" == Linux ]]; then
+              xvfb-run --auto-servernum pnpm --dir frontend test:desktop
+            else
+              pnpm --dir frontend test:desktop
+            fi
+          }
+          run_desktop | tee "$RUNNER_TEMP/default.log"
+          grep -F '"requested":false,"persisted":false' "$RUNNER_TEMP/default.log"
+          node --input-type=module -e 'import {readFileSync,writeFileSync} from "node:fs"; const p="frontend/apps/desktop/src/main.ts"; const s=readFileSync(p,"utf8"); const from="serveApp({ root });"; if (s.split(from).length!==2) throw Error("Unexpected desktop Host"); writeFileSync(p,s.replace(from,"serveApp({ root, permissions: [\"persistent-storage\"] });"));'
+          pnpm --dir frontend/apps/desktop build
+          run_desktop | tee "$RUNNER_TEMP/opt-in.log"
+          grep -F '"requested":true,"persisted":true' "$RUNNER_TEMP/opt-in.log"

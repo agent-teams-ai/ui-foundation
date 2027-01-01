@@ -170,6 +170,17 @@ void test("permissions are refused unless granted to the local page", () => {
   }
 });
 
+void test("persistent storage is opt-in and limited to the exact app origin", () => {
+  assert.equal(createPermissionRule()("persistent-storage", "app://local/"), false);
+  const rule = createPermissionRule(["persistent-storage"]);
+  assert.equal(rule("persistent-storage", "app://local/"), true);
+  for (const origin of ["https://local/", "app://remote/", "app://local.example/", ""]) {
+    assert.equal(rule("persistent-storage", origin), false, origin);
+  }
+  assert.equal(rule("notifications", "app://local/"), false);
+  assert.equal(rule("media", "app://local/"), false);
+});
+
 void test("window security cannot be weakened", () => {
   const secure = {
     contextIsolation: true,

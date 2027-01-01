@@ -1,5 +1,6 @@
 // A real Electron main process that installs the packed archive and checks it from the inside.
 import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
 import { rename, symlink, unlink } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -17,6 +18,12 @@ import {
 
 /** "defaults" passes only the root, "configured" also uses every product option. */
 const configured = process.env["SHELL_CASE"] === "configured";
+const reopened = process.env["SHELL_REOPEN"] === "1";
+const profile = process.env["SHELL_TEST_PROFILE"];
+assert.ok(profile !== undefined && path.isAbsolute(profile));
+mkdirSync(path.join(profile, "sessions"), { recursive: true });
+app.setPath("userData", profile);
+app.setPath("sessionData", path.join(profile, "sessions"));
 const allowedOrigin = "https://allowed.invalid";
 
 /** The local service of a product. The port is known before the policy is built. */
@@ -167,6 +174,35 @@ async function checkPage(contents: WebContents): Promise<void> {
   assert.equal(await permission("notifications"), configured ? "granted" : "denied");
   assert.equal(await run("Notification.requestPermission()"), configured ? "granted" : "denied");
   assert.equal(await permission("geolocation"), "denied");
+  // Electron's permission check already reports the configured grant before persist().
+  assert.equal(await run("navigator.storage.persisted()"), configured);
+  assert.equal(await run("navigator.storage.persist()"), configured);
+  assert.equal(await run("navigator.storage.persisted()"), configured);
+  if (configured) {
+    const stored = await run(`(async () => {
+      const request = indexedDB.open("shell-persistence-probe", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("values");
+      const database = await new Promise((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      try {
+        return await new Promise((resolve, reject) => {
+          const tx = database.transaction("values", "readwrite");
+          const store = tx.objectStore("values");
+          const read = store.get("sentinel");
+          let value;
+          read.onsuccess = () => {
+            value = read.result ?? null;
+            store.put("retained", "sentinel");
+          };
+          tx.oncomplete = () => resolve(value);
+          tx.onabort = tx.onerror = () => reject(tx.error);
+        });
+      } finally { database.close(); }
+    })()`);
+    assert.equal(stored, reopened ? "retained" : null, "IndexedDB survives a profile restart");
+  }
   assert.equal(
     await run(
       `navigator.mediaDevices.getUserMedia({ audio: true }).then(() => "granted", ({ name }) => name)`,
@@ -339,7 +375,7 @@ async function start(): Promise<void> {
       ? {
           root,
           connectSrc: [allowedOrigin, localOrigin, localOrigin.replace("http", "ws")],
-          permissions: ["notifications"],
+          permissions: ["notifications", "persistent-storage"],
           blobImages: true,
           webAssembly: true,
         }

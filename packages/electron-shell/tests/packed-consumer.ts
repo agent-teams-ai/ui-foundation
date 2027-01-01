@@ -167,10 +167,30 @@ try {
 
   await writeFile(path.join(work, "secret.txt"), "secret");
   await symlink(path.join(work, "secret.txt"), path.join(consumer, "web/outside.txt"));
+  const defaultsProfile = path.join(work, "profile-defaults");
+  const configuredProfile = path.join(work, "profile-configured");
+  await mkdir(defaultsProfile);
+  await mkdir(configuredProfile);
   process.stdout.write(
-    run(work, electron, [consumer], { SHELL_CASE: "defaults", SHELL_SYMLINK: "outside.txt" }),
+    run(work, electron, [consumer], {
+      SHELL_CASE: "defaults",
+      SHELL_SYMLINK: "outside.txt",
+      SHELL_TEST_PROFILE: defaultsProfile,
+    }),
   );
-  process.stdout.write(run(work, electron, [asar], { SHELL_CASE: "configured" }));
+  process.stdout.write(
+    run(work, electron, [asar], {
+      SHELL_CASE: "configured",
+      SHELL_TEST_PROFILE: configuredProfile,
+    }),
+  );
+  process.stdout.write(
+    run(work, electron, [asar], {
+      SHELL_CASE: "configured",
+      SHELL_TEST_PROFILE: configuredProfile,
+      SHELL_REOPEN: "1",
+    }),
+  );
   const keep = process.env["CHECKED_ARCHIVE_DIR"];
   if (keep !== undefined && keep !== "" && published === undefined) {
     await mkdir(keep, { recursive: true });
