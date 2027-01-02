@@ -35,7 +35,7 @@
   "devDependencies": {
     "@electron/asar": "4.3.4",
     "@types/node": "24.19.5",
-    "electron": "45.8.2",
+    "electron": "45.8.3",
     "typescript": "7.1.2"
   },
   "peerDependencies": {
